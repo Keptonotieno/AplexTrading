@@ -358,6 +358,8 @@ export const AdminStudentsView: React.FC = () => {
   const [privateContact, setPrivateContact] = useState<PrivateUserInfo | null>(null);
   const [notifMsg, setNotifMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return adminProfiles.filter((p) => {
@@ -439,6 +441,8 @@ export const AdminStudentsView: React.FC = () => {
   const handleStatusChange = async (uid: string, status: 'active' | 'suspended') => {
     if (!firebaseUser) return;
     setBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
     try {
       await adminUpdateStudentStatus({
         studentId: uid,
@@ -446,6 +450,9 @@ export const AdminStudentsView: React.FC = () => {
         actorId: firebaseUser.uid,
         actorEmail: firebaseUser.email || undefined,
       });
+      setActionSuccess(`Student status updated to ${status}.`);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update student status.');
     } finally {
       setBusy(false);
     }
@@ -454,6 +461,8 @@ export const AdminStudentsView: React.FC = () => {
   const handleRoleChange = async (newRole: UserRole) => {
     if (!firebaseUser || !selectedUserRecord || selectedUserRecord.role === newRole) return;
     setBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
     try {
       await adminUpdateUserRole({
         targetUser: selectedUserRecord,
@@ -462,6 +471,9 @@ export const AdminStudentsView: React.FC = () => {
         actorId: firebaseUser.uid,
         actorEmail: firebaseUser.email || undefined,
       });
+      setActionSuccess(`Platform role updated to ${newRole}.`);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update platform role.');
     } finally {
       setBusy(false);
     }
@@ -471,6 +483,8 @@ export const AdminStudentsView: React.FC = () => {
     e.preventDefault();
     if (!selectedUid || !notifMsg.trim()) return;
     setBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
     try {
       await adminSendNotification({
         recipientId: selectedUid,
@@ -480,6 +494,9 @@ export const AdminStudentsView: React.FC = () => {
         linkTab: 'notifications',
       });
       setNotifMsg('');
+      setActionSuccess('Direct notification sent to student.');
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : 'Unable to send notification.');
     } finally {
       setBusy(false);
     }
@@ -635,6 +652,17 @@ export const AdminStudentsView: React.FC = () => {
                 </div>
               </div>
 
+              {actionError && (
+                <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+                  {actionError}
+                </div>
+              )}
+              {actionSuccess && (
+                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500">
+                  {actionSuccess}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                 <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/70 dark:border-slate-800">
                   <div className="text-slate-500">Account Balance</div>
@@ -772,6 +800,7 @@ export const AdminReviewsView: React.FC = () => {
   const [recommendations, setRecommendations] = useState('');
   const [clarificationRequested, setClarificationRequested] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const [lightboxShot, setLightboxShot] = useState<TradeScreenshot | null>(null);
 
   const filteredTrades = useMemo(() => {
@@ -784,7 +813,10 @@ export const AdminReviewsView: React.FC = () => {
     });
   }, [adminAllTrades, studentFilter, instrumentFilter, strategyFilter, cycleFilter]);
 
-  const activeTrade = selectedTrade || filteredTrades[0] || null;
+  const activeTrade =
+    (selectedTrade && filteredTrades.find((t) => t.id === selectedTrade.id)) ||
+    filteredTrades[0] ||
+    null;
   const activeShots = activeTrade
     ? adminAllScreenshots.filter((s) => s.tradeId === activeTrade.id)
     : [];
@@ -796,6 +828,7 @@ export const AdminReviewsView: React.FC = () => {
     e.preventDefault();
     if (!firebaseUser || !activeTrade || !comment.trim()) return;
     setSaving(true);
+    setReviewError(null);
     try {
       await adminSubmitTradeReview({
         trade: activeTrade,
@@ -810,6 +843,8 @@ export const AdminReviewsView: React.FC = () => {
       setComment('');
       setRecommendations('');
       setClarificationRequested(false);
+    } catch (err: unknown) {
+      setReviewError(err instanceof Error ? err.message : 'Unable to submit mentor critique.');
     } finally {
       setSaving(false);
     }
@@ -903,7 +938,15 @@ export const AdminReviewsView: React.FC = () => {
                     <span className="text-slate-900 dark:text-white">
                       {stu?.fullName || 'Student'} · {t.instrument} {t.direction}
                     </span>
-                    <span className={t.netPnl && t.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'}>
+                    <span
+                      className={
+                        t.netPnl === undefined
+                          ? 'text-slate-400 capitalize'
+                          : t.netPnl >= 0
+                          ? 'text-emerald-500'
+                          : 'text-red-500'
+                      }
+                    >
                       {t.netPnl !== undefined ? formatCurrency(t.netPnl) : t.status}
                     </span>
                   </div>
@@ -1001,6 +1044,12 @@ export const AdminReviewsView: React.FC = () => {
                   <MessageSquare className="w-4 h-4 text-blue-500" />
                   Submit Mentor Critique
                 </div>
+
+                {reviewError && (
+                  <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+                    {reviewError}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <select
@@ -1146,6 +1195,8 @@ export const AdminRiskAndPsychView: React.FC = () => {
   const [maxLosses, setMaxLosses] = useState(String(riskPolicy.maxConsecutiveLosses));
   const [maxOpen, setMaxOpen] = useState(String(riskPolicy.maxOpenExposurePercent));
   const [saved, setSaved] = useState(false);
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const [policyError, setPolicyError] = useState<string | null>(null);
 
   useEffect(() => {
     setMaxRisk(String(riskPolicy.maxRiskPerTradePercent));
@@ -1158,18 +1209,55 @@ export const AdminRiskAndPsychView: React.FC = () => {
   const handleSavePolicy = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
-    await adminSaveRiskPolicy({
-      id: 'default',
-      name: riskPolicy.name || 'Standard Mentorship Risk Policy',
-      maxRiskPerTradePercent: Number(maxRisk) || 1,
-      maxDailyLossPercent: Number(maxDaily) || 2,
-      maxDrawdownPercent: Number(maxDd) || 6,
-      maxConsecutiveLosses: Number(maxLosses) || 3,
-      maxOpenExposurePercent: Number(maxOpen) || 3,
-      updatedBy: firebaseUser.uid,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    const riskVal = Number(maxRisk);
+    const dailyVal = Number(maxDaily);
+    const ddVal = Number(maxDd);
+    const lossesVal = Number(maxLosses);
+    const openVal = Number(maxOpen);
+
+    if (
+      !Number.isFinite(riskVal) ||
+      riskVal <= 0 ||
+      riskVal > 10 ||
+      !Number.isFinite(dailyVal) ||
+      dailyVal <= 0 ||
+      dailyVal > 25 ||
+      !Number.isFinite(ddVal) ||
+      ddVal <= 0 ||
+      ddVal > 50 ||
+      !Number.isFinite(lossesVal) ||
+      lossesVal < 1 ||
+      lossesVal > 20 ||
+      !Number.isFinite(openVal) ||
+      openVal <= 0 ||
+      openVal > 30
+    ) {
+      setPolicyError(
+        'Check risk thresholds: Max Risk/Trade (0.1–10%), Max Daily Loss (0.1–25%), Max Drawdown (0.5–50%), Max Open Exposure (0.5–30%), Max Consecutive Losses (1–20).'
+      );
+      return;
+    }
+
+    setSavingPolicy(true);
+    setPolicyError(null);
+    try {
+      await adminSaveRiskPolicy({
+        id: 'default',
+        name: riskPolicy.name || 'Standard Mentorship Risk Policy',
+        maxRiskPerTradePercent: riskVal,
+        maxDailyLossPercent: dailyVal,
+        maxDrawdownPercent: ddVal,
+        maxConsecutiveLosses: lossesVal,
+        maxOpenExposurePercent: openVal,
+        updatedBy: firebaseUser.uid,
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err: unknown) {
+      setPolicyError(err instanceof Error ? err.message : 'Unable to save risk policy.');
+    } finally {
+      setSavingPolicy(false);
+    }
   };
 
   return (
@@ -1198,6 +1286,11 @@ export const AdminRiskAndPsychView: React.FC = () => {
               Risk policy updated across all student workspaces.
             </div>
           )}
+          {policyError && (
+            <div className="p-2.5 rounded bg-red-500/10 border border-red-500/20 text-red-500">
+              {policyError}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -1205,6 +1298,9 @@ export const AdminRiskAndPsychView: React.FC = () => {
               <input
                 type="number"
                 step="0.1"
+                min="0.1"
+                max="10"
+                required
                 value={maxRisk}
                 onChange={(e) => setMaxRisk(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -1215,6 +1311,9 @@ export const AdminRiskAndPsychView: React.FC = () => {
               <input
                 type="number"
                 step="0.1"
+                min="0.1"
+                max="25"
+                required
                 value={maxDaily}
                 onChange={(e) => setMaxDaily(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -1225,6 +1324,9 @@ export const AdminRiskAndPsychView: React.FC = () => {
               <input
                 type="number"
                 step="0.5"
+                min="0.5"
+                max="50"
+                required
                 value={maxDd}
                 onChange={(e) => setMaxDd(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -1235,6 +1337,9 @@ export const AdminRiskAndPsychView: React.FC = () => {
               <input
                 type="number"
                 step="0.5"
+                min="0.5"
+                max="30"
+                required
                 value={maxOpen}
                 onChange={(e) => setMaxOpen(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -1244,6 +1349,10 @@ export const AdminRiskAndPsychView: React.FC = () => {
               <label className="block text-slate-500 mb-1">Max Consecutive Losses</label>
               <input
                 type="number"
+                min="1"
+                max="20"
+                step="1"
+                required
                 value={maxLosses}
                 onChange={(e) => setMaxLosses(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -1253,9 +1362,10 @@ export const AdminRiskAndPsychView: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            disabled={savingPolicy}
+            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium"
           >
-            Save Risk Policy
+            {savingPolicy ? 'Saving Risk Policy...' : 'Save Risk Policy'}
           </button>
         </form>
 

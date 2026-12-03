@@ -33,6 +33,17 @@ const TRADE_EMOTIONS: EmotionalState[] = [
   'fatigued',
 ];
 
+function toLocalDateTimeInput(value?: string | Date): string {
+  const date = value instanceof Date ? value : value ? new Date(value) : new Date();
+  if (!Number.isFinite(date.getTime())) {
+    return toLocalDateTimeInput(new Date());
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours()
+  )}:${pad(date.getMinutes())}`;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -65,8 +76,8 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
   const [commission, setCommission] = useState('0');
   const [swap, setSwap] = useState('0');
   const [grossPnlOverride, setGrossPnlOverride] = useState('');
-  const [openedAt, setOpenedAt] = useState(new Date().toISOString().slice(0, 16));
-  const [closedAt, setClosedAt] = useState(new Date().toISOString().slice(0, 16));
+  const [openedAt, setOpenedAt] = useState(() => toLocalDateTimeInput());
+  const [closedAt, setClosedAt] = useState(() => toLocalDateTimeInput());
   const [entryJustification, setEntryJustification] = useState('');
   const [exitJustification, setExitJustification] = useState('');
   const [observations, setObservations] = useState('');
@@ -102,8 +113,8 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setCommission(String(existingTrade.commission ?? 0));
       setSwap(String(existingTrade.swap ?? 0));
       setGrossPnlOverride(existingTrade.grossPnl !== undefined ? String(existingTrade.grossPnl) : '');
-      setOpenedAt(existingTrade.openedAt.slice(0, 16));
-      setClosedAt(existingTrade.closedAt ? existingTrade.closedAt.slice(0, 16) : '');
+      setOpenedAt(toLocalDateTimeInput(existingTrade.openedAt));
+      setClosedAt(existingTrade.closedAt ? toLocalDateTimeInput(existingTrade.closedAt) : '');
       setEntryJustification(existingTrade.entryJustification || '');
       setExitJustification(existingTrade.exitJustification || '');
       setObservations(existingTrade.observations || '');
@@ -134,8 +145,8 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setCommission('0');
       setSwap('0');
       setGrossPnlOverride('');
-      setOpenedAt(new Date().toISOString().slice(0, 16));
-      setClosedAt(new Date().toISOString().slice(0, 16));
+      setOpenedAt(toLocalDateTimeInput());
+      setClosedAt(toLocalDateTimeInput());
       setEntryJustification('');
       setExitJustification('');
       setObservations('');
@@ -237,9 +248,11 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
 
   if (!open) return null;
 
+  const accountCurrency = selectedAccount?.currency || 'USD';
+
   const toggleMistakeTag = (tag: string) => {
     setMistakeTags((prev) =>
-      prev.includes(tag) ? prev.filter((item) => item !== tag) : prev.length < 10 ? [...prev, tag] : prev
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : prev.length < 8 ? [...prev, tag] : prev
     );
   };
 
@@ -261,6 +274,21 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
     if (!(accountBalance > 0)) {
       setError('Selected trading account must have a positive balance.');
       return;
+    }
+
+    const openedDate = new Date(openedAt);
+    if (!Number.isFinite(openedDate.getTime())) {
+      setError('Enter a valid Opened Date & Time.');
+      return;
+    }
+    let closedIso: string | undefined;
+    if (status === 'closed' && closedAt) {
+      const closedDate = new Date(closedAt);
+      if (!Number.isFinite(closedDate.getTime())) {
+        setError('Enter a valid Closed Date & Time.');
+        return;
+      }
+      closedIso = closedDate.toISOString();
     }
 
     setSaving(true);
@@ -296,8 +324,8 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
           partialCloseNotes: partialCloseNotes.trim() || undefined,
           marketCondition,
           status,
-          openedAt: new Date(openedAt).toISOString(),
-          closedAt: status === 'closed' && closedAt ? new Date(closedAt).toISOString() : undefined,
+          openedAt: openedDate.toISOString(),
+          closedAt: closedIso,
           entryJustification,
           exitJustification,
           observations,
@@ -559,14 +587,16 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
             <div>
               <div className="text-slate-500">Pip Value (1.00 lot)</div>
               <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white mt-0.5">
-                {sizing.pipValuePerLot !== null ? `$${sizing.pipValuePerLot.toFixed(2)}/pip` : '—'}
+                {sizing.pipValuePerLot !== null
+                  ? `${formatPlainCurrency(sizing.pipValuePerLot, accountCurrency)}/pip`
+                  : '—'}
               </div>
             </div>
             <div>
               <div className="text-slate-500">Monetary Risk</div>
               <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white mt-0.5">
                 {sizing.actualRiskAmount !== null
-                  ? `${formatCurrency(-sizing.actualRiskAmount)} (${sizing.actualRiskPercent}%)`
+                  ? `${formatCurrency(-sizing.actualRiskAmount, accountCurrency)} (${sizing.actualRiskPercent}%)`
                   : 'Incomplete'}
               </div>
             </div>
@@ -579,7 +609,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
             <div>
               <div className="text-slate-500">Projected Reward</div>
               <div className="font-mono font-semibold tabular-nums text-emerald-500 mt-0.5">
-                {sizing.projectedRewardAmount !== null ? formatCurrency(sizing.projectedRewardAmount) : '—'}
+                {sizing.projectedRewardAmount !== null
+                  ? formatCurrency(sizing.projectedRewardAmount, accountCurrency)
+                  : '—'}
               </div>
             </div>
             <div>
@@ -593,7 +625,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
                     : 'text-red-500'
                 }`}
               >
-                {realizedPreview.netPnl !== undefined ? formatCurrency(realizedPreview.netPnl) : 'Pending'}
+                {realizedPreview.netPnl !== undefined
+                  ? formatCurrency(realizedPreview.netPnl, accountCurrency)
+                  : 'Pending'}
               </div>
             </div>
             <div>
@@ -724,7 +758,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Commission ($)</label>
+                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+                    Commission ({accountCurrency})
+                  </label>
                   <input
                     type="number"
                     step="0.01"
@@ -734,7 +770,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Swap ($)</label>
+                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+                    Swap ({accountCurrency})
+                  </label>
                   <input
                     type="number"
                     step="0.01"
@@ -785,7 +823,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
           <div className="space-y-3">
             <div>
               <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-                Execution Mistakes (Optional — select any that occurred)
+                Execution Mistakes (Optional — max 8)
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {MISTAKE_TAG_OPTIONS.map((tag) => {

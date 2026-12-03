@@ -21,6 +21,7 @@ export const LearningCentreView: React.FC = () => {
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const activeMaterial = selected || learningMaterials[0] || null;
   const completedIds = studentProfile?.completedLessonIds || [];
@@ -32,21 +33,26 @@ export const LearningCentreView: React.FC = () => {
   }, [learningMaterials, completedIds]);
 
   const markCompleted = async (materialId: string) => {
-    if (!firebaseUser || !studentProfile || !privateInfo) return;
+    if (!firebaseUser || !studentProfile) return;
     if (completedIds.includes(materialId)) return;
-    await updateStudentProfile({
-      uid: firebaseUser.uid,
-      fullName: studentProfile.fullName,
-      experienceLevel: studentProfile.experienceLevel,
-      preferredInstruments: studentProfile.preferredInstruments,
-      brokerName: studentProfile.brokerName,
-      publicLeaderboardOptIn: studentProfile.publicLeaderboardOptIn,
-      phone: privateInfo.phone,
-      country: privateInfo.country,
-      email: privateInfo.email,
-      completedLessonIds: [...completedIds, materialId],
-    });
-    setNotice('Lesson marked as completed.');
+    setError(null);
+    try {
+      await updateStudentProfile({
+        uid: firebaseUser.uid,
+        fullName: studentProfile.fullName,
+        experienceLevel: studentProfile.experienceLevel,
+        preferredInstruments: studentProfile.preferredInstruments,
+        brokerName: studentProfile.brokerName,
+        publicLeaderboardOptIn: studentProfile.publicLeaderboardOptIn,
+        phone: privateInfo?.phone,
+        country: privateInfo?.country || 'Global',
+        email: privateInfo?.email || firebaseUser.email || '',
+        completedLessonIds: [...completedIds, materialId],
+      });
+      setNotice('Lesson marked as completed.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to mark lesson as completed.');
+    }
   };
 
   const handleAssignmentSubmit = async (e: React.FormEvent) => {
@@ -54,6 +60,7 @@ export const LearningCentreView: React.FC = () => {
     if (!firebaseUser || !studentProfile || !activeMaterial) return;
     setSubmitting(true);
     setNotice(null);
+    setError(null);
     try {
       let quizScore: number | undefined;
       if (activeMaterial.type === 'quiz' && activeMaterial.quizQuestions?.length) {
@@ -79,6 +86,8 @@ export const LearningCentreView: React.FC = () => {
           ? `Quiz submitted! Score: ${quizScore}%`
           : 'Exercise submitted for mentor review.'
       );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to submit module exercise.');
     } finally {
       setSubmitting(false);
     }
@@ -190,6 +199,12 @@ export const LearningCentreView: React.FC = () => {
               {notice && (
                 <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500">
                   {notice}
+                </div>
+              )}
+
+              {error && (
+                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+                  {error}
                 </div>
               )}
 

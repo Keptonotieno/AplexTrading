@@ -255,7 +255,9 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setPrivateInfo(null);
         setStudentProfile(null);
         setTradingAccounts([]);
+        setActiveAccountId('all');
         setTrades([]);
+        setTradeEditLogs([]);
         setTransactions([]);
         setScreenshots([]);
         setTradeReviews([]);
@@ -266,6 +268,21 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setMyAssignments([]);
         setDailySummaries([]);
         setNotifications([]);
+        setAdminUsers([]);
+        setAdminProfiles([]);
+        setAdminAllTrades([]);
+        setAdminAllTradeEditLogs([]);
+        setAdminAllAccounts([]);
+        setAdminAllTransactions([]);
+        setAdminAllScreenshots([]);
+        setAdminAllTradeReviews([]);
+        setAdminAllViolations([]);
+        setAdminAllPsychology([]);
+        setAdminAllParticipants([]);
+        setAdminAllAssignments([]);
+        setAdminAllMentorReviews([]);
+        setAdminAllDailySummaries([]);
+        setAdminAuditLogs([]);
         setIsAdminDoc(false);
         setWorkspaceModeState('student');
         autoRoutedAdminUidRef.current = null;
@@ -643,6 +660,21 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   // Admin-only collection listeners (strictly guarded by isVerifiedAdmin && workspaceMode === 'admin')
   useEffect(() => {
     if (!authReady || !firebaseUser || !isVerifiedAdmin || workspaceMode !== 'admin') {
+      setAdminUsers([]);
+      setAdminProfiles([]);
+      setAdminAllTrades([]);
+      setAdminAllTradeEditLogs([]);
+      setAdminAllAccounts([]);
+      setAdminAllTransactions([]);
+      setAdminAllScreenshots([]);
+      setAdminAllTradeReviews([]);
+      setAdminAllViolations([]);
+      setAdminAllPsychology([]);
+      setAdminAllParticipants([]);
+      setAdminAllAssignments([]);
+      setAdminAllMentorReviews([]);
+      setAdminAllDailySummaries([]);
+      setAdminAuditLogs([]);
       return;
     }
 

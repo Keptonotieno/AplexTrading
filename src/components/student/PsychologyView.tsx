@@ -179,11 +179,14 @@ export const PsychologyView: React.FC = () => {
     };
   }, [trades, psychologyAssessments]);
 
+  const [error, setError] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
     setSaving(true);
     setNotice(null);
+    setError(null);
     try {
       await savePsychologyAssessment({
         userId: firebaseUser.uid,
@@ -205,6 +208,8 @@ export const PsychologyView: React.FC = () => {
       setNotes('');
       setLessonsLearned('');
       setNotice('Psychology assessment recorded.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to save psychology assessment.');
     } finally {
       setSaving(false);
     }
@@ -259,6 +264,12 @@ export const PsychologyView: React.FC = () => {
             <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
               {notice}
+            </div>
+          )}
+
+          {error && (
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+              {error}
             </div>
           )}
 

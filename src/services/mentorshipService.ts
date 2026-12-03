@@ -675,6 +675,7 @@ export async function saveTradeRecord(params: {
   });
 
   const violationsTriggered: string[] = [];
+  let breachedDailyLossPct = 0;
   if (form.status !== 'draft') {
     if (form.plannedRiskPercent > riskPolicy.maxRiskPerTradePercent) {
       violationsTriggered.push(
@@ -697,6 +698,7 @@ export async function saveTradeRecord(params: {
       if (totalDayNet < 0 && form.accountBalanceAtEntry > 0) {
         const dayLossPct = round2((Math.abs(totalDayNet) / form.accountBalanceAtEntry) * 100);
         if (dayLossPct > riskPolicy.maxDailyLossPercent) {
+          breachedDailyLossPct = dayLossPct;
           violationsTriggered.push(
             `Daily loss (${dayLossPct}%) exceeded programme threshold (${riskPolicy.maxDailyLossPercent}%)`
           );
@@ -818,7 +820,7 @@ export async function saveTradeRecord(params: {
         tradeId,
         policyRule: truncateStr(ruleMsg, 120) || 'Risk Policy Breach',
         thresholdValue: isPerTrade ? riskPolicy.maxRiskPerTradePercent : riskPolicy.maxDailyLossPercent,
-        actualValue: isPerTrade ? form.plannedRiskPercent : form.plannedRiskPercent,
+        actualValue: isPerTrade ? form.plannedRiskPercent : breachedDailyLossPct,
         severity: 'breach',
         acknowledged: false,
         createdAt: tsNow(),

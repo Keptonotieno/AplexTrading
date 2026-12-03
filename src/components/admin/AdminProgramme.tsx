@@ -25,6 +25,7 @@ export const AdminChallengesView: React.FC = () => {
   const [maxDd, setMaxDd] = useState(String(riskPolicy.maxDrawdownPercent));
   const [maxRisk, setMaxRisk] = useState(String(riskPolicy.maxRiskPerTradePercent));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setMaxDd(String(riskPolicy.maxDrawdownPercent));
@@ -34,9 +35,22 @@ export const AdminChallengesView: React.FC = () => {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
+    const startParsed = new Date(`${startDate}T00:00:00Z`);
+    if (!Number.isFinite(startParsed.getTime())) {
+      setError('Enter a valid challenge start date.');
+      return;
+    }
+    const parsedGrowth = targetGrowth === '' ? 5 : Number(targetGrowth);
+    const parsedDd = maxDd === '' ? riskPolicy.maxDrawdownPercent : Number(maxDd);
+    const parsedRisk = maxRisk === '' ? riskPolicy.maxRiskPerTradePercent : Number(maxRisk);
+    if (!Number.isFinite(parsedGrowth) || !Number.isFinite(parsedDd) || !Number.isFinite(parsedRisk)) {
+      setError('Challenge targets and limits must be valid numbers.');
+      return;
+    }
     setSaving(true);
+    setError(null);
     try {
-      const end = new Date(new Date(startDate).getTime() + durationDays * 86400000)
+      const end = new Date(startParsed.getTime() + durationDays * 86400000)
         .toISOString()
         .slice(0, 10);
       await adminSaveChallengeCycle({
@@ -46,14 +60,16 @@ export const AdminChallengesView: React.FC = () => {
         startDate,
         endDate: end,
         status: 'active',
-        targetGrowthPercent: Number(targetGrowth) || 5,
-        maxDrawdownPercent: Number(maxDd) || riskPolicy.maxDrawdownPercent,
-        maxRiskPerTradePercent: Number(maxRisk) || riskPolicy.maxRiskPerTradePercent,
+        targetGrowthPercent: parsedGrowth,
+        maxDrawdownPercent: parsedDd,
+        maxRiskPerTradePercent: parsedRisk,
         actorId: firebaseUser.uid,
       });
       setTitle('');
       setDescription('');
       setTargetGrowth('');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to create challenge cycle.');
     } finally {
       setSaving(false);
     }
@@ -61,39 +77,54 @@ export const AdminChallengesView: React.FC = () => {
 
   const extendTo60Days = async (cyc: ChallengeCycle) => {
     if (!firebaseUser) return;
-    const newEnd = new Date(new Date(cyc.startDate).getTime() + 60 * 86400000)
-      .toISOString()
-      .slice(0, 10);
-    await adminSaveChallengeCycle({
-      existing: cyc,
-      title: cyc.title,
-      description: cyc.description,
-      durationDays: 60,
-      startDate: cyc.startDate,
-      endDate: newEnd,
-      status: cyc.status,
-      targetGrowthPercent: cyc.targetGrowthPercent,
-      maxDrawdownPercent: cyc.maxDrawdownPercent,
-      maxRiskPerTradePercent: cyc.maxRiskPerTradePercent,
-      actorId: firebaseUser.uid,
-    });
+    const startParsed = new Date(cyc.startDate);
+    if (!Number.isFinite(startParsed.getTime())) {
+      setError('Challenge cycle has an invalid start date.');
+      return;
+    }
+    setError(null);
+    try {
+      const newEnd = new Date(startParsed.getTime() + 60 * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      await adminSaveChallengeCycle({
+        existing: cyc,
+        title: cyc.title,
+        description: cyc.description,
+        durationDays: 60,
+        startDate: cyc.startDate,
+        endDate: newEnd,
+        status: cyc.status,
+        targetGrowthPercent: cyc.targetGrowthPercent,
+        maxDrawdownPercent: cyc.maxDrawdownPercent,
+        maxRiskPerTradePercent: cyc.maxRiskPerTradePercent,
+        actorId: firebaseUser.uid,
+      });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to extend challenge cycle.');
+    }
   };
 
   const setCycleStatus = async (cyc: ChallengeCycle, status: ChallengeCycle['status']) => {
     if (!firebaseUser) return;
-    await adminSaveChallengeCycle({
-      existing: cyc,
-      title: cyc.title,
-      description: cyc.description,
-      durationDays: cyc.durationDays,
-      startDate: cyc.startDate,
-      endDate: cyc.endDate,
-      status,
-      targetGrowthPercent: cyc.targetGrowthPercent,
-      maxDrawdownPercent: cyc.maxDrawdownPercent,
-      maxRiskPerTradePercent: cyc.maxRiskPerTradePercent,
-      actorId: firebaseUser.uid,
-    });
+    setError(null);
+    try {
+      await adminSaveChallengeCycle({
+        existing: cyc,
+        title: cyc.title,
+        description: cyc.description,
+        durationDays: cyc.durationDays,
+        startDate: cyc.startDate,
+        endDate: cyc.endDate,
+        status,
+        targetGrowthPercent: cyc.targetGrowthPercent,
+        maxDrawdownPercent: cyc.maxDrawdownPercent,
+        maxRiskPerTradePercent: cyc.maxRiskPerTradePercent,
+        actorId: firebaseUser.uid,
+      });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to update challenge cycle status.');
+    }
   };
 
   return (
@@ -116,6 +147,11 @@ export const AdminChallengesView: React.FC = () => {
             <Trophy className="w-4 h-4 text-amber-500" />
             Create New Challenge Cycle
           </h2>
+          {error && (
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+              {error}
+            </div>
+          )}
           <input
             type="text"
             required
@@ -261,17 +297,26 @@ export const AdminLearningCmsView: React.FC = () => {
   const [videoUrl, setVideoUrl] = useState('');
   const [feedbackMap, setFeedbackMap] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [cmsError, setCmsError] = useState<string | null>(null);
+  const [cmsNotice, setCmsNotice] = useState<string | null>(null);
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser || !title.trim() || !summary.trim()) return;
+    const parsedDuration = duration === '' ? 20 : Math.round(Number(duration));
+    if (!Number.isFinite(parsedDuration) || parsedDuration < 1 || parsedDuration > 600) {
+      setCmsError('Duration must be between 1 and 600 minutes.');
+      return;
+    }
     setSaving(true);
+    setCmsError(null);
+    setCmsNotice(null);
     try {
       await adminSaveLearningMaterial({
         title: title.trim(),
         category: category.trim(),
         type,
-        durationMinutes: Number(duration) || 20,
+        durationMinutes: parsedDuration,
         difficulty,
         summary: summary.trim(),
         content: content.trim() || undefined,
@@ -286,6 +331,9 @@ export const AdminLearningCmsView: React.FC = () => {
       setSummary('');
       setContent('');
       setVideoUrl('');
+      setCmsNotice('Learning module published.');
+    } catch (err: unknown) {
+      setCmsError(err instanceof Error ? err.message : 'Unable to publish learning module.');
     } finally {
       setSaving(false);
     }
@@ -311,6 +359,16 @@ export const AdminLearningCmsView: React.FC = () => {
             <BookOpen className="w-4 h-4 text-blue-500" />
             Publish Learning Material
           </h2>
+          {cmsError && (
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+              {cmsError}
+            </div>
+          )}
+          {cmsNotice && (
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+              {cmsNotice}
+            </div>
+          )}
           <input
             type="text"
             required
@@ -350,6 +408,7 @@ export const AdminLearningCmsView: React.FC = () => {
             <input
               type="number"
               min="1"
+              max="600"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
               placeholder="Duration (min)"
@@ -442,13 +501,22 @@ export const AdminLearningCmsView: React.FC = () => {
                       />
                       <button
                         type="button"
-                        onClick={() =>
-                          adminReviewAssignment({
-                            submission: sub,
-                            mentorId: firebaseUser.uid,
-                            mentorFeedback: feedbackMap[sub.id] || 'Reviewed and approved.',
-                          })
-                        }
+                        onClick={async () => {
+                          setCmsError(null);
+                          setCmsNotice(null);
+                          try {
+                            await adminReviewAssignment({
+                              submission: sub,
+                              mentorId: firebaseUser.uid,
+                              mentorFeedback: feedbackMap[sub.id] || 'Reviewed and approved.',
+                            });
+                            setCmsNotice(`Approved submission from ${sub.studentName}.`);
+                          } catch (err: unknown) {
+                            setCmsError(
+                              err instanceof Error ? err.message : 'Unable to review submission.'
+                            );
+                          }
+                        }}
                         className="px-3 py-1.5 rounded bg-emerald-600 text-white font-medium"
                       >
                         Approve
@@ -487,6 +555,8 @@ export const AdminReportsView: React.FC = () => {
   const [improvements, setImprovements] = useState('');
   const [recommendations, setRecommendations] = useState('');
   const [saving, setSaving] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportNotice, setReportNotice] = useState<string | null>(null);
 
   const selectedUid = studentId || adminProfiles[0]?.uid || '';
   const targetStudent = adminProfiles.find((p) => p.uid === selectedUid);
@@ -515,6 +585,8 @@ export const AdminReportsView: React.FC = () => {
     e.preventDefault();
     if (!firebaseUser || !targetStudent || !targetMetrics || !recommendations.trim()) return;
     setSaving(true);
+    setReportError(null);
+    setReportNotice(null);
     try {
       await adminSaveMentorReport({
         studentId: targetStudent.uid,
@@ -544,6 +616,9 @@ export const AdminReportsView: React.FC = () => {
       setPsychObs('');
       setImprovements('');
       setRecommendations('');
+      setReportNotice(`Evaluation report saved for ${targetStudent.fullName}.`);
+    } catch (err: unknown) {
+      setReportError(err instanceof Error ? err.message : 'Unable to save evaluation report.');
     } finally {
       setSaving(false);
     }
@@ -569,6 +644,16 @@ export const AdminReportsView: React.FC = () => {
             <FileSpreadsheet className="w-4 h-4 text-blue-500" />
             Generate Evaluation Report
           </h2>
+          {reportError && (
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+              {reportError}
+            </div>
+          )}
+          {reportNotice && (
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+              {reportNotice}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select
@@ -707,11 +792,15 @@ export const AdminAnnouncementsView: React.FC = () => {
   const [sessionDate, setSessionDate] = useState('');
   const [pinned, setPinned] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [announceError, setAnnounceError] = useState<string | null>(null);
+  const [announceNotice, setAnnounceNotice] = useState<string | null>(null);
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser || !title.trim() || !body.trim()) return;
     setSaving(true);
+    setAnnounceError(null);
+    setAnnounceNotice(null);
     try {
       await adminPublishAnnouncement({
         title: title.trim(),
@@ -725,6 +814,9 @@ export const AdminAnnouncementsView: React.FC = () => {
       setTitle('');
       setBody('');
       setSessionDate('');
+      setAnnounceNotice('Announcement published to cohort.');
+    } catch (err: unknown) {
+      setAnnounceError(err instanceof Error ? err.message : 'Unable to publish announcement.');
     } finally {
       setSaving(false);
     }
@@ -750,6 +842,16 @@ export const AdminAnnouncementsView: React.FC = () => {
             <Megaphone className="w-4 h-4 text-blue-500" />
             Publish Announcement
           </h2>
+          {announceError && (
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+              {announceError}
+            </div>
+          )}
+          {announceNotice && (
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+              {announceNotice}
+            </div>
+          )}
           <input
             type="text"
             required
@@ -834,6 +936,8 @@ export const AdminAuditAndSettingsView: React.FC = () => {
   const [wJour, setWJour] = useState(String(systemSettings.weightJournalCompletion));
   const [minTrades, setMinTrades] = useState(String(systemSettings.minTradesForLeaderboard));
   const [saved, setSaved] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
   const [logSearch, setLogSearch] = useState('');
   const [targetFilter, setTargetFilter] = useState<string>('all');
 
@@ -861,21 +965,43 @@ export const AdminAuditAndSettingsView: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
-    await adminSaveSystemSettings({
-      id: 'default',
-      programmeName: systemSettings.programmeName,
-      challengeDefaultDays: systemSettings.challengeDefaultDays,
-      weightRiskManagement: Number(wRisk) || 30,
-      weightDiscipline: Number(wDisc) || 25,
-      weightConsistency: Number(wCons) || 20,
-      weightProfitability: Number(wProf) || 15,
-      weightJournalCompletion: Number(wJour) || 10,
-      requireMentorApproval: systemSettings.requireMentorApproval,
-      minTradesForLeaderboard: Number(minTrades) || 5,
-      updatedBy: firebaseUser.uid,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    const riskW = Number(wRisk);
+    const discW = Number(wDisc);
+    const consW = Number(wCons);
+    const profW = Number(wProf);
+    const jourW = Number(wJour);
+    const minT = Number(minTrades);
+
+    if (
+      ![riskW, discW, consW, profW, jourW, minT].every((n) => Number.isFinite(n) && n >= 0)
+    ) {
+      setSettingsError('All weights and minimum trade counts must be zero or positive numbers.');
+      return;
+    }
+
+    setSavingSettings(true);
+    setSettingsError(null);
+    try {
+      await adminSaveSystemSettings({
+        id: 'default',
+        programmeName: systemSettings.programmeName,
+        challengeDefaultDays: systemSettings.challengeDefaultDays,
+        weightRiskManagement: riskW,
+        weightDiscipline: discW,
+        weightConsistency: consW,
+        weightProfitability: profW,
+        weightJournalCompletion: jourW,
+        requireMentorApproval: systemSettings.requireMentorApproval,
+        minTradesForLeaderboard: minT,
+        updatedBy: firebaseUser.uid,
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err: unknown) {
+      setSettingsError(err instanceof Error ? err.message : 'Unable to save system settings.');
+    } finally {
+      setSavingSettings(false);
+    }
   };
 
   return (
@@ -904,11 +1030,19 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               System settings updated.
             </div>
           )}
+          {settingsError && (
+            <div className="p-2.5 rounded bg-red-500/10 border border-red-500/20 text-red-500">
+              {settingsError}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-500 mb-1">Risk Mgmt (%)</label>
               <input
                 type="number"
+                min="0"
+                max="100"
+                required
                 value={wRisk}
                 onChange={(e) => setWRisk(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -918,6 +1052,9 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               <label className="block text-slate-500 mb-1">Discipline (%)</label>
               <input
                 type="number"
+                min="0"
+                max="100"
+                required
                 value={wDisc}
                 onChange={(e) => setWDisc(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -927,6 +1064,9 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               <label className="block text-slate-500 mb-1">Consistency (%)</label>
               <input
                 type="number"
+                min="0"
+                max="100"
+                required
                 value={wCons}
                 onChange={(e) => setWCons(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -936,6 +1076,9 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               <label className="block text-slate-500 mb-1">Profitability (%)</label>
               <input
                 type="number"
+                min="0"
+                max="100"
+                required
                 value={wProf}
                 onChange={(e) => setWProf(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -945,6 +1088,9 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               <label className="block text-slate-500 mb-1">Journal Comp. (%)</label>
               <input
                 type="number"
+                min="0"
+                max="100"
+                required
                 value={wJour}
                 onChange={(e) => setWJour(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -954,6 +1100,9 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               <label className="block text-slate-500 mb-1">Min Trades Rank</label>
               <input
                 type="number"
+                min="0"
+                step="1"
+                required
                 value={minTrades}
                 onChange={(e) => setMinTrades(e.target.value)}
                 className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
@@ -962,9 +1111,10 @@ export const AdminAuditAndSettingsView: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            disabled={savingSettings}
+            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium"
           >
-            Save Scoring Settings
+            {savingSettings ? 'Saving Settings...' : 'Save Scoring Settings'}
           </button>
         </form>
 

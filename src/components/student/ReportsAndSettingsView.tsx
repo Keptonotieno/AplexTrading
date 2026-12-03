@@ -39,6 +39,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
   );
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setTab(initialTab);
@@ -74,6 +75,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
     if (!firebaseUser || !studentProfile) return;
     setSaving(true);
     setNotice(null);
+    setError(null);
     try {
       await updateStudentProfile({
         uid: firebaseUser.uid,
@@ -88,6 +90,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
         completedLessonIds: studentProfile.completedLessonIds,
       });
       setNotice('Profile and privacy settings saved.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to save profile settings.');
     } finally {
       setSaving(false);
     }
@@ -95,8 +99,14 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
 
   const handlePasswordRecovery = async () => {
     if (!firebaseUser?.email) return;
-    await sendPasswordResetEmail(auth, firebaseUser.email);
-    setNotice(`Password reset link sent to ${firebaseUser.email}.`);
+    setError(null);
+    setNotice(null);
+    try {
+      await sendPasswordResetEmail(auth, firebaseUser.email);
+      setNotice(`Password reset link sent to ${firebaseUser.email}.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to send password reset email.');
+    }
   };
 
   return (
@@ -301,6 +311,12 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
               <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 {notice}
+              </div>
+            )}
+
+            {error && (
+              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+                {error}
               </div>
             )}
 

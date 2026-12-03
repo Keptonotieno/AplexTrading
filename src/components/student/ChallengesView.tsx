@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, CheckCircle2, Crown, ShieldAlert, Target, Trophy } from 'lucide-react';
 import {
   Area,
@@ -38,15 +38,36 @@ export const ChallengesView: React.FC = () => {
   const [selectedAccountId, setSelectedAccountId] = useState(
     activeAccount?.id || tradingAccounts[0]?.id || ''
   );
+  const selectedAccountCurrency =
+    (tradingAccounts.find((a) => a.id === selectedAccountId) || activeAccount || tradingAccounts[0])
+      ?.currency || 'USD';
   const defaultEnrollAmount = useMemo(() => {
     const acc = tradingAccounts.find((a) => a.id === selectedAccountId) || activeAccount || tradingAccounts[0];
     const bal = acc?.currentBalance ?? 100;
     return String(Math.min(ENROLLMENT_MAX_AMOUNT, Math.max(ENROLLMENT_MIN_AMOUNT, bal)));
   }, [tradingAccounts, selectedAccountId, activeAccount]);
   const [enrollmentAmount, setEnrollmentAmount] = useState<string>(defaultEnrollAmount);
+  const hasInitializedAccountRef = useRef(Boolean(activeAccount?.id || tradingAccounts[0]?.id));
   const [enrollError, setEnrollError] = useState<string | null>(null);
   const [selectedCycleId, setSelectedCycleId] = useState<string>('');
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tradingAccounts.length === 0) return;
+    if (!selectedAccountId || !tradingAccounts.some((a) => a.id === selectedAccountId)) {
+      const fallback = activeAccount || tradingAccounts[0];
+      if (fallback) {
+        setSelectedAccountId(fallback.id);
+        if (!hasInitializedAccountRef.current) {
+          hasInitializedAccountRef.current = true;
+          const bal = fallback.currentBalance ?? 100;
+          setEnrollmentAmount(
+            String(Math.min(ENROLLMENT_MAX_AMOUNT, Math.max(ENROLLMENT_MIN_AMOUNT, bal)))
+          );
+        }
+      }
+    }
+  }, [tradingAccounts, selectedAccountId, activeAccount]);
 
   const cycleReports = useMemo(() => {
     return challengeCycles.map((cycle) => {
@@ -385,7 +406,9 @@ export const ChallengesView: React.FC = () => {
                       />
                       <YAxis
                         tick={{ fontSize: 10, fill: theme === 'dark' ? '#94A3B8' : '#64748B' }}
-                        tickFormatter={(v) => `$${Number(v).toLocaleString()}`}
+                        tickFormatter={(v) =>
+                          formatPlainCurrency(Number(v), inspectedItem.currency).replace(/\.00$/, '')
+                        }
                         axisLine={false}
                         tickLine={false}
                         width={60}
@@ -551,7 +574,10 @@ export const ChallengesView: React.FC = () => {
                       >
                         {enrollingId === cycle.id
                           ? 'Joining Cycle...'
-                          : `Join This Challenge ($${Number.isFinite(Number(enrollmentAmount)) ? Number(enrollmentAmount).toFixed(2) : '10.00'})`}
+                          : `Join This Challenge (${formatPlainCurrency(
+                              Number.isFinite(Number(enrollmentAmount)) ? Number(enrollmentAmount) : 10,
+                              selectedAccountCurrency
+                            )})`}
                       </button>
                     )
                   )}

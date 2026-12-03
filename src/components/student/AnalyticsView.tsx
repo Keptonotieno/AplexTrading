@@ -99,7 +99,12 @@ export const AnalyticsView: React.FC = () => {
   const [txType, setTxType] = useState<'deposit' | 'withdrawal'>('deposit');
   const [txAmount, setTxAmount] = useState('');
   const [txNotes, setTxNotes] = useState('');
-  const [txDate, setTxDate] = useState(new Date().toISOString().slice(0, 10));
+  const getLocalDateStr = (d = new Date()) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const [txDate, setTxDate] = useState(() => getLocalDateStr());
+  const [txError, setTxError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   // Interactive Monthly Calendar state
@@ -107,9 +112,7 @@ export const AnalyticsView: React.FC = () => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
   });
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(
-    new Date().toISOString().slice(0, 10)
-  );
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(() => getLocalDateStr());
 
   // AI Pattern Recognition state
   const [aiLoading, setAiLoading] = useState(false);
@@ -361,7 +364,13 @@ export const AnalyticsView: React.FC = () => {
     e.preventDefault();
     const targetAcc = tradingAccounts.find((a) => a.id === txAccountId) || tradingAccounts[0];
     if (!firebaseUser || !targetAcc || !(Number(txAmount) > 0)) return;
+    const parsedDate = new Date(`${txDate}T12:00:00.000Z`);
+    if (!Number.isFinite(parsedDate.getTime())) {
+      setTxError('Please choose a valid transaction date.');
+      return;
+    }
     setBusy(true);
+    setTxError(null);
     try {
       await recordAccountTransaction({
         userId: firebaseUser.uid,
@@ -369,10 +378,12 @@ export const AnalyticsView: React.FC = () => {
         type: txType,
         amount: Number(txAmount),
         notes: txNotes.trim() || undefined,
-        occurredAt: new Date(txDate).toISOString(),
+        occurredAt: parsedDate.toISOString(),
       });
       setTxAmount('');
       setTxNotes('');
+    } catch (err: unknown) {
+      setTxError(err instanceof Error ? err.message : 'Unable to record capital transaction.');
     } finally {
       setBusy(false);
     }
@@ -603,7 +614,9 @@ export const AnalyticsView: React.FC = () => {
                       />
                       <YAxis
                         tick={{ fontSize: 10, fill: tickColor }}
-                        tickFormatter={(v) => `$${Number(v).toLocaleString()}`}
+                        tickFormatter={(v) =>
+                          formatPlainCurrency(Number(v), currency).replace(/\.00$/, '')
+                        }
                         axisLine={false}
                         tickLine={false}
                         width={60}
@@ -1115,6 +1128,12 @@ export const AnalyticsView: React.FC = () => {
                 Capital transfers adjust your balance accurately without distorting trading win rate or profit factor.
               </p>
 
+              {txError && (
+                <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+                  {txError}
+                </div>
+              )}
+
               <form onSubmit={handleRecordTx} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <select
                   value={txAccountId || tradingAccounts[0]?.id || ''}
@@ -1234,7 +1253,7 @@ export const AnalyticsView: React.FC = () => {
                   onClick={() => {
                     const now = new Date();
                     setCalendarMonth({ year: now.getFullYear(), month: now.getMonth() });
-                    setSelectedCalendarDate(now.toISOString().slice(0, 10));
+                    setSelectedCalendarDate(getLocalDateStr(now));
                   }}
                   className="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
