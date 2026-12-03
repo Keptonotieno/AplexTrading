@@ -394,22 +394,34 @@ export const AnalyticsView: React.FC = () => {
       ? [metrics.periodComparison.current30d, metrics.periodComparison.prior30d]
       : [metrics.periodComparison.thisMonth, metrics.periodComparison.lastMonth];
 
-  const gridColor = theme === 'dark' ? '#1E293B' : '#E2E8F0';
-  const tickColor = theme === 'dark' ? '#94A3B8' : '#64748B';
+  const gridColor = theme === 'dark' ? '#22262E' : '#E4E6EB';
+  const tickColor = theme === 'dark' ? '#8F96A3' : '#6B7280';
+  const tooltipStyle = {
+    backgroundColor: theme === 'dark' ? '#13161B' : '#FFFFFF',
+    borderColor: theme === 'dark' ? '#27272A' : '#E4E6EB',
+    borderRadius: '8px',
+    fontSize: '12px',
+    color: theme === 'dark' ? '#F4F4F5' : '#18181B',
+  };
+
+  const accountFieldClass =
+    'w-full h-9 px-3 text-xs rounded-lg bg-white dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500';
+  const txFieldClass =
+    'w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Performance Analytics & Capital
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
             Capital-adjusted returns, historical period comparisons, monthly calendar, and AI pattern analysis
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
           {([
             ['performance', 'Analytics'],
             ['accounts', 'Accounts & Capital'],
@@ -420,10 +432,10 @@ export const AnalyticsView: React.FC = () => {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`h-7 px-3.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 tab === id
-                  ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
               {label}
@@ -435,48 +447,48 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'performance' && (
         <>
           {/* Detailed Quantitative Scorecard */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 items-stretch">
             {[
-              ['Gross Profit', formatCurrency(metrics.totalGrossProfit, currency), 'text-emerald-500'],
-              ['Gross Loss', formatCurrency(-metrics.totalGrossLoss, currency), 'text-red-500'],
-              ['Net Trading P/L', formatCurrency(metrics.netPnl, currency), metrics.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'],
-              ['Profit Factor', metrics.profitFactor !== null ? metrics.profitFactor.toFixed(2) : '—', 'text-slate-900 dark:text-white'],
-              ['Expectancy', formatCurrency(metrics.expectancy, currency), metrics.expectancy >= 0 ? 'text-emerald-500' : 'text-red-500'],
-              ['Avg R-Multiple', metrics.avgRMultiple !== null ? `${metrics.avgRMultiple.toFixed(2)}R` : '—', 'text-blue-500'],
-              ['Avg Win', formatCurrency(metrics.avgWin, currency), 'text-emerald-500'],
-              ['Avg Loss', formatCurrency(-metrics.avgLoss, currency), 'text-red-500'],
-              ['Max Drawdown', `${metrics.maxDrawdownPercent.toFixed(2)}%`, 'text-red-500'],
-              ['Win / Loss Streak', `${metrics.maxConsecutiveWins}W / ${metrics.maxConsecutiveLosses}L`, 'text-slate-900 dark:text-white'],
-              ['Avg Duration', metrics.avgDurationHours !== null ? `${metrics.avgDurationHours.toFixed(1)}h` : '—', 'text-slate-900 dark:text-white'],
-              ['Overall Score', `${metrics.scores.overall.toFixed(0)} / 100`, 'text-blue-500'],
+              ['Gross Profit', formatCurrency(metrics.totalGrossProfit, currency), 'text-emerald-600 dark:text-emerald-400'],
+              ['Gross Loss', formatCurrency(-metrics.totalGrossLoss, currency), 'text-red-600 dark:text-red-400'],
+              ['Net Trading P/L', formatCurrency(metrics.netPnl, currency), metrics.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'],
+              ['Profit Factor', metrics.profitFactor !== null ? metrics.profitFactor.toFixed(2) : '—', 'text-zinc-900 dark:text-zinc-100'],
+              ['Expectancy', formatCurrency(metrics.expectancy, currency), metrics.expectancy >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'],
+              ['Avg R-Multiple', metrics.avgRMultiple !== null ? `${metrics.avgRMultiple.toFixed(2)}R` : '—', 'text-zinc-900 dark:text-zinc-100'],
+              ['Avg Win', formatCurrency(metrics.avgWin, currency), 'text-emerald-600 dark:text-emerald-400'],
+              ['Avg Loss', formatCurrency(-metrics.avgLoss, currency), 'text-red-600 dark:text-red-400'],
+              ['Max Drawdown', `${metrics.maxDrawdownPercent.toFixed(2)}%`, 'text-red-600 dark:text-red-400'],
+              ['Win / Loss Streak', `${metrics.maxConsecutiveWins}W / ${metrics.maxConsecutiveLosses}L`, 'text-zinc-900 dark:text-zinc-100'],
+              ['Avg Duration', metrics.avgDurationHours !== null ? `${metrics.avgDurationHours.toFixed(1)}h` : '—', 'text-zinc-900 dark:text-zinc-100'],
+              ['Overall Score', `${metrics.scores.overall.toFixed(0)} / 100`, 'text-zinc-900 dark:text-zinc-100'],
             ].map(([label, val, tone]) => (
               <div
                 key={label}
-                className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5"
+                className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between"
               >
-                <div className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
-                <div className={`text-lg font-bold font-mono tabular-nums mt-2 ${tone}`}>{val}</div>
+                <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{label}</div>
+                <div className={`text-lg font-bold font-mono tabular-nums mt-1.5 ${tone}`}>{val}</div>
               </div>
             ))}
           </div>
 
           {/* Historical Performance Comparisons */}
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <GitCompare className="w-4 h-4 text-blue-500" />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <GitCompare className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Historical Performance Comparison
                 </h2>
               </div>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
                 <button
                   type="button"
                   onClick={() => setComparisonMode('30d')}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md ${
+                  className={`h-7 px-2.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                     comparisonMode === '30d'
-                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-500'
+                      ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   Last 30d vs Prior 30d
@@ -484,10 +496,10 @@ export const AnalyticsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setComparisonMode('month')}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md ${
+                  className={`h-7 px-2.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                     comparisonMode === 'month'
-                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-500'
+                      ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   This Month vs Last Month
@@ -495,7 +507,7 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-zinc-200 dark:border-zinc-800 divide-y sm:divide-y-0 text-xs">
               {(() => {
                 const [cur, prev] = activePeriodPair;
                 const wrDelta = Number((cur.winRate - prev.winRate).toFixed(1));
@@ -566,26 +578,26 @@ export const AnalyticsView: React.FC = () => {
                 return items.map((item) => (
                   <div
                     key={item.label}
-                    className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1.5"
+                    className="py-3.5 sm:px-4 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-slate-500">{item.label}</span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">{item.label}</span>
                       <span
-                        className={`text-xs font-mono font-semibold ${
+                        className={`text-xs font-mono tabular-nums font-semibold ${
                           item.delta === '—'
-                            ? 'text-slate-400'
+                            ? 'text-zinc-400'
                             : item.positive
-                            ? 'text-emerald-500'
-                            : 'text-red-500'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-red-600 dark:text-red-400'
                         }`}
                       >
                         {item.delta}
                       </span>
                     </div>
-                    <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                    <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                       {item.current}
                     </div>
-                    <div className="text-xs font-mono text-slate-500">
+                    <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                       {prev.label}: {item.previous}
                     </div>
                   </div>
@@ -596,8 +608,8 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Equity Curve & Drawdown Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
                 Equity Curve Progression
               </h2>
               <div className="h-60">
@@ -622,22 +634,23 @@ export const AnalyticsView: React.FC = () => {
                         width={60}
                       />
                       <Tooltip
+                        contentStyle={tooltipStyle}
                         formatter={(v: unknown) => [formatPlainCurrency(Number(v), currency), 'Equity']}
                         labelFormatter={(l) => formatFirestoreDate(l)}
                       />
-                      <Area type="monotone" dataKey="equity" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.18} strokeWidth={2} />
+                      <Area type="monotone" dataKey="equity" stroke="#2563EB" fill="#2563EB" fillOpacity={0.14} strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
                     Record closed trades to generate equity curve data.
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
                 Drawdown Depth (%)
               </h2>
               <div className="h-60">
@@ -659,12 +672,12 @@ export const AnalyticsView: React.FC = () => {
                         tickLine={false}
                         width={42}
                       />
-                      <Tooltip formatter={(v: unknown) => [`${v}%`, 'Drawdown']} />
-                      <Area type="monotone" dataKey="drawdownPercent" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} strokeWidth={2} />
+                      <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [`${v}%`, 'Drawdown']} />
+                      <Area type="monotone" dataKey="drawdownPercent" stroke="#EF4444" fill="#EF4444" fillOpacity={0.14} strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
                     Drawdown chart populates once closed trades exist.
                   </div>
                 )}
@@ -674,8 +687,8 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Instrument & Strategy Performance */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
                 Instrument Performance (Net P/L)
               </h2>
               <div className="h-56">
@@ -685,7 +698,7 @@ export const AnalyticsView: React.FC = () => {
                       <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="instrument" tick={{ fontSize: 11, fill: tickColor }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: tickColor }} axisLine={false} tickLine={false} width={54} />
-                      <Tooltip formatter={(v: unknown) => [formatCurrency(Number(v), currency), 'Net P/L']} />
+                      <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [formatCurrency(Number(v), currency), 'Net P/L']} />
                       <Bar dataKey="netPnl" radius={[4, 4, 0, 0]}>
                         {metrics.instrumentBreakdown.map((entry, idx) => (
                           <Cell key={idx} fill={entry.netPnl >= 0 ? '#10B981' : '#EF4444'} />
@@ -694,43 +707,43 @@ export const AnalyticsView: React.FC = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
                     No instrument breakdown available yet.
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
                 Strategy Performance Breakdown
               </h2>
               {metrics.strategyBreakdown.length === 0 ? (
-                <p className="text-xs text-slate-500 py-16 text-center">
+                <p className="text-xs text-zinc-500 py-16 text-center">
                   Log closed trades to compare win rate and profitability by strategy.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                      <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
                         <th className="pb-2">Strategy</th>
                         <th className="pb-2 text-right">Trades</th>
                         <th className="pb-2 text-right">Win Rate</th>
                         <th className="pb-2 text-right">Net P/L</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
                       {metrics.strategyBreakdown.map((s) => (
                         <tr key={s.strategy}>
-                          <td className="py-2.5 font-medium text-slate-800 dark:text-slate-200">
+                          <td className="py-2.5 font-medium text-zinc-800 dark:text-zinc-200">
                             {s.strategy}
                           </td>
                           <td className="py-2.5 text-right font-mono tabular-nums">{s.trades}</td>
                           <td className="py-2.5 text-right font-mono tabular-nums">{s.winRate}%</td>
                           <td
                             className={`py-2.5 text-right font-mono tabular-nums font-semibold ${
-                              s.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                              s.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}
                           >
                             {formatCurrency(s.netPnl, currency)}
@@ -746,12 +759,12 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Session, Day-of-Week & Timeframe Performance Breakdowns */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
                 Trading Session & Timeframe Edge
               </h2>
               {metrics.sessionBreakdown.length === 0 ? (
-                <p className="text-xs text-slate-500 py-10 text-center">
+                <p className="text-xs text-zinc-500 py-10 text-center">
                   Close trades to identify your highest-expectancy trading sessions.
                 </p>
               ) : (
@@ -759,7 +772,7 @@ export const AnalyticsView: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                        <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
                           <th className="pb-2">Session</th>
                           <th className="pb-2 text-right">Trades</th>
                           <th className="pb-2 text-right">Win Rate</th>
@@ -767,10 +780,10 @@ export const AnalyticsView: React.FC = () => {
                           <th className="pb-2 text-right">Net P/L</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                      <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
                         {metrics.sessionBreakdown.map((ses) => (
                           <tr key={ses.session}>
-                            <td className="py-2 font-medium text-slate-800 dark:text-slate-200">
+                            <td className="py-2 font-medium text-zinc-800 dark:text-zinc-200">
                               {ses.session}
                             </td>
                             <td className="py-2 text-right font-mono tabular-nums">{ses.trades}</td>
@@ -780,7 +793,7 @@ export const AnalyticsView: React.FC = () => {
                             </td>
                             <td
                               className={`py-2 text-right font-mono tabular-nums font-semibold ${
-                                ses.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                                ses.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                               }`}
                             >
                               {formatCurrency(ses.netPnl, currency)}
@@ -792,25 +805,25 @@ export const AnalyticsView: React.FC = () => {
                   </div>
 
                   {metrics.timeframeBreakdown.length > 0 && (
-                    <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
-                      <div className="text-xs font-medium text-slate-500 mb-2.5">By Entry Timeframe</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">By Entry Timeframe</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 border-t border-zinc-200 dark:border-zinc-800 text-xs">
                         {metrics.timeframeBreakdown.map((tf) => (
                           <div
                             key={tf.timeframe}
-                            className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+                            className="py-2.5 sm:px-3 border-b border-zinc-100 dark:border-zinc-800/70 flex items-center justify-between gap-2"
                           >
                             <div>
-                              <div className="font-mono font-semibold text-slate-900 dark:text-white">
+                              <div className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                                 {tf.timeframe}
                               </div>
-                              <div className="text-xs text-slate-500">
+                              <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                                 {tf.trades} · {tf.winRate}% WR
                               </div>
                             </div>
                             <span
-                              className={`font-mono font-semibold tabular-nums ${
-                                tf.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                              className={`font-mono font-semibold tabular-nums whitespace-nowrap ${
+                                tf.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                               }`}
                             >
                               {formatCurrency(tf.netPnl, currency)}
@@ -824,8 +837,8 @@ export const AnalyticsView: React.FC = () => {
               )}
             </div>
 
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
                 Day-of-Week Net P/L Distribution
               </h2>
               <div className="h-56">
@@ -836,6 +849,7 @@ export const AnalyticsView: React.FC = () => {
                       <XAxis dataKey="day" tick={{ fontSize: 11, fill: tickColor }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: tickColor }} axisLine={false} tickLine={false} width={54} />
                       <Tooltip
+                        contentStyle={tooltipStyle}
                         formatter={(v: unknown) => [formatCurrency(Number(v), currency), 'Net P/L']}
                       />
                       <Bar dataKey="netPnl" radius={[4, 4, 0, 0]}>
@@ -846,7 +860,7 @@ export const AnalyticsView: React.FC = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
                     No closed trade weekday distribution available yet.
                   </div>
                 )}
@@ -859,47 +873,47 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'accounts' && (
         <div className="space-y-6">
           {/* Capital Separation Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-              <div className="text-xs text-slate-500">Initial Capital</div>
-              <div className="text-lg font-bold font-mono tabular-nums mt-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 items-stretch">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">Initial Capital</div>
+              <div className="text-lg font-bold font-mono tabular-nums mt-1.5 text-zinc-900 dark:text-zinc-100">
                 {formatPlainCurrency(metrics.initialCapital, currency)}
               </div>
             </div>
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-              <div className="text-xs text-slate-500">Deposits / Withdrawals</div>
-              <div className="text-lg font-bold font-mono tabular-nums mt-1.5 text-blue-500">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">Deposits / Withdrawals</div>
+              <div className="text-lg font-bold font-mono tabular-nums mt-1.5 text-zinc-900 dark:text-zinc-100">
                 +{formatPlainCurrency(metrics.totalDeposits, currency)} / -{formatPlainCurrency(metrics.totalWithdrawals, currency)}
               </div>
             </div>
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-              <div className="text-xs text-slate-500">Realized Trading P/L</div>
-              <div className={`text-lg font-bold font-mono tabular-nums mt-1.5 ${metrics.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">Realized Trading P/L</div>
+              <div className={`text-lg font-bold font-mono tabular-nums mt-1.5 ${metrics.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                 {formatCurrency(metrics.netPnl, currency)}
               </div>
             </div>
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-              <div className="text-xs text-slate-500">Current Reported Balance</div>
-              <div className="text-lg font-bold font-mono tabular-nums mt-1.5">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">Current Reported Balance</div>
+              <div className="text-lg font-bold font-mono tabular-nums mt-1.5 text-zinc-900 dark:text-zinc-100">
                 {formatPlainCurrency(metrics.currentAccountBalance, currency)}
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
             {/* Accounts List & Add Account */}
-            <div className="lg:col-span-6 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5 md:p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Wallet className="w-4 h-4 text-blue-500" />
+            <div className="lg:col-span-6 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 flex flex-col">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                  <Wallet className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                   Trading Accounts ({tradingAccounts.length})
                 </h2>
                 <button
                   type="button"
                   onClick={openNewAccountForm}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                  className="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
                   Add Account
                 </button>
               </div>
@@ -907,10 +921,10 @@ export const AnalyticsView: React.FC = () => {
               {showNewAccount && (
                 <form
                   onSubmit={handleSaveAccount}
-                  className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-3"
+                  className="p-4 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 space-y-3.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       {editingAccount ? `Customize "${editingAccount.name}"` : 'New Trading Account'}
                     </span>
                     <button
@@ -920,95 +934,126 @@ export const AnalyticsView: React.FC = () => {
                         setEditingAccount(null);
                         setAccError(null);
                       }}
-                      className="text-[11px] text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                      className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap shrink-0"
                     >
                       Cancel
                     </button>
                   </div>
                   {accError && (
-                    <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+                    <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
                       {accError}
                     </div>
                   )}
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      required
-                      value={accName}
-                      onChange={(e) => setAccName(e.target.value)}
-                      placeholder="Account label (e.g. Raw ECN or Cent Growth)"
-                      className="col-span-2 px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
-                    />
-                    <select
-                      value={accType}
-                      onChange={(e) => {
-                        setAccType(e.target.value as TradingAccount['accountType']);
-                        setAccError(null);
-                      }}
-                      className="px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
-                    >
-                      <option value="standard">Standard Account (Min $10)</option>
-                      <option value="cent">Cent Account (Min $10)</option>
-                      <option value="demo">Demo Practice (Min $10)</option>
-                      <option value="live">Live Standard (Min $10)</option>
-                      <option value="prop_challenge">Prop Challenge (Min $10)</option>
-                      <option value="funded">Funded (Min $10)</option>
-                      <option value="custom">Custom Account (Min $1)</option>
-                    </select>
-                    <select
-                      value={accCurrency}
-                      onChange={(e) => setAccCurrency(e.target.value as TradingAccount['currency'])}
-                      className="px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
-                    >
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="GBP">GBP</option>
-                      <option value="JPY">JPY</option>
-                      <option value="AUD">AUD</option>
-                      <option value="CAD">CAD</option>
-                      <option value="CHF">CHF</option>
-                    </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                        Account Label *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={accName}
+                        onChange={(e) => setAccName(e.target.value)}
+                        placeholder="Account label (e.g. Raw ECN or Cent Growth)"
+                        className={accountFieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                        Account Tier
+                      </label>
+                      <select
+                        value={accType}
+                        onChange={(e) => {
+                          setAccType(e.target.value as TradingAccount['accountType']);
+                          setAccError(null);
+                        }}
+                        className={accountFieldClass}
+                      >
+                        <option value="standard">Standard Account (Min $10)</option>
+                        <option value="cent">Cent Account (Min $10)</option>
+                        <option value="demo">Demo Practice (Min $10)</option>
+                        <option value="live">Live Standard (Min $10)</option>
+                        <option value="prop_challenge">Prop Challenge (Min $10)</option>
+                        <option value="funded">Funded (Min $10)</option>
+                        <option value="custom">Custom Account (Min $1)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                        Currency
+                      </label>
+                      <select
+                        value={accCurrency}
+                        onChange={(e) => setAccCurrency(e.target.value as TradingAccount['currency'])}
+                        className={accountFieldClass}
+                      >
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CAD">CAD</option>
+                        <option value="CHF">CHF</option>
+                      </select>
+                    </div>
                     {accType === 'custom' && (
                       <>
-                        <input
-                          type="text"
-                          maxLength={60}
-                          value={accCustomLabel}
-                          onChange={(e) => setAccCustomLabel(e.target.value)}
-                          placeholder="Custom tier label (e.g. Raw ECN, Mini 10k)"
-                          className="col-span-2 px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
-                        />
-                        <select
-                          value={accScalePreset}
-                          onChange={(e) =>
-                            setAccScalePreset(e.target.value as '1' | '0.1' | '0.01' | 'custom')
-                          }
-                          className={`${
-                            accScalePreset === 'custom' ? 'col-span-1' : 'col-span-2'
-                          } px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800`}
-                        >
-                          <option value="1">Contract Scale: Standard (1x · 100k/lot)</option>
-                          <option value="0.1">Contract Scale: Mini (0.1x · 10k/lot)</option>
-                          <option value="0.01">Contract Scale: Cent / Micro (0.01x · 1k/lot)</option>
-                          <option value="custom">Custom Contract Scale Multiplier</option>
-                        </select>
-                        {accScalePreset === 'custom' && (
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                            Custom Tier Label (Optional)
+                          </label>
                           <input
-                            type="number"
-                            step="0.001"
-                            min="0.001"
-                            max="100"
-                            required
-                            value={accCustomScale}
-                            onChange={(e) => setAccCustomScale(e.target.value)}
-                            placeholder="Scale multiplier (e.g. 0.5)"
-                            className="px-3 py-2 text-xs font-mono rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
+                            type="text"
+                            maxLength={60}
+                            value={accCustomLabel}
+                            onChange={(e) => setAccCustomLabel(e.target.value)}
+                            placeholder="e.g. Raw ECN, Mini 10k"
+                            className={accountFieldClass}
                           />
+                        </div>
+                        <div className={accScalePreset === 'custom' ? 'sm:col-span-1' : 'sm:col-span-2'}>
+                          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                            Contract Scale
+                          </label>
+                          <select
+                            value={accScalePreset}
+                            onChange={(e) =>
+                              setAccScalePreset(e.target.value as '1' | '0.1' | '0.01' | 'custom')
+                            }
+                            className={accountFieldClass}
+                          >
+                            <option value="1">Standard (1x · 100k/lot)</option>
+                            <option value="0.1">Mini (0.1x · 10k/lot)</option>
+                            <option value="0.01">Cent / Micro (0.01x · 1k/lot)</option>
+                            <option value="custom">Custom Multiplier</option>
+                          </select>
+                        </div>
+                        {accScalePreset === 'custom' && (
+                          <div>
+                            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                              Scale Multiplier
+                            </label>
+                            <input
+                              type="number"
+                              step="0.001"
+                              min="0.001"
+                              max="100"
+                              required
+                              value={accCustomScale}
+                              onChange={(e) => setAccCustomScale(e.target.value)}
+                              placeholder="e.g. 0.5"
+                              className={`${accountFieldClass} font-mono tabular-nums`}
+                            />
+                          </div>
                         )}
                       </>
                     )}
                     {!editingAccount && (
-                      <div className="col-span-2 space-y-1.5">
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                          Starting Balance * (Min ${getMinimumInitialBalance(accType)})
+                        </label>
                         <input
                           type="number"
                           min={getMinimumInitialBalance(accType)}
@@ -1017,18 +1062,18 @@ export const AnalyticsView: React.FC = () => {
                           value={accBalance}
                           onChange={(e) => setAccBalance(e.target.value)}
                           placeholder={`Starting balance (Min $${getMinimumInitialBalance(accType)} · $10–$1,000+)`}
-                          className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
+                          className={`${accountFieldClass} font-mono tabular-nums`}
                         />
-                        <div className="flex flex-wrap items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {ENROLLMENT_AMOUNT_PRESETS.map((preset) => (
                             <button
                               key={preset}
                               type="button"
                               onClick={() => setAccBalance(String(preset))}
-                              className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded border transition-colors ${
+                              className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded border transition-colors whitespace-nowrap shrink-0 ${
                                 Number(accBalance) === preset
                                   ? 'bg-blue-600 text-white border-blue-600'
-                                  : 'bg-white dark:bg-[#0F172A] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                                  : 'bg-white dark:bg-[#13161B] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
                               }`}
                             >
                               ${preset}
@@ -1037,15 +1082,20 @@ export const AnalyticsView: React.FC = () => {
                         </div>
                       </div>
                     )}
-                    <input
-                      type="text"
-                      value={accBroker}
-                      onChange={(e) => setAccBroker(e.target.value)}
-                      placeholder="Broker name (descriptive)"
-                      className="col-span-2 px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
-                    />
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                        Broker Name (Descriptive Only)
+                      </label>
+                      <input
+                        type="text"
+                        value={accBroker}
+                        onChange={(e) => setAccBroker(e.target.value)}
+                        placeholder="Broker name (optional)"
+                        className={accountFieldClass}
+                      />
+                    </div>
                   </div>
-                  <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={accIsDefault}
@@ -1053,37 +1103,37 @@ export const AnalyticsView: React.FC = () => {
                     />
                     Set as default active trading account
                   </label>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                     {ACCOUNT_TYPE_SPECS[accType].description}
                   </p>
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full py-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+                    className="w-full h-9 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 whitespace-nowrap"
                   >
                     {editingAccount ? 'Save Account Customization' : 'Create Account'}
                   </button>
                 </form>
               )}
 
-              <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800">
+              <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800">
                 {tradingAccounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="py-3 flex items-center justify-between gap-3"
+                    className="py-3.5 flex items-center justify-between gap-3"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                        <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                           {acc.name}
                         </span>
                         {acc.isDefault && (
-                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20">
-                            Default
+                          <span className="text-xs font-medium text-blue-600 dark:text-blue-400 shrink-0">
+                            · Default
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                         {formatAccountTypeLabel(acc.accountType, acc.customTypeLabel)}
                         {acc.accountType === 'custom' &&
                         acc.customContractScale !== undefined &&
@@ -1097,10 +1147,10 @@ export const AnalyticsView: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
-                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                        <div className="text-sm font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                           {formatPlainCurrency(acc.currentBalance, acc.currency)}
                         </div>
-                        <div className="text-[11px] font-mono text-slate-500">
+                        <div className="text-[11px] font-mono tabular-nums text-zinc-500">
                           Init: {formatPlainCurrency(acc.initialBalance, acc.currency)}
                         </div>
                       </div>
@@ -1109,7 +1159,7 @@ export const AnalyticsView: React.FC = () => {
                         onClick={() => openEditAccountForm(acc)}
                         title="Customize account"
                         aria-label={`Customize ${acc.name}`}
-                        className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                        className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-white/[0.04]"
                       >
                         <SlidersHorizontal className="w-3.5 h-3.5" />
                       </button>
@@ -1120,94 +1170,123 @@ export const AnalyticsView: React.FC = () => {
             </div>
 
             {/* Record Deposit / Withdrawal */}
-            <div className="lg:col-span-6 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5 md:p-6 space-y-4">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                Record Deposit or Withdrawal
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Capital transfers adjust your balance accurately without distorting trading win rate or profit factor.
-              </p>
+            <div className="lg:col-span-6 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 flex flex-col">
+              <div>
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  Record Deposit or Withdrawal
+                </h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Capital transfers adjust your balance accurately without distorting trading win rate or profit factor.
+                </p>
+              </div>
 
               {txError && (
-                <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+                <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
                   {txError}
                 </div>
               )}
 
-              <form onSubmit={handleRecordTx} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  value={txAccountId || tradingAccounts[0]?.id || ''}
-                  onChange={(e) => setTxAccountId(e.target.value)}
-                  className="px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-                >
-                  {tradingAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={txType}
-                  onChange={(e) => setTxType(e.target.value as 'deposit' | 'withdrawal')}
-                  className="px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-                >
-                  <option value="deposit">Deposit (+)</option>
-                  <option value="withdrawal">Withdrawal (-)</option>
-                </select>
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  required
-                  value={txAmount}
-                  onChange={(e) => setTxAmount(e.target.value)}
-                  placeholder="Amount"
-                  className="px-3 py-2 text-xs font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-                />
-                <input
-                  type="date"
-                  required
-                  value={txDate}
-                  onChange={(e) => setTxDate(e.target.value)}
-                  className="px-3 py-2 text-xs font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-                />
-                <input
-                  type="text"
-                  value={txNotes}
-                  onChange={(e) => setTxNotes(e.target.value)}
-                  placeholder="Reference note (optional)"
-                  className="sm:col-span-2 px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-                />
+              <form onSubmit={handleRecordTx} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                    Account
+                  </label>
+                  <select
+                    value={txAccountId || tradingAccounts[0]?.id || ''}
+                    onChange={(e) => setTxAccountId(e.target.value)}
+                    className={txFieldClass}
+                  >
+                    {tradingAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                    Transaction Type
+                  </label>
+                  <select
+                    value={txType}
+                    onChange={(e) => setTxType(e.target.value as 'deposit' | 'withdrawal')}
+                    className={txFieldClass}
+                  >
+                    <option value="deposit">Deposit (+)</option>
+                    <option value="withdrawal">Withdrawal (-)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                    Amount *
+                  </label>
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    value={txAmount}
+                    onChange={(e) => setTxAmount(e.target.value)}
+                    placeholder="0.00"
+                    className={`${txFieldClass} font-mono tabular-nums`}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                    Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={txDate}
+                    onChange={(e) => setTxDate(e.target.value)}
+                    className={`${txFieldClass} font-mono tabular-nums`}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                    Reference Note (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={txNotes}
+                    onChange={(e) => setTxNotes(e.target.value)}
+                    placeholder="Reference note (optional)"
+                    className={txFieldClass}
+                  />
+                </div>
                 <button
                   type="submit"
                   disabled={busy || tradingAccounts.length === 0}
-                  className="sm:col-span-2 py-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="sm:col-span-2 h-10 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap"
                 >
                   Record Capital Transaction
                 </button>
               </form>
 
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2 max-h-56 overflow-y-auto">
+              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3 divide-y divide-zinc-100 dark:divide-zinc-800/60 max-h-56 overflow-y-auto">
                 {transactions.length === 0 ? (
-                  <p className="text-xs text-slate-500">No deposits or withdrawals recorded.</p>
+                  <p className="text-xs text-zinc-500 py-2">No deposits or withdrawals recorded.</p>
                 ) : (
                   transactions.map((tx) => (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 dark:border-slate-800/60"
+                      className="flex items-center justify-between gap-3 text-xs py-2"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         {tx.type === 'deposit' ? (
-                          <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-500" />
+                          <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         ) : (
-                          <ArrowUpRight className="w-3.5 h-3.5 text-amber-500" />
+                          <ArrowUpRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                         )}
-                        <span className="capitalize font-medium">{tx.type}</span>
-                        <span className="text-slate-500">{formatFirestoreDate(tx.occurredAt)}</span>
+                        <span className="capitalize font-medium text-zinc-800 dark:text-zinc-200">{tx.type}</span>
+                        <span className="text-zinc-500 font-mono tabular-nums truncate">
+                          {formatFirestoreDate(tx.occurredAt)}
+                        </span>
                       </div>
                       <span
-                        className={`font-mono font-semibold tabular-nums ${
-                          tx.type === 'deposit' ? 'text-emerald-500' : 'text-amber-500'
+                        className={`font-mono font-semibold tabular-nums whitespace-nowrap shrink-0 ${
+                          tx.type === 'deposit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
                         }`}
                       >
                         {tx.type === 'deposit' ? '+' : '-'}
@@ -1224,16 +1303,16 @@ export const AnalyticsView: React.FC = () => {
 
       {tab === 'calendar' && (
         <div className="space-y-5">
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-blue-500" />
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                <Calendar className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                   Monthly Trading Calendar · {calendarGrid.monthLabel}
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
@@ -1243,7 +1322,7 @@ export const AnalyticsView: React.FC = () => {
                         : { year: prev.year, month: prev.month - 1 }
                     )
                   }
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                   aria-label="Previous month"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -1255,7 +1334,7 @@ export const AnalyticsView: React.FC = () => {
                     setCalendarMonth({ year: now.getFullYear(), month: now.getMonth() });
                     setSelectedCalendarDate(getLocalDateStr(now));
                   }}
-                  className="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="h-8 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-white/[0.04] whitespace-nowrap"
                 >
                   Today
                 </button>
@@ -1268,7 +1347,7 @@ export const AnalyticsView: React.FC = () => {
                         : { year: prev.year, month: prev.month + 1 }
                     )
                   }
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                   aria-label="Next month"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -1276,34 +1355,34 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800">
-                <div className="text-slate-500">Monthly Net P/L</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-zinc-200 dark:border-zinc-800 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 text-xs">
+              <div className="py-3 sm:pr-4">
+                <div className="text-zinc-500 dark:text-zinc-400">Monthly Net P/L</div>
                 <div
-                  className={`font-mono font-bold mt-0.5 ${
-                    calendarGrid.monthNetPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                  className={`font-mono tabular-nums font-bold mt-1 ${
+                    calendarGrid.monthNetPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                   }`}
                 >
                   {formatCurrency(calendarGrid.monthNetPnl, currency)}
                 </div>
               </div>
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800">
-                <div className="text-slate-500">Active Trading Days</div>
-                <div className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">
+              <div className="py-3 sm:px-4">
+                <div className="text-zinc-500 dark:text-zinc-400">Active Trading Days</div>
+                <div className="font-mono tabular-nums font-bold text-zinc-900 dark:text-zinc-100 mt-1">
                   {calendarGrid.tradingDaysCount}
                 </div>
               </div>
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800">
-                <div className="text-slate-500">Best Session Day</div>
-                <div className="font-mono font-bold text-emerald-500 mt-0.5">
+              <div className="py-3 sm:px-4">
+                <div className="text-zinc-500 dark:text-zinc-400">Best Session Day</div>
+                <div className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                   {calendarGrid.bestDay
                     ? `${formatCurrency(calendarGrid.bestDay.pnl, currency)} (${calendarGrid.bestDay.date.slice(5)})`
                     : '—'}
                 </div>
               </div>
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800">
-                <div className="text-slate-500">Weakest Session Day</div>
-                <div className="font-mono font-bold text-red-500 mt-0.5">
+              <div className="py-3 sm:pl-4">
+                <div className="text-zinc-500 dark:text-zinc-400">Weakest Session Day</div>
+                <div className="font-mono tabular-nums font-bold text-red-600 dark:text-red-400 mt-1">
                   {calendarGrid.worstDay
                     ? `${formatCurrency(calendarGrid.worstDay.pnl, currency)} (${calendarGrid.worstDay.date.slice(5)})`
                     : '—'}
@@ -1313,7 +1392,7 @@ export const AnalyticsView: React.FC = () => {
 
             <div className="overflow-x-auto pb-1">
               <div className="min-w-[640px] space-y-2">
-                <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-slate-500 pt-1">
+                <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-zinc-500 pt-1">
                   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
                     <div key={d}>{d}</div>
                   ))}
@@ -1322,7 +1401,7 @@ export const AnalyticsView: React.FC = () => {
                 <div className="grid grid-cols-7 gap-2">
                   {calendarGrid.cells.map((cell, idx) => {
                     if (!cell.iso) {
-                      return <div key={`empty-${idx}`} className="h-20 rounded-lg bg-slate-50/40 dark:bg-[#0B111E]/30" />;
+                      return <div key={`empty-${idx}`} className="h-20 rounded-lg bg-zinc-50/40 dark:bg-[#0B0D10]/30" />;
                     }
                     const info = dayTradeMap.get(cell.iso);
                     const isSelected = selectedCalendarDate === cell.iso;
@@ -1340,16 +1419,16 @@ export const AnalyticsView: React.FC = () => {
                             : info && info.pnl < 0
                             ? 'bg-red-500/10 border-red-500/25'
                             : info
-                            ? 'bg-slate-100 dark:bg-[#162033] border-slate-300 dark:border-slate-700'
-                            : 'bg-slate-50 dark:bg-[#0B111E] border-slate-200 dark:border-slate-800'
+                            ? 'bg-zinc-100 dark:bg-[#1B1F27] border-zinc-300 dark:border-zinc-700'
+                            : 'bg-zinc-50 dark:bg-[#0B0D10] border-zinc-200 dark:border-zinc-800'
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                             {cell.dayNum}
                           </span>
                           {info && (
-                            <span className="text-[11px] font-mono text-slate-400">
+                            <span className="text-[11px] font-mono text-zinc-400">
                               {info.count}T
                             </span>
                           )}
@@ -1357,13 +1436,13 @@ export const AnalyticsView: React.FC = () => {
                         {info ? (
                           <div
                             className={`text-xs font-mono font-bold tabular-nums ${
-                              info.pnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                              info.pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}
                           >
                             {formatCurrency(info.pnl, currency)}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400/60">—</span>
+                          <span className="text-xs text-zinc-400/60">—</span>
                         )}
                       </button>
                     );
@@ -1374,44 +1453,44 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           {/* Selected Day Trade Drill-Down */}
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Trades on {selectedCalendarDate} ({selectedDayTrades.length})
             </h3>
             {selectedDayTrades.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500">
                 No trades recorded on {selectedCalendarDate}. Select any highlighted day above to inspect session trades.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-xs">
                 {selectedDayTrades.map((t) => (
                   <div key={t.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                      <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                         {t.instrument} {t.direction}
                       </span>
-                      <span className="text-slate-500 ml-2">
+                      <span className="text-zinc-500 ml-2">
                         {t.strategy} · {t.session}
                         {t.timeframe ? ` · ${t.timeframe}` : ''}
                         {t.setupGrade ? ` · Grade ${t.setupGrade}` : ''}
                       </span>
                       {t.mistakeTags && t.mistakeTags.length > 0 && (
-                        <div className="text-[11px] text-amber-500 mt-0.5">
+                        <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">
                           Mistakes: {t.mistakeTags.join(', ')}
                         </div>
                       )}
                     </div>
                     <div className="flex items-center gap-4 font-mono">
-                      <span className="text-slate-500">
+                      <span className="text-zinc-500">
                         {t.rMultiple !== undefined ? `${t.rMultiple}R` : t.status}
                       </span>
                       <span
                         className={`font-semibold ${
                           t.netPnl === undefined
-                            ? 'text-slate-400'
+                            ? 'text-zinc-400'
                             : t.netPnl >= 0
-                            ? 'text-emerald-500'
-                            : 'text-red-500'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-red-600 dark:text-red-400'
                         }`}
                       >
                         {t.netPnl !== undefined ? formatCurrency(t.netPnl, currency) : 'Open'}
@@ -1428,16 +1507,16 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'ai' && (
         <div className="space-y-6">
           {/* Manual Record Reader & Setup Prediction Baseline */}
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-5">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <BrainCircuit className="w-4 h-4 text-blue-500" />
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  <BrainCircuit className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                     Manual Record Reader & Forward Setup Prediction
                   </h2>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
                   Reads every manually logged setup, entry justification, session, emotion tag, and outcome to forecast your highest-probability edge and surface deep AI pattern diagnostics.
                 </p>
               </div>
@@ -1445,31 +1524,31 @@ export const AnalyticsView: React.FC = () => {
                 type="button"
                 onClick={handleRunAiPatternAnalysis}
                 disabled={aiLoading}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors shrink-0"
+                className="h-10 inline-flex items-center gap-2 px-4 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0"
               >
-                <Activity className="w-3.5 h-3.5" />
+                <Activity className="w-3.5 h-3.5 shrink-0" />
                 {aiLoading ? 'Running AI Pattern & Prediction Audit...' : 'Run Deep AI Pattern & Prediction'}
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 text-xs">
               <div className="py-3.5 sm:pr-5 space-y-1">
-                <div className="text-slate-500">Model Readiness</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="text-zinc-500">Model Readiness</div>
+                <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                   {manualInsights.readinessLabel}
                 </div>
-                <div className="font-mono text-slate-500">
+                <div className="font-mono text-zinc-500">
                   {manualInsights.closedTradesAnalyzed} closed · {manualInsights.totalNonDraftTrades} logged
                 </div>
               </div>
               <div className="py-3.5 sm:px-5 space-y-1">
-                <div className="text-slate-500">Projected Disciplined Hit Rate</div>
-                <div className="text-lg font-bold font-mono tabular-nums text-emerald-500">
+                <div className="text-zinc-500">Projected Disciplined Hit Rate</div>
+                <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                   {manualInsights.predictedNextWinRate !== null
                     ? `${manualInsights.predictedNextWinRate}%`
                     : '—'}
                 </div>
-                <div className="font-mono text-slate-500">
+                <div className="font-mono text-zinc-500">
                   Expected R:{' '}
                   {manualInsights.predictedExpectedR !== null
                     ? `${manualInsights.predictedExpectedR >= 0 ? '+' : ''}${manualInsights.predictedExpectedR}R`
@@ -1477,22 +1556,22 @@ export const AnalyticsView: React.FC = () => {
                 </div>
               </div>
               <div className="py-3.5 sm:px-5 space-y-1">
-                <div className="text-slate-500">Manual Record Quality</div>
-                <div className="text-lg font-bold font-mono tabular-nums text-blue-500">
+                <div className="text-zinc-500">Manual Record Quality</div>
+                <div className="text-lg font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                   {manualInsights.documentationRate}%
                 </div>
-                <div className="font-mono text-slate-500">
+                <div className="font-mono text-zinc-500">
                   Plan Adherence: {manualInsights.planAdherenceRate}%
                 </div>
               </div>
               <div className="py-3.5 sm:pl-5 space-y-1">
-                <div className="text-slate-500">Top Setup Profile</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="text-zinc-500">Top Setup Profile</div>
+                <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                   {manualInsights.topSetup
                     ? `${manualInsights.topSetup.instrument} ${manualInsights.topSetup.direction}`
                     : '—'}
                 </div>
-                <div className="text-slate-500">
+                <div className="text-zinc-500">
                   {manualInsights.topSetup
                     ? `${manualInsights.topSetup.session} · ${manualInsights.topSetup.winRate}% WR`
                     : 'Awaiting closed trades'}
@@ -1501,10 +1580,10 @@ export const AnalyticsView: React.FC = () => {
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="font-semibold text-slate-900 dark:text-white">
+              <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                 {manualInsights.predictionHeadline}
               </div>
-              <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
+              <ul className="space-y-1.5 text-zinc-600 dark:text-zinc-300">
                 {manualInsights.predictionGuidance.map((line, i) => (
                   <li key={i} className="leading-relaxed">
                     · {line}
@@ -1515,19 +1594,19 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           {aiError && (
-            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-500">
+            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-600 dark:text-red-400">
               {aiError}
             </div>
           )}
 
           {!aiReport && !aiLoading && !aiError && (
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-10 text-center space-y-2.5">
-              <BrainCircuit className="w-8 h-8 text-blue-500/70 mx-auto" />
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-10 text-center space-y-2.5">
+              <BrainCircuit className="w-8 h-8 text-zinc-400 dark:text-zinc-500 mx-auto" />
+              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                 AI Pattern & Prediction Engine Ready
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
-                Select <span className="font-semibold text-blue-500">Run Deep AI Pattern & Prediction</span> above to analyze your {nonDraftCount} manual trade records, entry justifications, and {psychologyAssessments.length} psychology assessments.
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-lg mx-auto leading-relaxed">
+                Select <span className="font-semibold text-blue-600 dark:text-blue-400">Run Deep AI Pattern & Prediction</span> above to analyze your {nonDraftCount} manual trade records, entry justifications, and {psychologyAssessments.length} psychology assessments.
               </p>
             </div>
           )}
@@ -1535,44 +1614,44 @@ export const AnalyticsView: React.FC = () => {
           {aiReport && (
             <div className="space-y-6">
               {aiReport.predictions && (
-                <div className="bg-white dark:bg-[#0F172A] border border-blue-500/30 rounded-xl p-5 md:p-6 space-y-4">
+                <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                       AI Setup Forecast & Guidance from Your Manual Records
                     </h3>
                     {aiMeta && (
-                      <span className="text-xs font-mono text-slate-500">
+                      <span className="text-xs font-mono tabular-nums text-zinc-500">
                         {aiMeta.tradesAnalyzed} records analyzed · {formatFirestoreDate(aiMeta.generatedAt)}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs md:text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p className="text-xs md:text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
                     {aiReport.predictions.nextTradeOutlook}
                   </p>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
-                    <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="text-slate-500">Recommended Setup Focus</div>
-                      <div className="font-semibold text-slate-900 dark:text-white leading-relaxed">
+                  <div className="grid grid-cols-1 md:grid-cols-2 border-t border-zinc-200 dark:border-zinc-800 divide-y md:divide-y-0 text-xs">
+                    <div className="py-3.5 md:pr-5 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-1">
+                      <div className="text-zinc-500 dark:text-zinc-400">Recommended Setup Focus</div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100 leading-relaxed">
                         {aiReport.predictions.recommendedSetupFocus}
                       </div>
                     </div>
-                    <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="text-slate-500">Projected Win-Rate Range</div>
-                      <div className="text-sm font-bold font-mono text-emerald-500">
+                    <div className="py-3.5 md:pl-5 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-1">
+                      <div className="text-zinc-500 dark:text-zinc-400">Projected Win-Rate Range</div>
+                      <div className="text-sm font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                         {aiReport.predictions.projectedWinRateRange}
                       </div>
                     </div>
-                    <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="text-slate-500">Risk Watch Trigger</div>
-                      <div className="text-amber-500 font-medium leading-relaxed">
+                    <div className="py-3.5 md:pr-5 border-b md:border-b-0 border-zinc-200/80 dark:border-zinc-800/80 space-y-1">
+                      <div className="text-zinc-500 dark:text-zinc-400">Risk Watch Trigger</div>
+                      <div className="text-amber-600 dark:text-amber-400 font-medium leading-relaxed">
                         {aiReport.predictions.riskWatchTrigger}
                       </div>
                     </div>
-                    <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="text-slate-500">Manual Record Quality Feedback</div>
-                      <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <div className="py-3.5 md:pl-5 space-y-1">
+                      <div className="text-zinc-500 dark:text-zinc-400">Manual Record Quality Feedback</div>
+                      <div className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                         {aiReport.predictions.recordQualityFeedback}
                       </div>
                     </div>
@@ -1580,24 +1659,24 @@ export const AnalyticsView: React.FC = () => {
                 </div>
               )}
 
-              <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Executive Behavioural & Performance Summary
                 </h3>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
                   {aiReport.summary}
                 </p>
 
                 {aiReport.strengths?.length > 0 && (
-                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-semibold text-emerald-500 mb-2">
+                  <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
                       Observed Strengths
                     </div>
-                    <ul className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
                       {aiReport.strengths.map((s, idx) => (
                         <li
                           key={idx}
-                          className="py-2.5 text-slate-700 dark:text-slate-200"
+                          className="py-2.5 text-zinc-700 dark:text-zinc-200"
                         >
                           {s}
                         </li>
@@ -1611,30 +1690,30 @@ export const AnalyticsView: React.FC = () => {
                 {(aiReport.patterns || []).map((pat, idx) => (
                   <div
                     key={idx}
-                    className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-2.5 text-xs"
+                    className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {pat.title}
                       </span>
                       <span
                         className={`text-xs font-medium capitalize shrink-0 ${
                           pat.severity === 'critical'
-                            ? 'text-red-500'
+                            ? 'text-red-600 dark:text-red-400'
                             : pat.severity === 'caution'
-                            ? 'text-amber-500'
-                            : 'text-emerald-500'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
                         }`}
                       >
                         {pat.category} · {pat.severity}
                       </span>
                     </div>
-                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
-                      <span className="font-semibold text-slate-700 dark:text-slate-200">Evidence: </span>
+                    <p className="text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-200">Evidence: </span>
                       {pat.evidence}
                     </p>
-                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                      <span className="font-semibold text-blue-500">Action: </span>
+                    <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">Action: </span>
                       {pat.recommendation}
                     </p>
                   </div>
@@ -1642,11 +1721,11 @@ export const AnalyticsView: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
-                <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-2">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-2">
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     Psychology & Discipline Insights
                   </h3>
-                  <ul className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
+                  <ul className="divide-y divide-zinc-200 dark:divide-zinc-800 text-zinc-600 dark:text-zinc-300">
                     {(aiReport.psychologyInsights || []).map((item, idx) => (
                       <li key={idx} className="py-2.5 leading-relaxed">
                         {item}
@@ -1654,11 +1733,11 @@ export const AnalyticsView: React.FC = () => {
                     ))}
                   </ul>
                 </div>
-                <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-2">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-2">
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     Next-Session Corrective Action Plan
                   </h3>
-                  <ol className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-600 dark:text-slate-300 list-decimal list-inside">
+                  <ol className="divide-y divide-zinc-200 dark:divide-zinc-800 text-zinc-600 dark:text-zinc-300 list-decimal list-inside">
                     {(aiReport.actionPlan || []).map((step, idx) => (
                       <li key={idx} className="py-2.5 leading-relaxed">
                         {step}

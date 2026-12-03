@@ -130,10 +130,10 @@ export const AdminChallengesView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Challenge Cycle Manager
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
           Launch recurring 30-day cycles, extend to 60 days, and preserve historical student records
         </p>
       </div>
@@ -141,49 +141,63 @@ export const AdminChallengesView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handleCreate}
-          className="lg:col-span-5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-500" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
             Create New Challenge Cycle
           </h2>
           {error && (
-            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
               {error}
             </div>
           )}
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Cycle Title"
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <textarea
-            rows={2}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Cycle objectives and focus rules..."
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Cycle Title
+            </label>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Q2 Consistency Challenge"
+              className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Objectives & Focus Rules
+            </label>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Cycle objectives and focus rules..."
+              className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-slate-500 mb-1">Start Date</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Start Date
+              </label>
               <input
                 type="date"
                 required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Duration (Days)</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Duration (Days)
+              </label>
               <select
                 value={durationDays}
                 onChange={(e) => setDurationDays(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value={30}>30 Days (Default)</option>
                 <option value={60}>60 Days</option>
@@ -191,7 +205,9 @@ export const AdminChallengesView: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-slate-500 mb-1.5">Target Growth %</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Target Growth %
+              </label>
               <input
                 type="number"
                 required
@@ -199,29 +215,33 @@ export const AdminChallengesView: React.FC = () => {
                 value={targetGrowth}
                 onChange={(e) => setTargetGrowth(e.target.value)}
                 placeholder="e.g. 5"
-                className="w-full px-3.5 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1.5">Max Drawdown %</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Max Drawdown %
+              </label>
               <input
                 type="number"
                 required
                 step="0.5"
                 value={maxDd}
                 onChange={(e) => setMaxDd(e.target.value)}
-                className="w-full px-3.5 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-slate-500 mb-1.5">Max Risk Per Trade %</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Max Risk Per Trade %
+              </label>
               <input
                 type="number"
                 required
                 step="0.1"
                 value={maxRisk}
                 onChange={(e) => setMaxRisk(e.target.value)}
-                className="w-full px-3.5 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
           </div>
@@ -229,35 +249,35 @@ export const AdminChallengesView: React.FC = () => {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
           >
             {saving ? 'Creating Cycle...' : 'Launch Challenge Cycle'}
           </button>
         </form>
 
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 space-y-3.5">
           {challengeCycles.map((cyc) => {
             const participants = adminAllParticipants.filter((p) => p.cycleId === cyc.id);
             return (
               <div
                 key={cyc.id}
-                className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-3 text-xs"
+                className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-3 text-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                       {cyc.title}
                     </div>
-                    <div className="font-mono text-slate-500">
+                    <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
                       {cyc.startDate} → {cyc.endDate} ({cyc.durationDays}d) · {participants.length} Participants
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     {cyc.durationDays < 60 && cyc.status === 'active' && (
                       <button
                         type="button"
                         onClick={() => extendTo60Days(cyc)}
-                        className="px-2.5 py-1 rounded bg-blue-600/15 text-blue-500 font-medium"
+                        className="h-8 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#272D38] font-medium whitespace-nowrap transition-colors"
                       >
                         Extend to 60 Days
                       </button>
@@ -266,14 +286,19 @@ export const AdminChallengesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setCycleStatus(cyc, 'closed')}
-                        className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                        className="h-8 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium whitespace-nowrap transition-colors"
                       >
                         Close Cycle
                       </button>
                     ) : (
-                      <span className="text-slate-400 font-medium">Closed</span>
+                      <span className="text-zinc-400 font-medium whitespace-nowrap">Closed</span>
                     )}
                   </div>
+                </div>
+                <div className="border-t border-zinc-100 dark:border-zinc-800/70 pt-2.5 grid grid-cols-3 gap-3 font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <div>Target: +{cyc.targetGrowthPercent}%</div>
+                  <div>Max DD: {cyc.maxDrawdownPercent}%</div>
+                  <div>Risk/Trade: {cyc.maxRiskPerTradePercent}%</div>
                 </div>
               </div>
             );
@@ -355,10 +380,10 @@ export const AdminLearningCmsView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Learning Centre Management
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
           Publish lessons, video briefings, quizzes, and review student exercise submissions
         </p>
       </div>
@@ -366,178 +391,222 @@ export const AdminLearningCmsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handlePublish}
-          className="lg:col-span-5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-blue-500" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
             Publish Learning Material
           </h2>
           {cmsError && (
-            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
               {cmsError}
             </div>
           )}
           {cmsNotice && (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
               {cmsNotice}
             </div>
           )}
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Lesson or Exercise Title"
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Module Title
+            </label>
             <input
               type="text"
               required
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="Category"
-              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-            />
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as LearningMaterial['type'])}
-              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-            >
-              <option value="lesson">Lesson</option>
-              <option value="video">Video Resource</option>
-              <option value="exercise">Practical Exercise</option>
-              <option value="quiz">Quiz</option>
-            </select>
-            <select
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value as LearningMaterial['difficulty'])}
-              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-            >
-              <option value="foundation">Foundation</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
-            <input
-              type="number"
-              min="1"
-              max="600"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              placeholder="Duration (min)"
-              className="px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Lesson or Exercise Title"
+              className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
-          <input
-            type="text"
-            required
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            placeholder="Concise summary"
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <input
-            type="url"
-            value={videoUrl}
-            onChange={(e) => setVideoUrl(e.target.value)}
-            placeholder="Video link URL (optional)"
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <textarea
-            rows={4}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Detailed lesson content or exercise prompt..."
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
+          <div className="grid grid-cols-2 gap-3.5">
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Category
+              </label>
+              <input
+                type="text"
+                required
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                placeholder="e.g. Risk Control"
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              />
+            </div>
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Format
+              </label>
+              <select
+                value={type}
+                onChange={(e) => setType(e.target.value as LearningMaterial['type'])}
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              >
+                <option value="lesson">Lesson</option>
+                <option value="video">Video Resource</option>
+                <option value="exercise">Practical Exercise</option>
+                <option value="quiz">Quiz</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Difficulty
+              </label>
+              <select
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value as LearningMaterial['difficulty'])}
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              >
+                <option value="foundation">Foundation</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Duration (min)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="600"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="20"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Concise Summary
+            </label>
+            <input
+              type="text"
+              required
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Key takeaway for students"
+              className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Video Link URL (Optional)
+            </label>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Lesson Content / Exercise Prompt
+            </label>
+            <textarea
+              rows={4}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Detailed lesson content or exercise prompt..."
+              className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
           >
             {saving ? 'Publishing...' : 'Publish Module'}
           </button>
         </form>
 
-        <div className="lg:col-span-7 space-y-4">
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-3 text-xs">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="lg:col-span-7 space-y-5">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Published Curriculum ({learningMaterials.length})
             </h2>
-            {learningMaterials.map((m) => (
-              <div
-                key={m.id}
-                className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 flex justify-between"
-              >
-                <div>
-                  <span className="font-semibold text-slate-900 dark:text-white">{m.title}</span>
-                  <span className="text-slate-500 ml-2">
-                    ({m.type} · {m.category})
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              {learningMaterials.map((m) => (
+                <div key={m.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">{m.title}</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 ml-2 capitalize">
+                      ({m.type} · {m.category})
+                    </span>
+                  </div>
+                  <span className="font-mono tabular-nums text-zinc-400 whitespace-nowrap shrink-0">
+                    {m.durationMinutes}m
                   </span>
                 </div>
-                <span className="font-mono text-slate-400">{m.durationMinutes}m</span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-3 text-xs">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Student Exercise Submissions ({adminAllAssignments.length})
             </h2>
             {adminAllAssignments.length === 0 ? (
-              <p className="text-slate-500">No submissions received yet.</p>
+              <p className="text-zinc-500">No submissions received yet.</p>
             ) : (
-              adminAllAssignments.map((sub) => (
-                <div
-                  key={sub.id}
-                  className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-2"
-                >
-                  <div className="flex justify-between font-semibold">
-                    <span>
-                      {sub.studentName} · {sub.materialTitle}
-                    </span>
-                    <span className="capitalize text-blue-500">{sub.status}</span>
-                  </div>
-                  {sub.responseText && (
-                    <p className="text-slate-600 dark:text-slate-300">{sub.responseText}</p>
-                  )}
-                  {sub.status === 'submitted' && firebaseUser && (
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={feedbackMap[sub.id] || ''}
-                        onChange={(e) =>
-                          setFeedbackMap((prev) => ({ ...prev, [sub.id]: e.target.value }))
-                        }
-                        placeholder="Write mentor feedback..."
-                        className="flex-1 px-2.5 py-1.5 rounded bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800"
-                      />
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setCmsError(null);
-                          setCmsNotice(null);
-                          try {
-                            await adminReviewAssignment({
-                              submission: sub,
-                              mentorId: firebaseUser.uid,
-                              mentorFeedback: feedbackMap[sub.id] || 'Reviewed and approved.',
-                            });
-                            setCmsNotice(`Approved submission from ${sub.studentName}.`);
-                          } catch (err: unknown) {
-                            setCmsError(
-                              err instanceof Error ? err.message : 'Unable to review submission.'
-                            );
-                          }
-                        }}
-                        className="px-3 py-1.5 rounded bg-emerald-600 text-white font-medium"
-                      >
-                        Approve
-                      </button>
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                {adminAllAssignments.map((sub) => (
+                  <div key={sub.id} className="py-3 space-y-2">
+                    <div className="flex justify-between gap-2 font-semibold">
+                      <span className="text-zinc-900 dark:text-zinc-100">
+                        {sub.studentName} · {sub.materialTitle}
+                      </span>
+                      <span className="capitalize text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0">
+                        {sub.status}
+                      </span>
                     </div>
-                  )}
-                </div>
-              ))
+                    {sub.responseText && (
+                      <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        {sub.responseText}
+                      </p>
+                    )}
+                    {sub.status === 'submitted' && firebaseUser && (
+                      <div className="flex gap-2 pt-1">
+                        <input
+                          type="text"
+                          value={feedbackMap[sub.id] || ''}
+                          onChange={(e) =>
+                            setFeedbackMap((prev) => ({ ...prev, [sub.id]: e.target.value }))
+                          }
+                          placeholder="Write mentor feedback..."
+                          className="flex-1 h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setCmsError(null);
+                            setCmsNotice(null);
+                            try {
+                              await adminReviewAssignment({
+                                submission: sub,
+                                mentorId: firebaseUser.uid,
+                                mentorFeedback: feedbackMap[sub.id] || 'Reviewed and approved.',
+                              });
+                              setCmsNotice(`Approved submission from ${sub.studentName}.`);
+                            } catch (err: unknown) {
+                              setCmsError(
+                                err instanceof Error ? err.message : 'Unable to review submission.'
+                              );
+                            }
+                          }}
+                          className="h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium whitespace-nowrap shrink-0 transition-colors"
+                        >
+                          Approve
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
@@ -640,10 +709,10 @@ export const AdminReportsView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Weekly & Monthly Evaluation Reports
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
           Generate individual student evaluations from verified trade telemetry and export PDF reports
         </p>
       </div>
@@ -651,57 +720,72 @@ export const AdminReportsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handleGenerateReport}
-          className="lg:col-span-6 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-6 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <FileSpreadsheet className="w-4 h-4 text-blue-500" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <FileSpreadsheet className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
             Generate Evaluation Report
           </h2>
           {reportError && (
-            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
               {reportError}
             </div>
           )}
           {reportNotice && (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
               {reportNotice}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select
-              value={selectedUid}
-              onChange={(e) => setStudentId(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-            >
-              {adminProfiles.map((p) => (
-                <option key={p.uid} value={p.uid}>
-                  {p.fullName}
-                </option>
-              ))}
-            </select>
-            <select
-              value={periodType}
-              onChange={(e) => setPeriodType(e.target.value as typeof periodType)}
-              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-            >
-              <option value="weekly">Weekly Review</option>
-              <option value="monthly">Monthly Evaluation</option>
-              <option value="challenge">Challenge Cycle Evaluation</option>
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Student
+              </label>
+              <select
+                value={selectedUid}
+                onChange={(e) => setStudentId(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              >
+                {adminProfiles.map((p) => (
+                  <option key={p.uid} value={p.uid}>
+                    {p.fullName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Evaluation Type
+              </label>
+              <select
+                value={periodType}
+                onChange={(e) => setPeriodType(e.target.value as typeof periodType)}
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              >
+                <option value="weekly">Weekly Review</option>
+                <option value="monthly">Monthly Evaluation</option>
+                <option value="challenge">Challenge Cycle Evaluation</option>
+              </select>
+            </div>
           </div>
 
-          <input
-            type="text"
-            required
-            value={periodLabel}
-            onChange={(e) => setPeriodLabel(e.target.value)}
-            placeholder="Evaluation period label (e.g. Week 4 Review)"
-            className="w-full px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Period Label
+            </label>
+            <input
+              type="text"
+              required
+              value={periodLabel}
+              onChange={(e) => setPeriodLabel(e.target.value)}
+              placeholder="e.g. Week 4 Review"
+              className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
 
           {targetMetrics && (
-            <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/70 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono">
+            <div className="border-y border-zinc-200 dark:border-zinc-800 py-3 grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
               <div>Trades: {targetMetrics.closedTradesCount}</div>
               <div>Win Rate: {targetMetrics.winRate}%</div>
               <div>Growth: {targetMetrics.accountGrowthPercent}%</div>
@@ -711,86 +795,109 @@ export const AdminReportsView: React.FC = () => {
             </div>
           )}
 
-          <textarea
-            rows={2}
-            value={commonMistakes}
-            onChange={(e) => setCommonMistakes(e.target.value)}
-            placeholder="Common trading mistakes observed..."
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <textarea
-            rows={2}
-            value={psychObs}
-            onChange={(e) => setPsychObs(e.target.value)}
-            placeholder="Psychology & emotional discipline observations..."
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <textarea
-            rows={2}
-            value={improvements}
-            onChange={(e) => setImprovements(e.target.value)}
-            placeholder="Areas requiring improvement..."
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <textarea
-            rows={3}
-            required
-            value={recommendations}
-            onChange={(e) => setRecommendations(e.target.value)}
-            placeholder="Mentor recommendations and next-week focus plan *"
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Common Mistakes Observed
+            </label>
+            <textarea
+              rows={2}
+              value={commonMistakes}
+              onChange={(e) => setCommonMistakes(e.target.value)}
+              placeholder="Common trading mistakes observed..."
+              className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Psychology & Discipline Notes
+            </label>
+            <textarea
+              rows={2}
+              value={psychObs}
+              onChange={(e) => setPsychObs(e.target.value)}
+              placeholder="Psychology & emotional discipline observations..."
+              className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Areas Requiring Improvement
+            </label>
+            <textarea
+              rows={2}
+              value={improvements}
+              onChange={(e) => setImprovements(e.target.value)}
+              placeholder="Areas requiring improvement..."
+              className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Mentor Recommendations & Next Focus Plan
+            </label>
+            <textarea
+              rows={3}
+              required
+              value={recommendations}
+              onChange={(e) => setRecommendations(e.target.value)}
+              placeholder="Mentor recommendations and next-week focus plan *"
+              className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
 
           <button
             type="submit"
             disabled={saving || !targetStudent}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
           >
             {saving ? 'Saving & Notifying Student...' : 'Save Evaluation Report'}
           </button>
         </form>
 
-        <div className="lg:col-span-6 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-3 text-xs">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="lg:col-span-6 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Issued Mentor Reports ({adminAllMentorReviews.length})
           </h2>
-          <div className="space-y-2.5 max-h-[540px] overflow-y-auto">
-            {adminAllMentorReviews.map((rep) => (
-              <div
-                key={rep.id}
-                className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1.5"
-              >
-                <div className="flex justify-between items-center">
-                  <span className="font-semibold text-slate-900 dark:text-white">
-                    {rep.studentName} · {rep.periodLabel}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const stuMetrics = computePortfolioMetrics({
-                        trades: adminAllTrades.filter((t) => t.userId === rep.studentId),
-                        accounts: adminAllAccounts.filter((a) => a.userId === rep.studentId),
-                        transactions: adminAllTransactions.filter((tx) => tx.userId === rep.studentId),
-                        violations: adminAllViolations.filter((v) => v.userId === rep.studentId),
-                        assessments: adminAllPsychology.filter((a) => a.userId === rep.studentId),
-                        settings: systemSettings,
-                      });
-                      exportPerformanceReportPdf({
-                        studentName: rep.studentName,
-                        periodLabel: rep.periodLabel,
-                        metrics: stuMetrics,
-                        review: rep,
-                      });
-                    }}
-                    className="text-blue-500 hover:underline font-medium"
-                  >
-                    Export PDF
-                  </button>
+          {adminAllMentorReviews.length === 0 ? (
+            <p className="text-zinc-500 py-4">No evaluation reports issued yet.</p>
+          ) : (
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70 max-h-[540px] overflow-y-auto pr-1">
+              {adminAllMentorReviews.map((rep) => (
+                <div key={rep.id} className="py-3 space-y-1.5">
+                  <div className="flex justify-between items-center gap-3">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      {rep.studentName} · {rep.periodLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const stuMetrics = computePortfolioMetrics({
+                          trades: adminAllTrades.filter((t) => t.userId === rep.studentId),
+                          accounts: adminAllAccounts.filter((a) => a.userId === rep.studentId),
+                          transactions: adminAllTransactions.filter((tx) => tx.userId === rep.studentId),
+                          violations: adminAllViolations.filter((v) => v.userId === rep.studentId),
+                          assessments: adminAllPsychology.filter((a) => a.userId === rep.studentId),
+                          settings: systemSettings,
+                        });
+                        exportPerformanceReportPdf({
+                          studentName: rep.studentName,
+                          periodLabel: rep.periodLabel,
+                          metrics: stuMetrics,
+                          review: rep,
+                        });
+                      }}
+                      className="text-blue-600 dark:text-blue-400 hover:underline font-medium whitespace-nowrap shrink-0"
+                    >
+                      Export PDF
+                    </button>
+                  </div>
+                  <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                    {rep.mentorRecommendations}
+                  </p>
                 </div>
-                <p className="text-slate-600 dark:text-slate-300">{rep.mentorRecommendations}</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -838,10 +945,10 @@ export const AdminAnnouncementsView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Announcements & Mentorship Sessions
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
           Broadcast community updates, challenge milestones, and scheduled live review sessions
         </p>
       </div>
@@ -849,91 +956,117 @@ export const AdminAnnouncementsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handlePublish}
-          className="lg:col-span-5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-blue-500" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <Megaphone className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
             Publish Announcement
           </h2>
           {announceError && (
-            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
               {announceError}
             </div>
           )}
           {announceNotice && (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
               {announceNotice}
             </div>
           )}
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Announcement Headline"
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value as AnnouncementItem['category'])}
-              className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-            >
-              <option value="community">Community</option>
-              <option value="challenge">Challenge Milestone</option>
-              <option value="education">Educational Update</option>
-              <option value="session">Mentorship Session</option>
-            </select>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Announcement Headline
+            </label>
             <input
-              type="date"
-              value={sessionDate}
-              onChange={(e) => setSessionDate(e.target.value)}
-              className="px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Headline for the cohort"
+              className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
-          <textarea
-            rows={4}
-            required
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder="Announcement details..."
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-          />
-          <label className="flex items-center gap-2 cursor-pointer">
+          <div className="grid grid-cols-2 gap-3.5">
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Category
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as AnnouncementItem['category'])}
+                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              >
+                <option value="community">Community</option>
+                <option value="challenge">Challenge Milestone</option>
+                <option value="education">Educational Update</option>
+                <option value="session">Mentorship Session</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Session Date (Optional)
+              </label>
+              <input
+                type="date"
+                value={sessionDate}
+                onChange={(e) => setSessionDate(e.target.value)}
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Announcement Details
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="Announcement details..."
+              className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            />
+          </div>
+          <label className="flex items-start gap-2.5 cursor-pointer text-zinc-700 dark:text-zinc-300">
             <input
               type="checkbox"
               checked={pinned}
               onChange={(e) => setPinned(e.target.checked)}
+              className="mt-0.5 rounded border-zinc-300 text-blue-600 focus:ring-blue-600/20"
             />
             <span>Pin to top of Community Updates</span>
           </label>
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
           >
             {saving ? 'Publishing...' : 'Publish Announcement'}
           </button>
         </form>
 
-        <div className="lg:col-span-7 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-3 text-xs">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Published Announcements ({announcements.length})
           </h2>
-          <div className="space-y-2.5">
-            {announcements.map((a) => (
-              <div
-                key={a.id}
-                className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
-              >
-                <div className="flex justify-between font-semibold">
-                  <span>{a.title}</span>
-                  <span className="capitalize text-blue-500">{a.category}</span>
+          {announcements.length === 0 ? (
+            <p className="text-zinc-500 py-4">No announcements published yet.</p>
+          ) : (
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              {announcements.map((a) => (
+                <div key={a.id} className="py-3">
+                  <div className="flex justify-between gap-3 font-semibold">
+                    <span className="text-zinc-900 dark:text-zinc-100">{a.title}</span>
+                    <span className="capitalize text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0">
+                      {a.category}
+                    </span>
+                  </div>
+                  <p className="text-zinc-600 dark:text-zinc-300 mt-1 leading-relaxed">
+                    {a.body}
+                  </p>
                 </div>
-                <p className="text-slate-600 dark:text-slate-300 mt-1">{a.body}</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -1020,10 +1153,10 @@ export const AdminAuditAndSettingsView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Audit Logs & Administrative Settings
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
           Configure performance scoring weights and inspect immutable security & operational logs
         </p>
       </div>
@@ -1031,26 +1164,28 @@ export const AdminAuditAndSettingsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handleSave}
-          className="lg:col-span-5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Settings className="w-4 h-4 text-blue-500" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <Settings className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
             Leaderboard & Scoring Weights (%)
           </h2>
           {saved && (
-            <div className="p-2.5 rounded bg-emerald-500/10 text-emerald-500 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               System settings updated.
             </div>
           )}
           {settingsError && (
-            <div className="p-2.5 rounded bg-red-500/10 border border-red-500/20 text-red-500">
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
               {settingsError}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-slate-500 mb-1">Risk Mgmt (%)</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Risk Mgmt (%)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -1058,11 +1193,13 @@ export const AdminAuditAndSettingsView: React.FC = () => {
                 required
                 value={wRisk}
                 onChange={(e) => setWRisk(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Discipline (%)</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Discipline (%)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -1070,11 +1207,13 @@ export const AdminAuditAndSettingsView: React.FC = () => {
                 required
                 value={wDisc}
                 onChange={(e) => setWDisc(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Consistency (%)</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Consistency (%)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -1082,11 +1221,13 @@ export const AdminAuditAndSettingsView: React.FC = () => {
                 required
                 value={wCons}
                 onChange={(e) => setWCons(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Profitability (%)</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Profitability (%)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -1094,11 +1235,13 @@ export const AdminAuditAndSettingsView: React.FC = () => {
                 required
                 value={wProf}
                 onChange={(e) => setWProf(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Journal Comp. (%)</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Journal Comp. (%)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -1106,11 +1249,13 @@ export const AdminAuditAndSettingsView: React.FC = () => {
                 required
                 value={wJour}
                 onChange={(e) => setWJour(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Min Trades Rank</label>
+              <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Min Trades Rank
+              </label>
               <input
                 type="number"
                 min="0"
@@ -1118,37 +1263,37 @@ export const AdminAuditAndSettingsView: React.FC = () => {
                 required
                 value={minTrades}
                 onChange={(e) => setMinTrades(e.target.value)}
-                className="w-full px-3 py-2 font-mono rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={savingSettings}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium"
+            className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
           >
             {savingSettings ? 'Saving Settings...' : 'Save Scoring Settings'}
           </button>
         </form>
 
-        <div className="lg:col-span-7 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Immutable Security & Action Audit Logs ({filteredLogs.length})
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="search"
                 value={logSearch}
                 onChange={(e) => setLogSearch(e.target.value)}
                 placeholder="Filter action, actor, or details..."
-                className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-xs"
+                className="h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
               <select
                 aria-label="Filter audit target type"
                 value={targetFilter}
                 onChange={(e) => setTargetFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-xs"
+                className="h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="all">All Targets</option>
                 <option value="user">User & Roles</option>
@@ -1159,37 +1304,36 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               </select>
             </div>
           </div>
-          <div className="space-y-2 max-h-[500px] overflow-y-auto">
-            {filteredLogs.length === 0 ? (
-              <p className="text-slate-500 py-6 text-center">No audit logs match the selected filter.</p>
-            ) : (
-              filteredLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1"
-                >
+          {filteredLogs.length === 0 ? (
+            <p className="text-zinc-500 py-6 text-center">No audit logs match the selected filter.</p>
+          ) : (
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70 max-h-[500px] overflow-y-auto pr-1">
+              {filteredLogs.map((log) => (
+                <div key={log.id} className="py-3 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-semibold text-blue-500">{log.action}</span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{log.action}</span>
+                      <span className="text-[11px] font-mono text-zinc-400">
                         {log.targetType}
                         {log.targetId ? `:${log.targetId.slice(0, 14)}` : ''}
                       </span>
                     </div>
-                    <span className="font-mono text-slate-400 whitespace-nowrap">
+                    <span className="font-mono tabular-nums text-zinc-400 whitespace-nowrap shrink-0">
                       {formatFirestoreDate(log.createdAt)}
                     </span>
                   </div>
                   {log.details && (
-                    <p className="text-slate-600 dark:text-slate-300 break-words">{log.details}</p>
+                    <p className="text-zinc-600 dark:text-zinc-300 break-words leading-relaxed">
+                      {log.details}
+                    </p>
                   )}
-                  <div className="text-[11px] font-mono text-slate-400">
+                  <div className="text-[11px] font-mono text-zinc-400">
                     Actor: {log.actorEmail || log.actorId}
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

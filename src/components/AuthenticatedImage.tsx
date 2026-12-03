@@ -62,7 +62,7 @@ export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-500 p-4 ${className}`}
+        className={`flex flex-col items-center justify-center bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-500 p-4 ${className}`}
       >
         <ImageIcon className="w-6 h-6 mb-1.5 opacity-60" />
         <span className="text-xs font-medium text-center">{alt || 'Chart preview unavailable'}</span>
@@ -73,7 +73,7 @@ export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }
   if (!blobUrl) {
     return (
       <div
-        className={`animate-pulse bg-slate-200 dark:bg-slate-800/70 ${className}`}
+        className={`animate-pulse bg-zinc-200 dark:bg-zinc-800/70 ${className}`}
         aria-label="Loading chart image"
       />
     );

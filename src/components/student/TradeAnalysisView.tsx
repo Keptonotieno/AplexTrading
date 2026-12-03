@@ -371,24 +371,24 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Trade Analysis & Chart Review
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
             Upload multi-stage chart evidence (Liquidity Sweeps, Order Blocks, FVG, BOS/CHoCH) and review mentor feedback
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {trades.length > 0 && (
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-1">
+            <div className="inline-flex h-9 items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-200/70 dark:bg-[#0E1013] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('trade')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   viewMode === 'trade'
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
                 Selected Trade
@@ -396,13 +396,13 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setViewMode('gallery')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5 ${
+                className={`h-7 px-3 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   viewMode === 'gallery'
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
+                <Layers className="w-3.5 h-3.5 shrink-0" />
                 All Charts ({screenshots.length})
               </button>
             </div>
@@ -412,9 +412,9 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => setTradeModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 shrink-0" />
               Log New Trade
             </button>
           )}
@@ -423,17 +423,17 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
       {/* Empty State with Actionable Onboarding Workflow */}
       {trades.length === 0 ? (
-        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-6 md:p-10 space-y-8">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 md:p-10 space-y-8">
           <div className="max-w-xl mx-auto text-center space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-600/10 border border-blue-500/20 flex items-center justify-center mx-auto">
-              <ImagePlus className="w-6 h-6 text-blue-500" />
+            <div className="w-12 h-12 rounded-xl bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mx-auto">
+              <ImagePlus className="w-6 h-6 text-zinc-500 dark:text-zinc-400" />
             </div>
-            <h2 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base md:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               {tradingAccounts.length === 0
                 ? 'Set up a trading account and log your first trade'
                 : 'Start your multi-stage chart analysis'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
               {tradingAccounts.length === 0
                 ? 'Chart screenshots attach directly to manual trade records so your mentor can evaluate your entry trigger, stop-loss placement, and market structure logic alongside your risk metrics.'
                 : 'Log a planned, open, or closed trade record first—then attach pre-entry, execution, stop-loss, and outcome screenshots for chart review and mentor critique.'}
@@ -444,9 +444,9 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('analytics')}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 h-10 px-5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 shrink-0" />
                   Create Trading Account
                 </button>
               ) : (
@@ -454,18 +454,18 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => setTradeModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 h-10 px-5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4 shrink-0" />
                     Log First Trade Record
                   </button>
                   {onNavigate && (
                     <button
                       type="button"
                       onClick={() => onNavigate('journal')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      className="inline-flex items-center gap-1.5 h-10 px-4 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0"
                     >
-                      <BookOpen className="w-4 h-4" />
+                      <BookOpen className="w-4 h-4 shrink-0" />
                       Open Trading Journal
                     </button>
                   )}
@@ -474,31 +474,31 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-slate-200 dark:border-slate-800/80">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B111E] border border-slate-200/80 dark:border-slate-800 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-500 font-mono">STEP 01</div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 pt-6 border-t border-zinc-200 dark:border-zinc-800/80">
+            <div className="pb-4 md:pb-0 md:pr-6 space-y-1.5">
+              <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 font-mono">01 · Setup</div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Record Trade Parameters
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 Enter your pair, direction, entry, stop-loss, take-profit, and risk % as a planned, open, or closed trade.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B111E] border border-slate-200/80 dark:border-slate-800 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-500 font-mono">STEP 02</div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="py-4 md:py-0 md:px-6 space-y-1.5">
+              <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 font-mono">02 · Evidence</div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Upload Multi-Stage Charts
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 Attach screenshots across Before Entry, Entry Confirmation, SL/TP Logic, and After Trade with structure notes.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B111E] border border-slate-200/80 dark:border-slate-800 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-500 font-mono">STEP 03</div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="pt-4 md:pt-0 md:pl-6 space-y-1.5">
+              <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 font-mono">03 · Review</div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 AI Check & Mentor Review
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 Run an automated visual chart alignment check on your markup and track mentor ratings and recommendations.
               </p>
             </div>
@@ -507,19 +507,19 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
       ) : viewMode === 'gallery' ? (
         /* Cross-Trade Chart Evidence Gallery */
         <div className="space-y-5">
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <input
               type="search"
               value={gallerySearch}
               onChange={(e) => setGallerySearch(e.target.value)}
               placeholder="Search charts by pair, strategy, caption, or market structure..."
-              className="flex-1 min-w-[240px] px-3.5 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+              className="flex-1 min-w-[220px] h-9 px-3.5 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
             <select
               aria-label="Filter gallery by stage"
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value as 'all' | ScreenshotStage)}
-              className="px-3.5 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+              className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             >
               <option value="all">All Stages ({screenshots.length})</option>
               {STAGES.map((s) => (
@@ -531,9 +531,9 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
           </div>
 
           {galleryShots.length === 0 ? (
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-10 text-center space-y-3">
-              <ImagePlus className="w-8 h-8 text-slate-400 mx-auto" />
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-10 text-center space-y-3">
+              <ImagePlus className="w-8 h-8 text-zinc-400 mx-auto" />
+              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                 {screenshots.length === 0
                   ? 'No chart screenshots uploaded yet'
                   : 'No charts match your current filter'}
@@ -541,7 +541,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setViewMode('trade')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
+                className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0"
               >
                 Attach Chart to Selected Trade
               </button>
@@ -553,7 +553,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                 return (
                   <div
                     key={shot.id}
-                    className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl overflow-hidden flex flex-col"
+                    className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden flex flex-col"
                   >
                     <button
                       type="button"
@@ -565,7 +565,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                         alt={shot.caption || shot.stage}
                         className="w-full h-48 object-cover"
                       />
-                      <span className="absolute bottom-2 right-2 px-2 py-1 rounded bg-slate-950/75 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+                      <span className="absolute bottom-2 right-2 px-2 py-1 rounded bg-zinc-950/75 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
                         <Eye className="w-3 h-3" />
                         Inspect
                       </span>
@@ -573,25 +573,25 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                     <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide text-blue-500">
+                          <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
                             {STAGES.find((s) => s.id === shot.stage)?.label || shot.stage}
                           </span>
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-[11px] font-mono text-zinc-400 whitespace-nowrap shrink-0">
                             {formatFirestoreDate(shot.createdAt)}
                           </span>
                         </div>
                         {linkedTrade && (
-                          <div className="text-xs font-semibold text-slate-900 dark:text-white font-mono">
+                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
                             {linkedTrade.instrument} {linkedTrade.direction} · {linkedTrade.strategy}
                           </div>
                         )}
                         {shot.caption && (
-                          <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                          <p className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                             {shot.caption}
                           </p>
                         )}
                         {shot.marketStructureNotes && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed">
                             {shot.marketStructureNotes}
                           </p>
                         )}
@@ -605,7 +605,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                             setStageFilter('all');
                             setViewMode('trade');
                           }}
-                          className="w-full py-2 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                          className="w-full py-2 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] transition-colors"
                         >
                           Open Trade Workspace →
                         </button>
@@ -622,10 +622,10 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
         <div className="space-y-5">
           {/* Selected Trade Summary & Multi-Stage Coverage Strip */}
           {activeTrade && (
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex-1 min-w-[260px]">
-                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                <div className="lg:col-span-5">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                     Active Trade Record
                   </label>
                   <select
@@ -636,7 +636,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                       setEditingShotId(null);
                       setConfirmDeleteId(null);
                     }}
-                    className="w-full px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-9 px-3 text-xs font-medium rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   >
                     {trades.map((t) => {
                       const count = screenshots.filter((s) => s.tradeId === t.id).length;
@@ -649,35 +649,35 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs lg:pl-4 lg:border-l lg:border-zinc-200 dark:lg:border-zinc-800">
                   <div>
-                    <div className="text-slate-500">Entry / SL / TP</div>
-                    <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white mt-0.5">
+                    <div className="text-zinc-500 dark:text-zinc-400">Entry / SL / TP</div>
+                    <div className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
                       {activeTrade.entryPrice} / {activeTrade.stopLoss} / {activeTrade.takeProfit ?? '—'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Planned R:R & Risk</div>
-                    <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white mt-0.5">
+                    <div className="text-zinc-500 dark:text-zinc-400">Planned R:R & Risk</div>
+                    <div className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5 whitespace-nowrap">
                       {activeTrade.riskRewardRatio ? `1:${activeTrade.riskRewardRatio}` : '—'} ·{' '}
                       {activeTrade.plannedRiskPercent}%
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Session / TF</div>
-                    <div className="font-medium text-slate-900 dark:text-white mt-0.5">
+                    <div className="text-zinc-500 dark:text-zinc-400">Session / TF</div>
+                    <div className="font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
                       {activeTrade.session} · {activeTrade.timeframe || '—'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Result</div>
+                    <div className="text-zinc-500 dark:text-zinc-400">Result</div>
                     <div
-                      className={`font-mono font-semibold tabular-nums mt-0.5 ${
+                      className={`font-mono font-semibold tabular-nums mt-0.5 whitespace-nowrap ${
                         activeTrade.netPnl === undefined
-                          ? 'text-slate-500 capitalize'
+                          ? 'text-zinc-500 capitalize'
                           : activeTrade.netPnl >= 0
-                          ? 'text-emerald-500'
-                          : 'text-red-500'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-red-600 dark:text-red-400'
                       }`}
                     >
                       {activeTrade.netPnl !== undefined
@@ -689,8 +689,8 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
               </div>
 
               {/* 6-Stage Coverage Bar */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800/80">
+                <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-2">
                   <span>Multi-Stage Documentation Coverage (click any stage to upload)</span>
                   <span className="font-mono tabular-nums">
                     {Object.values(stageCounts).filter((c) => c > 0).length} / {STAGES.length} stages
@@ -707,15 +707,15 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                         onClick={() => setStage(s.id)}
                         className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors flex items-center justify-between gap-1.5 ${
                           isSelected
-                            ? 'border-blue-500 bg-blue-600/10 text-blue-600 dark:text-blue-400'
+                            ? 'border-blue-600 dark:border-blue-500 bg-white dark:bg-[#1B1F27] text-zinc-900 dark:text-zinc-100'
                             : count > 0
-                            ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400'
-                            : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B111E] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
+                            ? 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-800 dark:text-zinc-200'
+                            : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
                         }`}
                       >
                         <span className="truncate font-medium">{s.shortLabel}</span>
                         {count > 0 ? (
-                          <span className="inline-flex items-center gap-0.5 font-mono text-[11px] shrink-0">
+                          <span className="inline-flex items-center gap-0.5 font-mono text-[11px] shrink-0 text-emerald-600 dark:text-emerald-400">
                             <Check className="w-3 h-3" />
                             {count}
                           </span>
@@ -732,8 +732,8 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
             {/* Upload & Technical Explanation Form */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Attach Chart Screenshot
               </h2>
 
@@ -752,13 +752,13 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
               <form onSubmit={handleUpload} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1.5">
                     Chart Stage
                   </label>
                   <select
                     value={stage}
                     onChange={(e) => setStage(e.target.value as ScreenshotStage)}
-                    className="w-full px-3.5 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   >
                     {STAGES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -770,7 +770,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
                 {/* Drag & Drop + Preview Zone */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1.5">
                     Chart Image (PNG / JPG / WEBP, max 5 MB)
                   </label>
 
@@ -804,40 +804,40 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                       onDrop={handleDrop}
                       className={`rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors ${
                         dragActive
-                          ? 'border-blue-500 bg-blue-500/5'
-                          : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B111E] hover:border-blue-500/60'
+                          ? 'border-blue-600 dark:border-blue-500 bg-zinc-100 dark:bg-[#1B1F27]'
+                          : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0D10] hover:border-blue-500/60'
                       }`}
                     >
-                      <Upload className="w-6 h-6 text-blue-500 mx-auto mb-2" />
-                      <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                      <Upload className="w-6 h-6 text-zinc-500 dark:text-zinc-400 mx-auto mb-2" />
+                      <p className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                         Click to browse or drag and drop a chart screenshot
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
                         PNG, JPEG, or WEBP up to 5 MB
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B111E] overflow-hidden">
+                    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] overflow-hidden">
                       {previewUrl && (
                         <img
                           src={previewUrl}
                           alt="Selected chart preview"
-                          className="w-full h-44 object-contain bg-slate-950/90"
+                          className="w-full h-44 object-contain bg-zinc-950/90"
                         />
                       )}
-                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 text-xs">
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-t border-zinc-200 dark:border-zinc-800 text-xs">
                         <div className="min-w-0">
-                          <div className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                          <div className="font-medium text-zinc-800 dark:text-zinc-200 truncate">
                             {file.name}
                           </div>
-                          <div className="text-[11px] text-slate-500 font-mono">
+                          <div className="text-[11px] text-zinc-500 font-mono">
                             {(file.size / 1024).toFixed(1)} KB
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => selectFileCandidate(null)}
-                          className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-red-500"
+                          className="px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-red-500"
                         >
                           Remove
                         </button>
@@ -848,10 +848,10 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <label className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
                       Caption / Setup Headline
                     </label>
-                    <span className="text-[11px] font-mono text-slate-400">{caption.length}/400</span>
+                    <span className="text-[11px] font-mono text-zinc-400">{caption.length}/400</span>
                   </div>
                   <input
                     type="text"
@@ -859,16 +859,16 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}
                     placeholder="e.g. M15 liquidity sweep into H4 bullish order block"
-                    className="w-full px-3.5 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <label className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
                       Market Structure & Execution Reasoning
                     </label>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-zinc-400">
                       {structureNotes.length}/1500
                     </span>
                   </div>
@@ -878,7 +878,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                         key={tag}
                         type="button"
                         onClick={() => appendConceptTag(tag)}
-                        className="px-2 py-1 text-[11px] rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B111E] text-slate-600 dark:text-slate-300 hover:border-blue-500/50 hover:text-blue-500 transition-colors"
+                        className="px-2 py-1 text-[11px] rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-300 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap"
                       >
                         + {tag}
                       </button>
@@ -890,16 +890,16 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                     value={structureNotes}
                     onChange={(e) => setStructureNotes(e.target.value)}
                     placeholder="Describe higher-timeframe bias, liquidity sweep, FVG/OB entry trigger, SL invalidation, and target management..."
-                    className="w-full px-3.5 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={uploading || !file}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors whitespace-nowrap"
                 >
-                  <Upload className="w-4 h-4" />
+                  <Upload className="w-4 h-4 shrink-0" />
                   {uploading ? 'Uploading & Validating...' : 'Upload Chart Screenshot'}
                 </button>
               </form>
@@ -908,25 +908,25 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
             {/* Selected Trade Gallery, Inline Edit, Visual Analysis & Mentor Feedback */}
             <div className="lg:col-span-7 space-y-5">
               {activeTrade && (
-                <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3.5">
-                    <div>
-                      <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                         {activeTrade.instrument} {activeTrade.direction} · {activeTrade.strategy}
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                         {activeTrade.entryJustification
                           ? activeTrade.entryJustification
                           : 'Attach annotated charts to document your setup and execution.'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       {tradeShots.length > 0 && (
                         <select
                           aria-label="Filter uploaded charts by stage"
                           value={stageFilter}
                           onChange={(e) => setStageFilter(e.target.value as 'all' | ScreenshotStage)}
-                          className="px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
+                          className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                         >
                           <option value="all">All Stages ({tradeShots.length})</option>
                           {STAGES.map((s) => (
@@ -940,16 +940,16 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                   </div>
 
                   {filteredTradeShots.length === 0 ? (
-                    <div className="py-8 text-center space-y-2 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-[#0B111E]/50 p-6">
-                      <ImagePlus className="w-7 h-7 text-slate-400 mx-auto" />
-                      <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <div className="py-8 text-center space-y-2 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl bg-zinc-50/50 dark:bg-[#0B0D10]/50 p-6">
+                      <ImagePlus className="w-7 h-7 text-zinc-400 mx-auto" />
+                      <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
                         {tradeShots.length === 0
                           ? 'No chart screenshots attached to this trade yet.'
                           : 'No screenshots recorded for the selected stage filter.'}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-zinc-500">
                         Use the uploader on the left to attach a chart image for{' '}
-                        <span className="font-semibold text-blue-500">
+                        <span className="font-semibold text-blue-600 dark:text-blue-400">
                           {STAGES.find((s) => s.id === stage)?.label}
                         </span>
                         .
@@ -966,20 +966,20 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                         return (
                           <div
                             key={shot.id}
-                            className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-50 dark:bg-[#0B111E]"
+                            className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-zinc-50 dark:bg-[#0B0D10]"
                           >
                             <div className="grid grid-cols-1 md:grid-cols-12">
                               <button
                                 type="button"
                                 onClick={() => setLightboxShot(shot)}
-                                className="md:col-span-5 relative group block w-full text-left bg-slate-950"
+                                className="md:col-span-5 relative group block w-full text-left bg-zinc-950"
                               >
                                 <AuthenticatedImage
                                   src={shot.imageUrl}
                                   alt={shot.caption || shot.stage}
                                   className="w-full h-52 md:h-full object-cover"
                                 />
-                                <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-slate-950/80 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+                                <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-zinc-950/80 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
                                   <Eye className="w-3 h-3" />
                                   Zoom
                                 </span>
@@ -988,10 +988,10 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                               <div className="md:col-span-7 p-4 flex flex-col justify-between gap-3">
                                 <div className="space-y-2">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="text-[11px] font-semibold uppercase tracking-wide text-blue-500">
+                                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
                                       {STAGES.find((s) => s.id === shot.stage)?.label || shot.stage}
                                     </span>
-                                    <span className="text-[11px] font-mono text-slate-400">
+                                    <span className="text-[11px] font-mono text-zinc-400 whitespace-nowrap shrink-0">
                                       {formatFirestoreDate(shot.createdAt)}
                                     </span>
                                   </div>
@@ -1003,7 +1003,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                         onChange={(e) =>
                                           setEditStage(e.target.value as ScreenshotStage)
                                         }
-                                        className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                                        className="w-full h-9 px-3 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                                       >
                                         {STAGES.map((s) => (
                                           <option key={s.id} value={s.id}>
@@ -1017,7 +1017,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                         value={editCaption}
                                         onChange={(e) => setEditCaption(e.target.value)}
                                         placeholder="Caption"
-                                        className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                                        className="w-full h-9 px-3 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                                       />
                                       <textarea
                                         rows={3}
@@ -1025,21 +1025,21 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                         value={editNotes}
                                         onChange={(e) => setEditNotes(e.target.value)}
                                         placeholder="Market structure & execution reasoning"
-                                        className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                                        className="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                                       />
                                       <div className="flex items-center gap-2">
                                         <button
                                           type="button"
                                           disabled={savingEdit}
                                           onClick={() => handleSaveEdit(shot.id)}
-                                          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50"
+                                          className="h-8 px-3 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 whitespace-nowrap shrink-0"
                                         >
                                           {savingEdit ? 'Saving...' : 'Save Notes'}
                                         </button>
                                         <button
                                           type="button"
                                           onClick={() => setEditingShotId(null)}
-                                          className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                                          className="h-8 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 whitespace-nowrap shrink-0"
                                         >
                                           Cancel
                                         </button>
@@ -1048,16 +1048,16 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                   ) : (
                                     <>
                                       {shot.caption ? (
-                                        <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                                        <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                                           {shot.caption}
                                         </p>
                                       ) : (
-                                        <p className="text-xs italic text-slate-400">
+                                        <p className="text-xs italic text-zinc-400">
                                           No caption added
                                         </p>
                                       )}
                                       {shot.marketStructureNotes && (
-                                        <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">
+                                        <p className="text-xs text-zinc-600 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
                                           {shot.marketStructureNotes}
                                         </p>
                                       )}
@@ -1066,23 +1066,23 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                 </div>
 
                                 {!isEditing && (
-                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-zinc-200/80 dark:border-zinc-800">
                                     <div className="flex flex-wrap items-center gap-2">
                                       <button
                                         type="button"
                                         disabled={isAnalyzing}
                                         onClick={() => handleAnalyzeChart(shot)}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600/20 disabled:opacity-50 transition-colors"
+                                        className="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#272D38] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
                                       >
-                                        <BrainCircuit className="w-3.5 h-3.5" />
+                                        <BrainCircuit className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
                                         {isAnalyzing ? 'Analyzing Chart...' : 'Analyze Chart Setup'}
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() => startEdit(shot)}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-colors"
+                                        className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0"
                                       >
-                                        <Edit3 className="w-3.5 h-3.5" />
+                                        <Edit3 className="w-3.5 h-3.5 shrink-0" />
                                         Edit
                                       </button>
                                     </div>
@@ -1093,14 +1093,14 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                           type="button"
                                           disabled={deletingId === shot.id}
                                           onClick={() => handleDeleteShot(shot)}
-                                          className="px-2.5 py-1 text-xs font-medium rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                                          className="h-8 px-2.5 text-xs font-medium rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 whitespace-nowrap shrink-0"
                                         >
                                           {deletingId === shot.id ? 'Removing...' : 'Confirm'}
                                         </button>
                                         <button
                                           type="button"
                                           onClick={() => setConfirmDeleteId(null)}
-                                          className="px-2 py-1 text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+                                          className="h-8 px-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200 whitespace-nowrap shrink-0"
                                         >
                                           Cancel
                                         </button>
@@ -1109,10 +1109,10 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                       <button
                                         type="button"
                                         onClick={() => setConfirmDeleteId(shot.id)}
-                                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs text-slate-400 hover:text-red-500 transition-colors"
+                                        className="inline-flex items-center gap-1 h-8 px-2 text-xs text-zinc-400 hover:text-red-500 transition-colors whitespace-nowrap shrink-0"
                                         title="Remove screenshot"
                                       >
-                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <Trash2 className="w-3.5 h-3.5 shrink-0" />
                                         Remove
                                       </button>
                                     )}
@@ -1128,45 +1128,45 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                             )}
 
                             {aiResult && (
-                              <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] space-y-3 text-xs">
+                              <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13161B] space-y-3 text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="font-semibold text-slate-900 dark:text-white inline-flex items-center gap-1.5">
-                                    <BrainCircuit className="w-4 h-4 text-blue-500" />
+                                  <span className="font-semibold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5">
+                                    <BrainCircuit className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                                     Chart Markup & Risk Alignment Review
                                   </span>
                                   <span
-                                    className={`font-semibold uppercase tracking-wide text-[11px] ${
+                                    className={`font-semibold capitalize text-xs whitespace-nowrap shrink-0 ${
                                       aiResult.structureAlignment === 'aligned'
-                                        ? 'text-emerald-500'
+                                        ? 'text-emerald-600 dark:text-emerald-400'
                                         : aiResult.structureAlignment === 'mixed'
-                                        ? 'text-amber-500'
-                                        : 'text-red-500'
+                                        ? 'text-amber-600 dark:text-amber-400'
+                                        : 'text-red-600 dark:text-red-400'
                                     }`}
                                   >
                                     Structure: {aiResult.structureAlignment}
                                   </span>
                                 </div>
 
-                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
                                   {aiResult.riskAndLevelCheck}
                                 </p>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/80 dark:border-slate-800 space-y-1">
-                                    <div className="font-semibold text-slate-800 dark:text-slate-200">
+                                <div className="border-y border-zinc-200 dark:border-zinc-800 py-3 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800">
+                                  <div className="pb-3 sm:pb-0 sm:pr-4 space-y-1.5">
+                                    <div className="font-semibold text-zinc-800 dark:text-zinc-200">
                                       Visual Observations
                                     </div>
-                                    <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+                                    <ul className="space-y-1 text-zinc-600 dark:text-zinc-300">
                                       {aiResult.chartObservations.map((obs, idx) => (
                                         <li key={idx}>• {obs}</li>
                                       ))}
                                     </ul>
                                   </div>
-                                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/80 dark:border-slate-800 space-y-1">
-                                    <div className="font-semibold text-slate-800 dark:text-slate-200">
+                                  <div className="pt-3 sm:pt-0 sm:pl-4 space-y-1.5">
+                                    <div className="font-semibold text-zinc-800 dark:text-zinc-200">
                                       Verify Before / After Execution
                                     </div>
-                                    <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+                                    <ul className="space-y-1 text-zinc-600 dark:text-zinc-300">
                                       {aiResult.watchItems.map((item, idx) => (
                                         <li key={idx}>• {item}</li>
                                       ))}
@@ -1174,8 +1174,8 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                   </div>
                                 </div>
 
-                                <div className="text-slate-500 dark:text-slate-400">
-                                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                <div className="text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                                  <span className="font-semibold text-zinc-700 dark:text-zinc-200">
                                     Mentor Review Note:{' '}
                                   </span>
                                   {aiResult.mentorPrepSummary}
@@ -1189,58 +1189,60 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                   )}
 
                   {/* Mentor Trade Reviews */}
-                  <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      <MessageSquare className="w-4 h-4 text-blue-500" />
+                  <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      <MessageSquare className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                       Mentor Feedback & Evaluations ({reviewsForTrade.length})
                     </div>
                     {reviewsForTrade.length === 0 ? (
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         Pending mentor review. Once your mentor evaluates this trade and your uploaded charts, comments and ratings will appear here.
                       </p>
                     ) : (
-                      reviewsForTrade.map((rev) => (
-                        <div
-                          key={rev.id}
-                          className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-2 text-xs"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {rev.mentorName} ·{' '}
-                              <span
-                                className={`capitalize ${
-                                  rev.assessment === 'exemplary' || rev.assessment === 'compliant'
-                                    ? 'text-emerald-500'
-                                    : rev.assessment === 'needs_clarification'
-                                    ? 'text-amber-500'
-                                    : 'text-red-500'
-                                }`}
-                              >
-                                {rev.assessment.replace('_', ' ')}
+                      <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                        {reviewsForTrade.map((rev) => (
+                          <div
+                            key={rev.id}
+                            className="py-3 first:pt-0 last:pb-0 space-y-1.5 text-xs"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                                {rev.mentorName} ·{' '}
+                                <span
+                                  className={`capitalize ${
+                                    rev.assessment === 'exemplary' || rev.assessment === 'compliant'
+                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                      : rev.assessment === 'needs_clarification'
+                                      ? 'text-amber-600 dark:text-amber-400'
+                                      : 'text-red-600 dark:text-red-400'
+                                  }`}
+                                >
+                                  {rev.assessment.replace('_', ' ')}
+                                </span>
                               </span>
-                            </span>
-                            <span className="font-mono text-amber-500 font-semibold">
-                              Rating: {rev.rating}/5
-                            </span>
+                              <span className="font-mono text-zinc-900 dark:text-zinc-100 font-semibold whitespace-nowrap shrink-0">
+                                Rating: {rev.rating}/5
+                              </span>
+                            </div>
+                            <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                              {rev.comment}
+                            </p>
+                            {rev.clarificationRequested && (
+                              <p className="text-amber-600 dark:text-amber-400 font-medium">
+                                Clarification requested: update your chart notes or attach an annotated follow-up screenshot.
+                              </p>
+                            )}
+                            {rev.recommendations && (
+                              <p className="text-zinc-500 dark:text-zinc-400">
+                                <span className="font-semibold text-zinc-700 dark:text-zinc-200">
+                                  Recommendation:{' '}
+                                </span>
+                                {rev.recommendations}
+                              </p>
+                            )}
                           </div>
-                          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                            {rev.comment}
-                          </p>
-                          {rev.clarificationRequested && (
-                            <p className="text-amber-600 dark:text-amber-400 font-medium">
-                              Clarification requested: update your chart notes or attach an annotated follow-up screenshot.
-                            </p>
-                          )}
-                          {rev.recommendations && (
-                            <p className="text-slate-500 dark:text-slate-400">
-                              <span className="font-semibold text-slate-700 dark:text-slate-200">
-                                Recommendation:{' '}
-                              </span>
-                              {rev.recommendations}
-                            </p>
-                          )}
-                        </div>
-                      ))
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1257,16 +1259,16 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
           onClick={() => setLightboxShot(null)}
         >
           <div
-            className="max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden rounded-xl border border-slate-700 bg-[#0B111E]"
+            className="max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#13161B]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+            <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-xs font-semibold uppercase tracking-wide text-blue-400">
+                <div className="text-xs font-semibold text-blue-400">
                   {STAGES.find((s) => s.id === lightboxShot.stage)?.label || lightboxShot.stage}
                 </div>
                 {lightboxShot.caption && (
-                  <div className="text-sm font-medium text-white truncate">
+                  <div className="text-sm font-medium text-zinc-100 truncate">
                     {lightboxShot.caption}
                   </div>
                 )}
@@ -1274,13 +1276,13 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setLightboxShot(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"
                 aria-label="Close chart preview"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-auto flex items-center justify-center bg-black/40 p-2">
+            <div className="flex-1 overflow-auto flex items-center justify-center bg-zinc-950 p-2">
               <AuthenticatedImage
                 src={lightboxShot.imageUrl}
                 alt={lightboxShot.caption || 'Enlarged chart screenshot'}
@@ -1288,7 +1290,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
               />
             </div>
             {lightboxShot.marketStructureNotes && (
-              <div className="px-4 py-3 border-t border-slate-800 text-xs text-slate-300 leading-relaxed max-h-32 overflow-y-auto">
+              <div className="px-4 py-3 border-t border-zinc-800 text-xs text-zinc-300 leading-relaxed max-h-32 overflow-y-auto">
                 {lightboxShot.marketStructureNotes}
               </div>
             )}

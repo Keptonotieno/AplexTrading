@@ -27,23 +27,23 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Notifications
           </h1>
-          <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
             Mentor feedback alerts, risk rule notifications, weekly reviews, and programme updates
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="inline-flex h-9 items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800">
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className={`px-3 py-1 text-xs font-medium rounded-md ${
+              className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 filter === 'all'
-                  ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white'
-                  : 'text-slate-500'
+                  ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
               All ({notifications.length})
@@ -51,10 +51,10 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
             <button
               type="button"
               onClick={() => setFilter('unread')}
-              className={`px-3 py-1 text-xs font-medium rounded-md ${
+              className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 filter === 'unread'
-                  ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white'
-                  : 'text-slate-500'
+                  ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
               Unread ({notifications.filter((n) => !n.read).length})
@@ -63,17 +63,17 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
           <button
             type="button"
             onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] whitespace-nowrap shrink-0 transition-colors"
           >
-            <CheckCheck className="w-3.5 h-3.5" />
+            <CheckCheck className="w-3.5 h-3.5 shrink-0" />
             Mark All Read
           </button>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl divide-y divide-slate-100 dark:divide-slate-800/60">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl divide-y divide-zinc-100 dark:divide-zinc-800/70">
         {items.length === 0 ? (
-          <div className="p-12 text-center space-y-2.5 text-xs text-slate-500">
+          <div className="p-12 text-center space-y-2.5 text-xs text-zinc-500 dark:text-zinc-400">
             <Bell className="w-7 h-7 mx-auto opacity-50" />
             <p>No notifications in this view.</p>
           </div>
@@ -82,24 +82,24 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
             <div
               key={n.id}
               className={`p-5 flex flex-wrap items-start justify-between gap-4 ${
-                !n.read ? 'bg-blue-500/5' : ''
+                !n.read ? 'bg-blue-50/50 dark:bg-blue-500/[0.04]' : ''
               }`}
             >
-              <div className="space-y-1.5 max-w-2xl">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-900 dark:text-white">{n.title}</span>
-                  <span className="text-[11px] capitalize text-blue-500">
-                    {n.type.replace('_', ' ')}
+              <div className="space-y-1.5 max-w-2xl min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">{n.title}</span>
+                  <span className="text-[11px] capitalize text-zinc-500 dark:text-zinc-400 font-medium">
+                    · {n.type.replace('_', ' ')}
                   </span>
-                  {!n.read && <span className="text-[11px] font-medium text-amber-500">· Unread</span>}
+                  {!n.read && <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">· Unread</span>}
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300">{n.message}</p>
-                <div className="text-[11px] text-slate-400 font-mono">
+                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">{n.message}</p>
+                <div className="text-[11px] text-zinc-400 font-mono">
                   {formatFirestoreDate(n.createdAt)}
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {n.linkTab && (
                   <button
                     type="button"
@@ -107,7 +107,7 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
                       markNotificationRead(n.id, true);
                       onNavigate(n.linkTab as StudentTab);
                     }}
-                    className="px-2.5 py-1 text-xs font-medium rounded bg-blue-600/15 text-blue-500 hover:bg-blue-600/25"
+                    className="h-8 px-3 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 whitespace-nowrap shrink-0 transition-colors"
                   >
                     Open
                   </button>
@@ -115,7 +115,7 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
                 <button
                   type="button"
                   onClick={() => markNotificationRead(n.id, !n.read)}
-                  className="p-1.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#1B1F27] shrink-0 transition-colors"
                   title={n.read ? 'Mark unread' : 'Mark read'}
                 >
                   <Check className="w-4 h-4" />

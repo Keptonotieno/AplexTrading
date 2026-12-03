@@ -329,18 +329,18 @@ export const AuthPortal: React.FC = () => {
   // Case 1: Signed in via Email/Password, awaiting email verification
   if (firebaseUser && !firebaseUser.emailVerified) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#080D17] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-12px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
+      <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] p-6 sm:p-7 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Verify Your Email</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{firebaseUser.email}</p>
+              <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Verify Your Email</h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{firebaseUser.email}</p>
             </div>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
             To protect student trading journals and comply with security verification rules, please click the verification link sent to your inbox before accessing the platform.
           </p>
           {notice && (
@@ -397,7 +397,7 @@ export const AuthPortal: React.FC = () => {
                   setBusy(false);
                 }
               }}
-              className="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="w-full h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
             >
               Resend Verification Email
             </button>
@@ -409,7 +409,7 @@ export const AuthPortal: React.FC = () => {
                 setNotice(null);
                 await logout();
               }}
-              className="w-full py-2 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
+              className="w-full py-2 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
             >
               Sign out and use another account
             </button>
@@ -421,17 +421,20 @@ export const AuthPortal: React.FC = () => {
 
   // Case 2: Authenticated & verified, completing initial Student/Account Onboarding
   if (firebaseUser && needsOnboarding) {
+    const onboardingFieldClass =
+      'w-full h-10 px-3.5 text-sm rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-600/20 transition-colors';
+
     return (
-      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#080D17] flex items-center justify-center p-4 md:p-8">
-        <div className="max-w-2xl w-full bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_12px_32px_-8px_rgba(15,23,42,0.07)] p-6 md:p-8 space-y-6">
-          <div className="flex items-start justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+      <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-4 sm:p-6 md:p-8">
+        <div className="max-w-2xl w-full bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.05),0_12px_32px_-8px_rgba(0,0,0,0.07)] p-5 sm:p-6 md:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200/80 dark:border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
               <BrandMark size="lg" />
               <div>
-                <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                   Complete Your Mentorship Profile
                 </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                   Signed in as {firebaseUser.email} · Broker-independent performance setup
                 </p>
               </div>
@@ -444,23 +447,23 @@ export const AuthPortal: React.FC = () => {
                 setNotice(null);
                 await logout();
               }}
-              className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white whitespace-nowrap transition-colors"
+              className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white whitespace-nowrap shrink-0 transition-colors"
             >
               Sign out
             </button>
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleCompleteOnboarding} className="space-y-5">
+          <form onSubmit={handleCompleteOnboarding} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Full Name *
                 </label>
                 <input
@@ -469,11 +472,11 @@ export const AuthPortal: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={onboardingFieldClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Country *
                 </label>
                 <input
@@ -482,11 +485,11 @@ export const AuthPortal: React.FC = () => {
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                   placeholder="Country of residence"
-                  className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={onboardingFieldClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Phone Number (Optional)
                 </label>
                 <input
@@ -494,17 +497,17 @@ export const AuthPortal: React.FC = () => {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="International format (e.g. +1 555 000 0000)"
-                  className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={onboardingFieldClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Trading Experience Level
                 </label>
                 <select
                   value={experienceLevel}
                   onChange={(e) => setExperienceLevel(e.target.value as StudentProfile['experienceLevel'])}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={onboardingFieldClass}
                 >
                   <option value="beginner">Beginner (0–1 Years)</option>
                   <option value="intermediate">Intermediate (1–3 Years)</option>
@@ -515,7 +518,7 @@ export const AuthPortal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Preferred Trading Instruments ({preferredInstruments.length}/15)
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -526,10 +529,10 @@ export const AuthPortal: React.FC = () => {
                       key={sym}
                       type="button"
                       onClick={() => toggleInstrument(sym)}
-                      className={`px-2.5 py-1 text-xs font-mono rounded-md border transition-colors ${
+                      className={`h-7 px-2.5 text-xs font-mono rounded-md border transition-colors whitespace-nowrap shrink-0 ${
                         active
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'bg-slate-50 dark:bg-[#0B111E] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                          ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100'
+                          : 'bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
                       }`}
                     >
                       {sym}
@@ -539,31 +542,37 @@ export const AuthPortal: React.FC = () => {
               </div>
             </div>
 
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
-                Initial Trading Account for Journaling
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                Descriptive record only — we never ask for broker passwords, MT4/MT5 logins, or API keys.
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">Account Label *</label>
+            <div className="border-t border-zinc-200 dark:border-zinc-800 pt-5 space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  Initial Trading Account for Journaling
+                </h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Descriptive record only — we never ask for broker passwords, MT4/MT5 logins, or API keys.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Account Label *
+                  </label>
                   <input
                     type="text"
                     required
                     value={initialAccountName}
                     onChange={(e) => setInitialAccountName(e.target.value)}
                     placeholder="e.g. Primary Trading Account"
-                    className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className={onboardingFieldClass}
                   />
                 </div>
-                <div>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">Account Tier</label>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Account Tier
+                  </label>
                   <select
                     value={initialAccountType}
                     onChange={(e) => setInitialAccountType(e.target.value as TradingAccount['accountType'])}
-                    className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className={onboardingFieldClass}
                   >
                     <option value="standard">Standard Account (Min $10)</option>
                     <option value="cent">Cent Account (Min $10)</option>
@@ -574,12 +583,14 @@ export const AuthPortal: React.FC = () => {
                     <option value="custom">Custom Account (Min $1)</option>
                   </select>
                 </div>
-                <div>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">Currency</label>
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Currency
+                  </label>
                   <select
                     value={initialCurrency}
                     onChange={(e) => setInitialCurrency(e.target.value as TradingAccount['currency'])}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className={onboardingFieldClass}
                   >
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
@@ -592,8 +603,8 @@ export const AuthPortal: React.FC = () => {
                 </div>
                 {initialAccountType === 'custom' && (
                   <>
-                    <div className="md:col-span-2">
-                      <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                    <div className="md:col-span-3">
+                      <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                         Custom Account Tier Name (Optional)
                       </label>
                       <input
@@ -602,11 +613,11 @@ export const AuthPortal: React.FC = () => {
                         value={initialCustomTypeLabel}
                         onChange={(e) => setInitialCustomTypeLabel(e.target.value)}
                         placeholder="e.g. Raw ECN, Mini 10k, Hybrid Account"
-                        className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                        className={onboardingFieldClass}
                       />
                     </div>
-                    <div className={initialScalePreset === 'custom' ? 'md:col-span-1' : 'md:col-span-2'}>
-                      <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                    <div className={initialScalePreset === 'custom' ? 'md:col-span-2' : 'md:col-span-3'}>
+                      <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                         Contract Size Scale
                       </label>
                       <select
@@ -614,7 +625,7 @@ export const AuthPortal: React.FC = () => {
                         onChange={(e) =>
                           setInitialScalePreset(e.target.value as '1' | '0.1' | '0.01' | 'custom')
                         }
-                        className="w-full px-3 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                        className={onboardingFieldClass}
                       >
                         <option value="1">Standard (1x · 100k/lot)</option>
                         <option value="0.1">Mini (0.1x · 10k/lot)</option>
@@ -624,8 +635,8 @@ export const AuthPortal: React.FC = () => {
                     </div>
                     {initialScalePreset === 'custom' && (
                       <div className="md:col-span-1">
-                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-                          Scale Multiplier
+                        <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                          Multiplier
                         </label>
                         <input
                           type="number"
@@ -635,16 +646,16 @@ export const AuthPortal: React.FC = () => {
                           required
                           value={initialCustomScaleValue}
                           onChange={(e) => setInitialCustomScaleValue(e.target.value)}
-                          placeholder="e.g. 0.5"
-                          className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                          placeholder="0.5"
+                          className={`${onboardingFieldClass} font-mono tabular-nums`}
                         />
                       </div>
                     )}
                   </>
                 )}
-                <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-                    Initial Balance * (Min ${getMinimumInitialBalance(initialAccountType)} · $10–$1,000+ supported)
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Initial Balance * (Min ${getMinimumInitialBalance(initialAccountType)})
                   </label>
                   <input
                     type="number"
@@ -653,8 +664,8 @@ export const AuthPortal: React.FC = () => {
                     required
                     value={initialBalance}
                     onChange={(e) => setInitialBalance(e.target.value)}
-                    placeholder={`Enter any amount from $${getMinimumInitialBalance(initialAccountType)} to $1,000+`}
-                    className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    placeholder={`Amount from $${getMinimumInitialBalance(initialAccountType)} to $1,000+`}
+                    className={`${onboardingFieldClass} font-mono tabular-nums`}
                   />
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
                     {ENROLLMENT_AMOUNT_PRESETS.map((preset) => (
@@ -662,22 +673,22 @@ export const AuthPortal: React.FC = () => {
                         key={preset}
                         type="button"
                         onClick={() => setInitialBalance(String(preset))}
-                        className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded border transition-colors ${
+                        className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded border transition-colors whitespace-nowrap shrink-0 ${
                           Number(initialBalance) === preset
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-slate-50 dark:bg-[#0B111E] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                            ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100'
+                            : 'bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
                         }`}
                       >
                         ${preset}
                       </button>
                     ))}
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
                     {ACCOUNT_TYPE_SPECS[initialAccountType].description}
                   </p>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Broker Name (Optional Descriptive Only)
                   </label>
                   <input
@@ -685,7 +696,7 @@ export const AuthPortal: React.FC = () => {
                     value={brokerName}
                     onChange={(e) => setBrokerName(e.target.value)}
                     placeholder="Broker name (optional)"
-                    className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className={onboardingFieldClass}
                   />
                 </div>
               </div>
@@ -694,7 +705,7 @@ export const AuthPortal: React.FC = () => {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2.5 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-medium transition-colors"
+              className="w-full h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors whitespace-nowrap"
             >
               {busy ? 'Creating Mentorship Workspace...' : 'Enter Forex Mentorship Dashboard'}
             </button>
@@ -706,7 +717,7 @@ export const AuthPortal: React.FC = () => {
 
   // Case 3: Unauthenticated Sign-In / Registration Portal
   const fieldClass =
-    'w-full h-11 px-3.5 text-sm rounded-lg bg-slate-50/75 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 focus:bg-white dark:focus:bg-[#0F172A] focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/12 transition-[border-color,background-color,box-shadow] duration-150 motion-reduce:transition-none';
+    'w-full h-11 px-3.5 text-sm rounded-lg bg-zinc-50/80 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 hover:border-zinc-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/12 transition-[border-color,background-color,box-shadow] duration-150 motion-reduce:transition-none';
 
   const modeHeading =
     mode === 'admin'
@@ -727,7 +738,7 @@ export const AuthPortal: React.FC = () => {
         };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#080D17] text-slate-900 dark:text-slate-100 flex flex-col justify-between px-4 py-5 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] text-zinc-900 dark:text-zinc-100 flex flex-col justify-between px-4 py-5 sm:px-6 lg:px-8">
       {/* Top Bar */}
       <header className="max-w-6xl w-full mx-auto flex items-center justify-between gap-6 py-1.5">
         <a
@@ -741,7 +752,7 @@ export const AuthPortal: React.FC = () => {
           className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
         >
           <BrandMark size="md" className="transition-transform duration-150 group-hover:scale-[1.03] motion-reduce:transition-none" />
-          <span className="text-[15px] font-bold tracking-[-0.02em] text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+          <span className="text-[15px] font-bold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">
             Forex Mentorship
           </span>
         </a>
@@ -750,16 +761,16 @@ export const AuthPortal: React.FC = () => {
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none"
+          className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none"
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <Sun className="w-3.5 h-3.5 text-zinc-400" />
               <span>Light Theme</span>
             </>
           ) : (
             <>
-              <Moon className="w-3.5 h-3.5 text-slate-500" />
+              <Moon className="w-3.5 h-3.5 text-zinc-500" />
               <span>Dark Theme</span>
             </>
           )}
@@ -771,83 +782,83 @@ export const AuthPortal: React.FC = () => {
         {/* Left Column: Brand Value Proposition & Capability Specifications */}
         <div className="lg:col-span-6 space-y-6">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-tight text-blue-700 dark:text-blue-400">
-              <span className="w-5 h-px bg-blue-600 dark:bg-blue-400" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-tight text-zinc-600 dark:text-zinc-400">
+              <span className="w-5 h-px bg-blue-600 dark:bg-blue-500" aria-hidden="true" />
               <span>Manual Trade Ledger &amp; Risk Workspace</span>
             </div>
 
-            <h1 className="text-[2rem] sm:text-[2.375rem] lg:text-[2.625rem] font-bold tracking-[-0.028em] text-slate-900 dark:text-white leading-[1.12] [text-wrap:balance]">
+            <h1 className="text-[2rem] sm:text-[2.375rem] lg:text-[2.625rem] font-bold tracking-[-0.028em] text-zinc-900 dark:text-zinc-100 leading-[1.12] [text-wrap:balance]">
               Structured trade journaling and risk discipline for serious traders.
             </h1>
 
-            <p className="text-[15px] text-slate-600 dark:text-slate-400 leading-[1.65] max-w-[54ch]">
+            <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-[1.65] max-w-[54ch]">
               Record every manual execution with automated pip, lot-size, and R-multiple calculations, monitor live drawdown limits across Standard, Cent, and Custom accounts, and receive weekly mentor evaluations.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            <div className="group bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 flex flex-col justify-between space-y-3.5 motion-reduce:transition-none">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 items-stretch">
+            <div className="group bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors duration-150 flex flex-col justify-between space-y-3.5 motion-reduce:transition-none">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
-                  <span className="font-mono tabular-nums text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                  <span className="font-mono tabular-nums text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                     01
                   </span>
                 </div>
-                <h2 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                   Broker-Independent Ledger
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                   Zero broker passwords or API keys required. Your capital balances and execution records remain strictly private.
                 </p>
               </div>
-              <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] font-medium text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                 Standard · Cent · Custom accounts
               </div>
             </div>
 
-            <div className="group bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 flex flex-col justify-between space-y-3.5 motion-reduce:transition-none">
+            <div className="group bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors duration-150 flex flex-col justify-between space-y-3.5 motion-reduce:transition-none">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200/70 dark:border-blue-500/20 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
-                  <span className="font-mono tabular-nums text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                  <span className="font-mono tabular-nums text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                     02
                   </span>
                 </div>
-                <h2 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                   30-Day Evaluation Cycles
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                   Track consistency, daily loss buffers, psychology check-ins, and realized R-multiples across recurring cycles.
                 </p>
               </div>
-              <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] font-medium text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                 22 instruments · Mentor reviews
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 pt-1">
             <span>Automated Lot &amp; Pip Math</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
             <span>Multi-Stage Chart Evidence</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
             <span>Immutable Edit Audit Trail</span>
           </div>
         </div>
 
         {/* Right Column: Authentication Card */}
         <div className="lg:col-span-6">
-          <div className="max-w-[464px] w-full lg:ml-auto bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-12px_rgba(15,23,42,0.08)] dark:shadow-none p-6 sm:p-7 space-y-5">
+          <div className="max-w-[464px] w-full lg:ml-auto bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] dark:shadow-none p-6 sm:p-7 space-y-5">
             {mode !== 'admin' ? (
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="grid grid-cols-3 gap-1 p-1 bg-slate-100/90 dark:bg-[#0B111E] border border-slate-200/70 dark:border-slate-800 rounded-xl"
+                className="grid grid-cols-3 gap-1 p-1 bg-zinc-100/90 dark:bg-[#0B0D10] border border-zinc-200/70 dark:border-zinc-800 rounded-xl"
               >
                 <button
                   type="button"
@@ -862,8 +873,8 @@ export const AuthPortal: React.FC = () => {
                   }}
                   className={`py-2 text-xs font-semibold rounded-lg transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none ${
                     mode === 'signin'
-                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-[0_1px_2px_rgba(15,23,42,0.07)]'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.07)]'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   Sign In
@@ -881,8 +892,8 @@ export const AuthPortal: React.FC = () => {
                   }}
                   className={`py-2 text-xs font-semibold rounded-lg transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none ${
                     mode === 'register'
-                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-[0_1px_2px_rgba(15,23,42,0.07)]'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.07)]'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   Register
@@ -900,22 +911,22 @@ export const AuthPortal: React.FC = () => {
                   }}
                   className={`py-2 text-xs font-semibold rounded-lg transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none ${
                     mode === 'reset'
-                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-[0_1px_2px_rgba(15,23,42,0.07)]'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.07)]'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   Reset
                 </button>
               </div>
             ) : (
-              <div className="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-600/10 border border-blue-200/80 dark:border-blue-500/20 text-xs text-slate-700 dark:text-slate-200 flex items-start justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-200 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <Lock className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                  <Lock className="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold text-slate-900 dark:text-white">
+                    <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                       Administrator &amp; Mentor Portal Login
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
                       Restricted access. Sign in with your verified administrator credentials to enter the Mentor Command Console.
                     </p>
                   </div>
@@ -941,10 +952,10 @@ export const AuthPortal: React.FC = () => {
 
             {modeHeading && (
               <div className="space-y-1">
-                <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                   {modeHeading.title}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   {modeHeading.subtitle}
                 </p>
               </div>
@@ -990,7 +1001,7 @@ export const AuthPortal: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={handleGoogleAuth}
-              className="group w-full h-11 flex items-center justify-center gap-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold shadow-[0_1px_2px_rgba(37,99,235,0.28)] active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
+              className="group w-full h-11 flex items-center justify-center gap-2.5 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white disabled:opacity-60 text-white dark:text-zinc-950 text-sm font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.12)] active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-zinc-500/30 motion-reduce:transition-none"
             >
               {busy ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1006,11 +1017,11 @@ export const AuthPortal: React.FC = () => {
             </button>
 
             <div className="relative flex items-center py-0.5">
-              <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-              <span className="shrink-0 mx-3 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <div className="flex-grow border-t border-zinc-200 dark:border-zinc-800" />
+              <span className="shrink-0 mx-3 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                 or with email
               </span>
-              <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+              <div className="flex-grow border-t border-zinc-200 dark:border-zinc-800" />
             </div>
 
             {(mode === 'signin' || mode === 'admin') && (
@@ -1018,7 +1029,7 @@ export const AuthPortal: React.FC = () => {
                 <div>
                   <label
                     htmlFor="auth-email"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
                   >
                     {mode === 'admin' ? 'Administrator Email' : 'Email Address'}
                   </label>
@@ -1037,7 +1048,7 @@ export const AuthPortal: React.FC = () => {
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="auth-password"
-                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       Password
                     </label>
@@ -1072,7 +1083,7 @@ export const AuthPortal: React.FC = () => {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -1081,7 +1092,7 @@ export const AuthPortal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl border border-slate-900 dark:border-slate-700 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-900/20 motion-reduce:transition-none"
+                  className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold shadow-[0_1px_2px_rgba(37,99,235,0.22)] active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
                 >
                   {busy ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1090,7 +1101,7 @@ export const AuthPortal: React.FC = () => {
                   )}
                   <span>{mode === 'admin' ? 'Sign In to Admin Portal' : 'Sign In with Email'}</span>
                   {!busy && (
-                    <ArrowRight className="w-3.5 h-3.5 opacity-70 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    <ArrowRight className="w-3.5 h-3.5 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                   )}
                 </button>
               </form>
@@ -1101,7 +1112,7 @@ export const AuthPortal: React.FC = () => {
                 <div>
                   <label
                     htmlFor="reg-name"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
                   >
                     Full Name
                   </label>
@@ -1119,7 +1130,7 @@ export const AuthPortal: React.FC = () => {
                 <div>
                   <label
                     htmlFor="reg-email"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
                   >
                     Email Address
                   </label>
@@ -1137,7 +1148,7 @@ export const AuthPortal: React.FC = () => {
                 <div>
                   <label
                     htmlFor="reg-password"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
                   >
                     Password (min. 6 characters)
                   </label>
@@ -1157,7 +1168,7 @@ export const AuthPortal: React.FC = () => {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -1166,7 +1177,7 @@ export const AuthPortal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl border border-slate-900 dark:border-slate-700 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-900/20 motion-reduce:transition-none"
+                  className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
                 >
                   {busy ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1183,7 +1194,7 @@ export const AuthPortal: React.FC = () => {
                 <div>
                   <label
                     htmlFor="reset-email"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
                   >
                     Registered Email Address
                   </label>
@@ -1201,7 +1212,7 @@ export const AuthPortal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl border border-slate-900 dark:border-slate-700 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-900/20 motion-reduce:transition-none"
+                  className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
                 >
                   {busy ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1217,23 +1228,23 @@ export const AuthPortal: React.FC = () => {
       </main>
 
       {/* Quiet Institutional Footer */}
-      <footer className="max-w-6xl w-full mx-auto pt-4 pb-1 border-t border-slate-200/80 dark:border-slate-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="max-w-6xl w-full mx-auto pt-4 pb-1 border-t border-zinc-200/80 dark:border-zinc-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-2.5">
           <BrandMark size="sm" />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
+            <span className="font-semibold text-zinc-800 dark:text-zinc-200">
               Forex Mentorship
             </span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
             <span>Performance &amp; Risk Management Workspace</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
           <span>Manual Execution Ledger</span>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
           <span>Non-custodial &amp; Broker-independent</span>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
           <span className="font-mono tabular-nums">© {new Date().getFullYear()} Forex Mentorship</span>
         </div>
       </footer>

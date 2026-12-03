@@ -235,31 +235,31 @@ export const DailyTradingSummaryCard: React.FC = () => {
   }, [dailySummaries, searchQuery, outcomeFilter]);
 
   const fieldClass =
-    'w-full h-10 px-3 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0F172A] focus:outline-none focus-visible:border-blue-600 dark:focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors';
+    'w-full h-10 px-3 text-sm rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus-visible:border-blue-600 dark:focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors';
 
   return (
     <section
       aria-labelledby="daily-summary-heading"
-      className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-6 space-y-6"
+      className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 space-y-6"
     >
       {/* Card Header + Unboxed Summary Telemetry */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <NotebookPen className="w-4 h-4 text-blue-500 shrink-0" />
+            <NotebookPen className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
             <h2
               id="daily-summary-heading"
-              className="text-base font-semibold text-slate-900 dark:text-white"
+              className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
             >
               Daily Trading Summary
             </h2>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Log realized P&amp;L, trading pair, and session notes directly from your dashboard
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
           <span>
             Today&apos;s Net:{' '}
             <strong
@@ -268,13 +268,13 @@ export const DailyTradingSummaryCard: React.FC = () => {
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : todayStats.todayNet < 0
                   ? 'text-red-600 dark:text-red-400'
-                  : 'text-slate-900 dark:text-white'
+                  : 'text-zinc-900 dark:text-zinc-100'
               }`}
             >
               {formatCurrency(todayStats.todayNet, currency)}
             </strong>
           </span>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
             ·
           </span>
           <span className="font-mono tabular-nums">
@@ -284,18 +284,18 @@ export const DailyTradingSummaryCard: React.FC = () => {
       </div>
 
       {/* Main Split: Direct Entry Form (5 cols) | Logged Summaries List (7 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
         {/* Left: Input Form */}
         <form onSubmit={handleSubmit} className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {editingEntry ? `Edit Summary · ${editingEntry.pair}` : 'New Daily Entry'}
             </h3>
             {editingEntry && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
                 Cancel Edit
@@ -326,7 +326,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
             <div>
               <label
                 htmlFor="daily-summary-pair"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
               >
                 Trading Pair *
               </label>
@@ -348,7 +348,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
             <div>
               <label
                 htmlFor="daily-summary-date"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
               >
                 Date *
               </label>
@@ -367,7 +367,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
             <div>
               <label
                 htmlFor="daily-summary-custom-pair"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
               >
                 Custom Pair Symbol *
               </label>
@@ -388,14 +388,14 @@ export const DailyTradingSummaryCard: React.FC = () => {
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <label
                 htmlFor="daily-summary-pnl"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 Realized P&amp;L ({currency}) *
               </label>
               <div
                 role="group"
                 aria-label="P&L outcome direction"
-                className="inline-flex items-center gap-1 p-0.5 bg-slate-100 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 rounded-lg"
+                className="inline-flex items-center gap-1 p-0.5 bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 rounded-lg"
               >
                 <button
                   type="button"
@@ -403,7 +403,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     outcomeSign === 'profit'
                       ? 'bg-emerald-600 text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   Profit (+)
@@ -414,7 +414,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     outcomeSign === 'loss'
                       ? 'bg-red-600 text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   Loss (−)
@@ -450,11 +450,11 @@ export const DailyTradingSummaryCard: React.FC = () => {
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <label
                 htmlFor="daily-summary-notes"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 Trade Notes *
               </label>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">
+              <span className="text-[11px] font-mono tabular-nums text-zinc-400">
                 {notes.length} / 2000
               </span>
             </div>
@@ -466,7 +466,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Summarize setups taken, session bias, risk adherence, or key lessons from today..."
-              className="w-full px-3 py-2.5 text-sm rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0F172A] focus:outline-none focus-visible:border-blue-600 dark:focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors resize-y"
+              className="w-full px-3 py-2.5 text-sm rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus-visible:border-blue-600 dark:focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors resize-y"
             />
           </div>
 
@@ -484,36 +484,36 @@ export const DailyTradingSummaryCard: React.FC = () => {
         </form>
 
         {/* Right: Recent Daily Summaries Feed */}
-        <div className="lg:col-span-7 lg:border-l lg:border-slate-200 dark:lg:border-slate-800 lg:pl-8 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-7 lg:border-l lg:border-zinc-200 dark:lg:border-zinc-800 lg:pl-8 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             {/* Search & Outcome Filter Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="relative flex-1 min-w-[180px]">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   aria-label="Search daily summaries"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search pair, date, or notes..."
-                  className="w-full h-9 pl-8 pr-3 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus-visible:border-blue-600"
+                  className="w-full h-9 pl-8 pr-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
                 />
               </div>
 
               <div
                 role="group"
                 aria-label="Filter daily summaries by outcome"
-                className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 rounded-lg"
+                className="h-9 flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 rounded-lg shrink-0"
               >
                 {(['all', 'profit', 'loss'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setOutcomeFilter(tab)}
-                    className={`px-3 py-1 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap shrink-0 ${
+                    className={`h-7 px-3 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap shrink-0 ${
                       outcomeFilter === tab
-                        ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-sm'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     {tab}
@@ -524,17 +524,17 @@ export const DailyTradingSummaryCard: React.FC = () => {
 
             {/* Populated vs Empty State */}
             {dailySummaries.length === 0 ? (
-              <div className="py-10 px-4 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+              <div className="py-10 px-4 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg space-y-2">
+                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                   No Daily Summaries Logged Yet
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
                   Use the form beside this panel to record each trading day&apos;s pair, realized P&amp;L, and session observations.
                 </p>
               </div>
             ) : filteredSummaries.length === 0 ? (
-              <div className="py-10 px-4 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+              <div className="py-10 px-4 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg space-y-2">
+                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                   No matching daily summaries
                 </p>
                 <button
@@ -543,13 +543,13 @@ export const DailyTradingSummaryCard: React.FC = () => {
                     setSearchQuery('');
                     setOutcomeFilter('all');
                   }}
-                  className="text-xs font-medium text-blue-500 hover:underline"
+                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   Clear filters
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-slate-200 dark:divide-slate-800 max-h-[340px] overflow-y-auto pr-1">
+              <div className="divide-y divide-zinc-200 dark:divide-zinc-800 max-h-[340px] overflow-y-auto pr-1">
                 {filteredSummaries.map((item) => {
                   const isGain = item.pnl >= 0;
                   const isEditingThis = editingEntry?.id === item.id;
@@ -559,12 +559,12 @@ export const DailyTradingSummaryCard: React.FC = () => {
                     <article
                       key={item.id}
                       className={`py-3.5 first:pt-1 last:pb-1 space-y-1.5 transition-colors ${
-                        isEditingThis ? 'bg-blue-50/40 dark:bg-blue-500/5 -mx-2 px-2 rounded-lg' : ''
+                        isEditingThis ? 'bg-zinc-100/70 dark:bg-white/[0.04] -mx-2 px-2 rounded-lg' : ''
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 min-w-0">
-                          <span className="font-mono font-semibold text-sm text-slate-900 dark:text-white">
+                        <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 min-w-0">
+                          <span className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                             {item.pair}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -587,7 +587,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                           <span
                             className={`font-mono tabular-nums text-sm font-semibold ${
                               item.pnl === 0
-                                ? 'text-slate-600 dark:text-slate-300'
+                                ? 'text-zinc-600 dark:text-zinc-300'
                                 : isGain
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-red-600 dark:text-red-400'
@@ -601,7 +601,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                               type="button"
                               onClick={() => handleStartEdit(item)}
                               aria-label={`Edit ${item.pair} summary on ${item.summaryDate}`}
-                              className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="p-1.5 rounded-md text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -619,7 +619,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="px-2 py-1 text-[11px] font-medium rounded-md text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                                  className="px-2 py-1 text-[11px] font-medium rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                                 >
                                   Keep
                                 </button>
@@ -629,7 +629,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                                 type="button"
                                 onClick={() => setConfirmDeleteId(item.id)}
                                 aria-label={`Delete ${item.pair} summary on ${item.summaryDate}`}
-                                className="p-1.5 rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                className="p-1.5 rounded-md text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -638,7 +638,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line break-words">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line break-words">
                         {item.notes}
                       </p>
                     </article>

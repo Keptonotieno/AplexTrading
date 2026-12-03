@@ -25,10 +25,10 @@ function MentorshipAppContent() {
 
   if (!authReady || (firebaseUser && firebaseUser.emailVerified && loadingData)) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#080D17] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-6">
         <div className="text-center space-y-3">
-          <div className="w-9 h-9 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="w-8 h-8 border-2 border-blue-600 dark:border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Initializing Forex Mentorship workspace...
           </p>
         </div>

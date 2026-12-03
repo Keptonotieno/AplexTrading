@@ -218,30 +218,30 @@ export const PsychologyView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Trading Psychology & Discipline
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
           Pre-trade readiness checks, post-trade behavioural reviews, and live emotion-to-outcome correlation
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* Assessment Form */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Brain className="w-4 h-4 text-blue-500" />
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <Brain className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
               Log Psychology Assessment
             </h2>
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B111E]">
+            <div className="inline-flex h-9 items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 shrink-0">
               <button
                 type="button"
                 onClick={() => setPhase('pre_trade')}
-                className={`px-3 py-1 text-xs font-medium rounded-md ${
+                className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   phase === 'pre_trade'
-                    ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500'
+                    ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
                 Pre-Trade
@@ -249,10 +249,10 @@ export const PsychologyView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPhase('post_trade')}
-                className={`px-3 py-1 text-xs font-medium rounded-md ${
+                className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   phase === 'post_trade'
-                    ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500'
+                    ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
                 Post-Trade
@@ -261,26 +261,28 @@ export const PsychologyView: React.FC = () => {
           </div>
 
           {notice && (
-            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
               {notice}
             </div>
           )}
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-500">
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-slate-500 mb-1">Linked Trade (Optional)</label>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Linked Trade (Optional)
+                </label>
                 <select
                   value={tradeId}
                   onChange={(e) => setTradeId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-10 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 >
                   <option value="">General Session Check-In</option>
                   {trades.slice(0, 25).map((t) => (
@@ -292,11 +294,13 @@ export const PsychologyView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-500 mb-1">Emotional Condition</label>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Emotional Condition
+                </label>
                 <select
                   value={emotionalState}
                   onChange={(e) => setEmotionalState(e.target.value as EmotionalState)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 capitalize"
+                  className="w-full h-10 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 capitalize focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 >
                   {EMOTIONS.map((em) => (
                     <option key={em} value={em}>
@@ -309,9 +313,9 @@ export const PsychologyView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-slate-500">Confidence Level</span>
-                  <span className="font-mono font-semibold">{confidenceLevel}/10</span>
+                <div className="flex justify-between mb-1.5">
+                  <span className="text-zinc-600 dark:text-zinc-400 font-medium">Confidence Level</span>
+                  <span className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{confidenceLevel}/10</span>
                 </div>
                 <input
                   type="range"
@@ -324,9 +328,9 @@ export const PsychologyView: React.FC = () => {
               </div>
 
               <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-slate-500">Fear of Missing Out (FOMO)</span>
-                  <span className="font-mono font-semibold">{fomoLevel}/10</span>
+                <div className="flex justify-between mb-1.5">
+                  <span className="text-zinc-600 dark:text-zinc-400 font-medium">Fear of Missing Out (FOMO)</span>
+                  <span className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{fomoLevel}/10</span>
                 </div>
                 <input
                   type="range"
@@ -334,68 +338,75 @@ export const PsychologyView: React.FC = () => {
                   max={10}
                   value={fomoLevel}
                   onChange={(e) => setFomoLevel(Number(e.target.value))}
-                  className="w-full accent-amber-500"
+                  className="w-full accent-blue-600"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <label className="flex items-center gap-2 cursor-pointer">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-zinc-700 dark:text-zinc-300">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={followsStrategy}
                   onChange={(e) => setFollowsStrategy(e.target.checked)}
+                  className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                 />
                 <span>Setup strictly matches trading plan</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={riskCalculated}
                   onChange={(e) => setRiskCalculated(e.target.checked)}
+                  className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                 />
                 <span>Position size & stop-loss pre-calculated</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={revengeTendency}
                   onChange={(e) => setRevengeTendency(e.target.checked)}
+                  className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                 />
                 <span>Experiencing urge to recover a prior loss</span>
               </label>
 
               {phase === 'post_trade' && (
                 <>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={planFollowed}
                       onChange={(e) => setPlanFollowed(e.target.checked)}
+                      className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                     />
                     <span>Trading plan followed end-to-end</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={stopLossRespected}
                       onChange={(e) => setStopLossRespected(e.target.checked)}
+                      className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                     />
                     <span>Stop-loss respected without widening</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={closedEmotionally}
                       onChange={(e) => setClosedEmotionally(e.target.checked)}
+                      className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                     />
                     <span>Closed prematurely due to emotion</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={overtradingOccurred}
                       onChange={(e) => setOvertradingOccurred(e.target.checked)}
+                      className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
                     />
                     <span>Overtrading occurred in this session</span>
                   </label>
@@ -408,7 +419,7 @@ export const PsychologyView: React.FC = () => {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Self-observation notes (triggers, patience, mental clarity)..."
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+              className="w-full px-3 py-2 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
             />
             {phase === 'post_trade' && (
               <textarea
@@ -416,14 +427,14 @@ export const PsychologyView: React.FC = () => {
                 value={lessonsLearned}
                 onChange={(e) => setLessonsLearned(e.target.value)}
                 placeholder="Key behavioural lesson learned..."
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                className="w-full px-3 py-2 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
               />
             )}
 
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              className="h-10 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium transition-colors whitespace-nowrap shrink-0"
             >
               {saving ? 'Saving...' : 'Save Assessment'}
             </button>
@@ -432,43 +443,43 @@ export const PsychologyView: React.FC = () => {
 
         {/* Behavioural Patterns & History */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Self-Reported Behavioural Patterns
             </h2>
             {!patterns ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Complete pre-trade and post-trade check-ins to surface behavioural trends.
               </p>
             ) : (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Calm / Focused</div>
-                    <div className="text-lg font-bold font-mono tabular-nums text-emerald-500 mt-1">
+                <div className="border-y border-zinc-200 dark:border-zinc-800 py-3 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 text-center">
+                  <div className="pb-2.5 sm:pb-0 sm:pr-3">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Calm / Focused</div>
+                    <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">
                       {patterns.calmRate}%
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Avg FOMO</div>
-                    <div className="text-lg font-bold font-mono tabular-nums text-amber-500 mt-1">
+                  <div className="py-2.5 sm:py-0 sm:px-3">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Avg FOMO</div>
+                    <div className="text-lg font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {patterns.fomoAvg}/10
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Revenge Flags</div>
-                    <div className="text-lg font-bold font-mono tabular-nums text-red-500 mt-1">
+                  <div className="pt-2.5 sm:pt-0 sm:pl-3">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Revenge Flags</div>
+                    <div className={`text-lg font-bold font-mono tabular-nums mt-0.5 ${patterns.revengeCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-zinc-900 dark:text-zinc-100'}`}>
                       {patterns.revengeCount}
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2">
+                <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
                   {patterns.recommendations.map((rec, i) => (
                     <div
                       key={i}
-                      className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/20 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2.5 leading-relaxed"
+                      className="py-2.5 first:pt-0 last:pb-0 text-xs text-zinc-600 dark:text-zinc-300 flex items-start gap-2.5 leading-relaxed"
                     >
-                      <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                      <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </div>
                   ))}
@@ -477,28 +488,28 @@ export const PsychologyView: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-3.5">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3.5">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Recent Assessments ({psychologyAssessments.length})
             </h2>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70 max-h-64 overflow-y-auto pr-1">
               {psychologyAssessments.slice(0, 10).map((a) => (
                 <div
                   key={a.id}
-                  className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-xs space-y-1"
+                  className="py-2.5 first:pt-0 last:pb-0 text-xs space-y-1"
                 >
-                  <div className="flex justify-between">
-                    <span className="font-semibold capitalize">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold capitalize text-zinc-900 dark:text-zinc-100">
                       {a.phase.replace('_', '-')} · {a.emotionalState}
                     </span>
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono text-zinc-400 whitespace-nowrap shrink-0">
                       {formatFirestoreDate(a.createdAt)}
                     </span>
                   </div>
-                  <div className="text-slate-500 font-mono">
+                  <div className="text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                     Confidence {a.confidenceLevel}/10 · FOMO {a.fomoLevel}/10
                   </div>
-                  {a.notes && <p className="text-slate-600 dark:text-slate-300">{a.notes}</p>}
+                  {a.notes && <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">{a.notes}</p>}
                 </div>
               ))}
             </div>
@@ -507,64 +518,64 @@ export const PsychologyView: React.FC = () => {
       </div>
 
       {/* Trade-Linked Behavioural & Mistake Impact Analysis */}
-      <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-blue-500" />
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Trade-Linked Behavioural Impact Analysis
           </h2>
         </div>
 
         {behaviouralCorrelation.totalClosed === 0 ? (
-          <p className="text-xs text-slate-500 py-4">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 py-4">
             Close trades with execution emotions or linked psychology assessments to quantify how mindset and plan adherence affect your P/L.
           </p>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
-            <div className="lg:col-span-5 space-y-3.5">
-              <div className="text-xs font-medium text-slate-500">Plan Adherence vs Deviation</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1.5">
-                  <div className="text-slate-500">Plan Followed</div>
-                  <div className="text-lg font-bold font-mono tabular-nums text-emerald-500">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Plan Adherence vs Deviation</div>
+              <div className="border-y border-zinc-200 dark:border-zinc-800 py-3.5 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800">
+                <div className="pb-3 sm:pb-0 sm:pr-4 space-y-1">
+                  <div className="text-zinc-500 dark:text-zinc-400">Plan Followed</div>
+                  <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                     {behaviouralCorrelation.planFollowed.winRate}% WR
                   </div>
-                  <div className="font-mono text-slate-700 dark:text-slate-200">
+                  <div className="font-mono tabular-nums text-zinc-700 dark:text-zinc-200">
                     {formatCurrency(behaviouralCorrelation.planFollowed.netPnl, currency)}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
                     {behaviouralCorrelation.planFollowed.count} closed trades
                   </div>
                 </div>
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-1.5">
-                  <div className="text-slate-500">Plan Deviated</div>
-                  <div className="text-lg font-bold font-mono tabular-nums text-amber-500">
+                <div className="pt-3 sm:pt-0 sm:pl-4 space-y-1">
+                  <div className="text-zinc-500 dark:text-zinc-400">Plan Deviated</div>
+                  <div className="text-lg font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">
                     {behaviouralCorrelation.planDeviated.winRate}% WR
                   </div>
-                  <div className="font-mono text-slate-700 dark:text-slate-200">
+                  <div className="font-mono tabular-nums text-zinc-700 dark:text-zinc-200">
                     {formatCurrency(behaviouralCorrelation.planDeviated.netPnl, currency)}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
                     {behaviouralCorrelation.planDeviated.count} closed trades
                   </div>
                 </div>
               </div>
 
               {behaviouralCorrelation.byMistake.length > 0 && (
-                <div className="pt-2 space-y-2">
-                  <div className="text-xs font-medium text-slate-500">Recurring Execution Mistakes</div>
-                  <div className="space-y-1.5">
+                <div className="pt-1 space-y-2">
+                  <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Recurring Execution Mistakes</div>
+                  <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
                     {behaviouralCorrelation.byMistake.map((m) => (
                       <div
                         key={m.tag}
-                        className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                        className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
                       >
-                        <span className="font-medium text-amber-500">
-                          {m.tag} ({m.count}x)
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                          {m.tag} <span className="font-mono text-zinc-500 dark:text-zinc-400">({m.count}x)</span>
                         </span>
                         <span
-                          className={`font-mono font-semibold ${
-                            m.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                          className={`font-mono font-semibold tabular-nums whitespace-nowrap shrink-0 ${
+                            m.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                           }`}
                         >
                           {formatCurrency(m.netPnl, currency)}
@@ -577,18 +588,18 @@ export const PsychologyView: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="text-xs font-medium text-slate-500 mb-2.5">
+              <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2.5">
                 Performance by Emotional State
               </div>
               {behaviouralCorrelation.byEmotion.length === 0 ? (
-                <p className="text-xs text-slate-500 py-6">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 py-6">
                   Tag emotions when logging trades or link psychology assessments to trades to populate emotional correlation metrics.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                      <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
                         <th className="pb-2">Emotional State</th>
                         <th className="pb-2 text-right">Trades</th>
                         <th className="pb-2 text-right">Win Rate</th>
@@ -596,20 +607,20 @@ export const PsychologyView: React.FC = () => {
                         <th className="pb-2 text-right">Net P/L</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
                       {behaviouralCorrelation.byEmotion.map((row) => (
                         <tr key={row.emotion}>
-                          <td className="py-2 capitalize font-medium text-slate-800 dark:text-slate-200">
+                          <td className="py-2 capitalize font-medium text-zinc-800 dark:text-zinc-200">
                             {row.emotion}
                           </td>
-                          <td className="py-2 text-right font-mono tabular-nums">{row.trades}</td>
-                          <td className="py-2 text-right font-mono tabular-nums">{row.winRate}%</td>
-                          <td className="py-2 text-right font-mono tabular-nums">
+                          <td className="py-2 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{row.trades}</td>
+                          <td className="py-2 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{row.winRate}%</td>
+                          <td className="py-2 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                             {row.avgR !== null ? `${row.avgR}R` : '—'}
                           </td>
                           <td
                             className={`py-2 text-right font-mono tabular-nums font-semibold ${
-                              row.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                              row.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}
                           >
                             {formatCurrency(row.netPnl, currency)}

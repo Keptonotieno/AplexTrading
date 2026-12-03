@@ -113,22 +113,22 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             {tab === 'reports' ? 'Personal & Mentor Reports' : 'Profile & Account Security'}
           </h1>
-          <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
             Export PDF/CSV performance audits, read weekly mentor evaluations, and manage profile privacy
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800">
+        <div className="inline-flex h-9 items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
           <button
             type="button"
             onClick={() => setTab('reports')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md ${
+            className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
               tab === 'reports'
-                ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white'
-                : 'text-slate-500'
+                ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
             Reports & Exports
@@ -136,10 +136,10 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
           <button
             type="button"
             onClick={() => setTab('settings')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md ${
+            className={`h-7 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
               tab === 'settings'
-                ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white'
-                : 'text-slate-500'
+                ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
+                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
             Profile Settings
@@ -149,24 +149,24 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
 
       {tab === 'reports' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                   Generate Personal Performance Report
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                   Includes capital-adjusted growth, R-multiples, current & max drawdown, 30-day comparisons, 5-pillar score, and closed trades.
                 </p>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => exportTradesToCsv(trades, 'personal-trading-journal.csv')}
                   disabled={trades.length === 0}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3.5 h-3.5 shrink-0" />
                   Export Trades CSV
                 </button>
                 <button
@@ -179,85 +179,85 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                       trades: trades.filter((t) => t.status === 'closed'),
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0 transition-colors"
                 >
-                  <FileText className="w-3.5 h-3.5" />
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
                   Download PDF Report
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 pt-4 border-t border-zinc-200 dark:border-zinc-800 text-xs">
               <div className="py-3 sm:pr-5 space-y-1">
-                <div className="text-slate-500">Last 30 Days Net P/L</div>
+                <div className="text-zinc-500 dark:text-zinc-400">Last 30 Days Net P/L</div>
                 <div
                   className={`text-base font-mono font-bold tabular-nums ${
-                    metrics.periodComparison.current30d.netPnl >= 0 ? 'text-emerald-500' : 'text-red-500'
+                    metrics.periodComparison.current30d.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                   }`}
                 >
                   {formatCurrency(metrics.periodComparison.current30d.netPnl)}
                 </div>
-                <div className="text-xs font-mono text-slate-400">
+                <div className="text-xs font-mono text-zinc-400">
                   Prior 30d: {formatCurrency(metrics.periodComparison.prior30d.netPnl)}
                 </div>
               </div>
               <div className="py-3 sm:px-5 space-y-1">
-                <div className="text-slate-500">This Month Win Rate</div>
-                <div className="text-base font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                <div className="text-zinc-500 dark:text-zinc-400">This Month Win Rate</div>
+                <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                   {metrics.periodComparison.thisMonth.winRate}%
                 </div>
-                <div className="text-xs font-mono text-slate-400">
+                <div className="text-xs font-mono text-zinc-400">
                   Last Month: {metrics.periodComparison.lastMonth.winRate}%
                 </div>
               </div>
               <div className="py-3 sm:pr-5 lg:px-5 space-y-1">
-                <div className="text-slate-500">Max / Current Drawdown</div>
-                <div className="text-base font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                <div className="text-zinc-500 dark:text-zinc-400">Max / Current Drawdown</div>
+                <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                   {metrics.maxDrawdownPercent}% / {metrics.currentDrawdownPercent}%
                 </div>
-                <div className="text-xs font-mono text-slate-400">
+                <div className="text-xs font-mono text-zinc-400">
                   Compliance: {metrics.riskComplianceRate}%
                 </div>
               </div>
               <div className="py-3 sm:pl-5 space-y-1">
-                <div className="text-slate-500">Overall 5-Pillar Score</div>
-                <div className="text-base font-mono font-bold tabular-nums text-blue-500">
+                <div className="text-zinc-500 dark:text-zinc-400">Overall 5-Pillar Score</div>
+                <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                   {metrics.scores.overall.toFixed(0)} / 100
                 </div>
-                <div className="text-xs font-mono text-slate-400">
+                <div className="text-xs font-mono text-zinc-400">
                   Journal: {metrics.scores.journalCompletion}%
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Mentor Weekly & Monthly Evaluations ({myMentorReviews.length})
             </h2>
 
             {myMentorReviews.length === 0 ? (
-              <p className="text-xs text-slate-500 py-6 text-center">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 py-6 text-center">
                 No formal weekly or challenge evaluations issued by your mentor yet.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
                 {myMentorReviews.map((rep) => (
                   <div
                     key={rep.id}
-                    className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs"
+                    className="py-4 first:pt-0 last:pb-0 space-y-2.5 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-semibold text-sm text-slate-900 dark:text-white">
+                        <span className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                           {rep.periodLabel}
                         </span>
-                        <span className="ml-2 capitalize text-blue-500 font-medium">
-                          {rep.periodType} Review
+                        <span className="ml-2 capitalize text-zinc-500 dark:text-zinc-400 font-medium">
+                          · {rep.periodType} Review
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-slate-400">
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="font-mono text-zinc-400 whitespace-nowrap">
                           {formatFirestoreDate(rep.createdAt)}
                         </span>
                         <button
@@ -270,14 +270,14 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                               review: rep,
                             })
                           }
-                          className="px-2.5 py-1 rounded bg-blue-600/15 text-blue-500 hover:bg-blue-600/25 font-medium"
+                          className="h-8 px-3 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium whitespace-nowrap shrink-0 transition-colors"
                         >
                           Export PDF
                         </button>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 font-mono">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 font-mono tabular-nums text-zinc-700 dark:text-zinc-300 border-y border-zinc-100 dark:border-zinc-800/70 py-2">
                       <div>Trades: {rep.totalTrades}</div>
                       <div>Win Rate: {rep.winRate}%</div>
                       <div>Net P/L: {formatCurrency(rep.netPnl)}</div>
@@ -285,8 +285,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                       <div>Violations: {rep.riskViolationsCount}</div>
                     </div>
 
-                    <p className="text-slate-600 dark:text-slate-300">
-                      <span className="font-semibold">Recommendations:</span>{' '}
+                    <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-200">Recommendations:</span>{' '}
                       {rep.mentorRecommendations}
                     </p>
                   </div>
@@ -301,61 +301,69 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           <form
             onSubmit={handleSaveProfile}
-            className="lg:col-span-8 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-5 text-xs"
+            className="lg:col-span-8 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5 text-xs"
           >
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Student Profile & Preferences
             </h2>
 
             {notice && (
-              <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center gap-2">
+              <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 {notice}
               </div>
             )}
 
             {error && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
+              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
                 {error}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-slate-500 mb-1.5">Full Name</label>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Full Name
+                </label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-10 px-3.5 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-slate-500 mb-1.5">Country</label>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Country
+                </label>
                 <input
                   type="text"
                   required
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-10 px-3.5 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-slate-500 mb-1.5">Phone Number</label>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Phone Number
+                </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-10 px-3.5 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-slate-500 mb-1.5">Trading Experience Level</label>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Trading Experience Level
+                </label>
                 <select
                   value={experienceLevel}
                   onChange={(e) => setExperienceLevel(e.target.value as StudentProfile['experienceLevel'])}
-                  className="w-full px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-10 px-3.5 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 >
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
@@ -364,30 +372,32 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-slate-500 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                   Broker Name (Descriptive Only — Never share credentials)
                 </label>
                 <input
                   type="text"
                   value={brokerName}
                   onChange={(e) => setBrokerName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-10 px-3.5 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-500 mb-1.5">Preferred Instruments</label>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                Preferred Instruments
+              </label>
               <div className="flex flex-wrap gap-1.5">
                 {Object.keys(INSTRUMENT_SPECS).map((sym) => (
                   <button
                     key={sym}
                     type="button"
                     onClick={() => toggleInstrument(sym)}
-                    className={`px-2.5 py-1 rounded font-mono border ${
+                    className={`h-7 px-2.5 text-xs rounded-md font-mono border transition-colors whitespace-nowrap shrink-0 ${
                       preferredInstruments.includes(sym)
                         ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-slate-50 dark:bg-[#0B111E] border-slate-200 dark:border-slate-800 text-slate-500'
+                        : 'bg-zinc-50 dark:bg-[#0B0D10] border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                   >
                     {sym}
@@ -396,13 +406,14 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
               </div>
             </div>
 
-            <label className="flex items-center gap-2 cursor-pointer pt-1">
+            <label className="flex items-start gap-2.5 cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={publicLeaderboardOptIn}
                 onChange={(e) => setPublicLeaderboardOptIn(e.target.checked)}
+                className="mt-0.5 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
               />
-              <span className="text-slate-700 dark:text-slate-200">
+              <span className="text-zinc-700 dark:text-zinc-200 leading-relaxed">
                 Opt into public Community Performance Rankings (percentage growth & discipline scores only)
               </span>
             </label>
@@ -410,38 +421,38 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              className="h-10 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap shrink-0 transition-colors"
             >
               {saving ? 'Saving...' : 'Save Profile Settings'}
             </button>
           </form>
 
           <div className="lg:col-span-4 space-y-5">
-            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 md:p-6 space-y-3.5 text-xs">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Shield className="w-4 h-4 text-emerald-500" />
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs">
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                 Account Security
               </h2>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Account Status</span>
-                  <span className="font-semibold capitalize text-emerald-500">
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                <div className="py-2.5 first:pt-0 flex items-center justify-between gap-2">
+                  <span className="text-zinc-500 dark:text-zinc-400">Account Status</span>
+                  <span className="font-semibold capitalize text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                     {studentProfile?.status || 'active'}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Email Verification</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-500 font-medium">
-                    <UserCheck className="w-3.5 h-3.5" />
+                <div className="py-2.5 flex items-center justify-between gap-2">
+                  <span className="text-zinc-500 dark:text-zinc-400">Email Verification</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
+                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
                     {firebaseUser?.emailVerified ? 'Verified' : 'Pending'}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Theme Appearance</span>
+                <div className="py-2.5 last:pb-0 flex items-center justify-between gap-2">
+                  <span className="text-zinc-500 dark:text-zinc-400">Theme Appearance</span>
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="text-blue-500 hover:underline font-medium capitalize"
+                    className="text-blue-600 dark:text-blue-400 hover:underline font-medium capitalize whitespace-nowrap"
                   >
                     {theme} Mode (Switch)
                   </button>
@@ -451,9 +462,9 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
               <button
                 type="button"
                 onClick={handlePasswordRecovery}
-                className="w-full mt-2 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium"
+                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] font-medium whitespace-nowrap transition-colors"
               >
-                <KeyRound className="w-3.5 h-3.5" />
+                <KeyRound className="w-3.5 h-3.5 shrink-0" />
                 Send Password Reset Email
               </button>
             </div>

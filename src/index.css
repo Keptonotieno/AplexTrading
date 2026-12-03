@@ -6,10 +6,18 @@
     color-scheme: light;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --surface-canvas: #F6F7F9;
+    --surface-card: #FFFFFF;
+    --surface-sub: #F8F9FB;
+    --border-hairline: #E4E6EB;
   }
 
   .dark {
     color-scheme: dark;
+    --surface-canvas: #0A0B0D;
+    --surface-card: #13161B;
+    --surface-sub: #0B0D10;
+    --border-hairline: #22262E;
   }
 
   body {
@@ -17,6 +25,8 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     line-height: 1.5;
     letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .font-mono,
@@ -26,7 +36,7 @@
   }
 }
 
-/* Refined thin scrollbar */
+/* Refined thin neutral scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -37,10 +47,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(113, 113, 122, 0.28);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(113, 113, 122, 0.48);
 }

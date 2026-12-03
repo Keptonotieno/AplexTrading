@@ -30,13 +30,13 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       }
 
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#080D17] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
-              <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h2 className="text-lg font-semibold">Application Error</h2>
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <h2 className="text-base font-semibold">Application Error</h2>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+            <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed break-words">
               {parsedMsg || 'An unexpected error occurred while processing your request.'}
             </p>
             <button

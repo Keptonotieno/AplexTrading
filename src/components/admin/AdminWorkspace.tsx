@@ -25,18 +25,18 @@ export const AdminWorkspace: React.FC<{
 
   if (!isVerifiedAdmin) {
     return (
-      <div className="max-w-lg mx-auto my-12 bg-white dark:bg-[#0F172A] border border-red-500/30 rounded-xl p-6 space-y-3 text-center">
-        <ShieldAlert className="w-8 h-8 text-red-500 mx-auto" />
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+      <div className="max-w-lg mx-auto my-12 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-red-500/30 rounded-xl p-6 space-y-4 text-center">
+        <ShieldAlert className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto" />
+        <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
           Unauthorized Administrator Access Denied
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
           Only verified mentor accounts authorized in Firestore and Firebase Authentication may view administrative views.
         </p>
         <button
           type="button"
           onClick={() => setWorkspaceMode('student')}
-          className="px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 text-white"
+          className="h-9 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap transition-colors"
         >
           Return to Student Dashboard
         </button>

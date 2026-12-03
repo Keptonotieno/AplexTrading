@@ -9,15 +9,15 @@ import {
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 
 const CATEGORY_TEXT_CLASS: Record<ActivityCategory, string> = {
-  trades: 'text-blue-500',
-  charts: 'text-indigo-500',
-  capital: 'text-emerald-500',
-  psychology: 'text-violet-500',
-  risk: 'text-red-500',
-  learning: 'text-amber-500',
-  challenges: 'text-teal-500',
-  profile: 'text-slate-500 dark:text-slate-300',
-  admin: 'text-cyan-500',
+  trades: 'text-blue-600 dark:text-blue-400',
+  charts: 'text-blue-600 dark:text-blue-400',
+  capital: 'text-emerald-600 dark:text-emerald-400',
+  psychology: 'text-zinc-700 dark:text-zinc-300',
+  risk: 'text-red-600 dark:text-red-400',
+  learning: 'text-amber-600 dark:text-amber-400',
+  challenges: 'text-zinc-700 dark:text-zinc-300',
+  profile: 'text-zinc-500 dark:text-zinc-400',
+  admin: 'text-zinc-700 dark:text-zinc-300',
 };
 
 export const AdminActivityView: React.FC = () => {
@@ -163,10 +163,10 @@ export const AdminActivityView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             All Users Activity Monitor
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
             Unified real-time stream of trades, chart uploads, capital movements, psychology check-ins, risk alerts, and profile changes across all users
           </p>
         </div>
@@ -175,7 +175,7 @@ export const AdminActivityView: React.FC = () => {
           type="button"
           onClick={exportCsv}
           disabled={filteredActivities.length === 0}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-50 transition-colors"
+          className="h-9 inline-flex items-center gap-2 px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1F242D] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
         >
           <Download className="w-3.5 h-3.5" />
           Export Activity CSV
@@ -183,52 +183,52 @@ export const AdminActivityView: React.FC = () => {
       </div>
 
       {/* KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Total Recorded Activities</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">Total Recorded Activities</div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {allActivities.length}
           </div>
-          <div className="text-xs text-blue-500 mt-1.5 font-mono tabular-nums">
+          <div className="text-xs text-blue-600 dark:text-blue-400 mt-1.5 font-mono tabular-nums truncate">
             {todayCount} logged today
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Tracked Users & Mentors</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">Tracked Users & Mentors</div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {distinctUsers.length}
           </div>
-          <div className="text-xs text-slate-500 mt-1.5">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 truncate">
             {distinctUsers.filter((u) => u.count > 0).length} with recorded events
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Trade & Chart Activity</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">Trade & Chart Activity</div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {tradeAndChartCount}
           </div>
-          <div className="text-xs text-slate-500 mt-1.5">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 truncate">
             Journal entries, edits & screenshots
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Capital & Risk Events</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">Capital & Risk Events</div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {capitalAndRiskCount}
           </div>
-          <div className="text-xs text-slate-500 mt-1.5">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 truncate">
             Accounts, deposits, withdrawals & breaches
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
         <div className="md:col-span-5 relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
@@ -237,7 +237,7 @@ export const AdminActivityView: React.FC = () => {
               setVisibleLimit(50);
             }}
             placeholder="Search user name, email, instrument, action, or details..."
-            className="w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+            className="w-full h-9 pl-8 pr-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           />
         </div>
 
@@ -249,7 +249,7 @@ export const AdminActivityView: React.FC = () => {
               setUserFilter(e.target.value);
               setVisibleLimit(50);
             }}
-            className="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+            className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             <option value="all">All Users ({allActivities.length} events)</option>
             {distinctUsers.map((u) => (
@@ -268,7 +268,7 @@ export const AdminActivityView: React.FC = () => {
               setCategoryFilter(e.target.value as typeof categoryFilter);
               setVisibleLimit(50);
             }}
-            className="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+            className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             <option value="all">All Categories</option>
             {(Object.keys(ACTIVITY_CATEGORY_LABELS) as ActivityCategory[]).map((cat) => (
@@ -281,33 +281,49 @@ export const AdminActivityView: React.FC = () => {
       </div>
 
       {/* Activity Table */}
-      <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/80 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-            <Activity className="w-4 h-4 text-blue-500" />
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
             <span>Chronological User Activity Feed ({filteredActivities.length})</span>
           </div>
-          {userFilter !== 'all' && (
-            <button
-              type="button"
-              onClick={() => setUserFilter('all')}
-              className="text-xs text-blue-500 hover:underline flex items-center gap-1"
-            >
-              <Users className="w-3.5 h-3.5" />
-              Show All Users
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            {userFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setUserFilter('all')}
+                className="text-xs text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+              >
+                <Users className="w-3.5 h-3.5" />
+                Show All Users
+              </button>
+            )}
+            {(userFilter !== 'all' || categoryFilter !== 'all' || searchQuery.trim()) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUserFilter('all');
+                  setCategoryFilter('all');
+                  setSearchQuery('');
+                  setVisibleLimit(50);
+                }}
+                className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap shrink-0"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
         </div>
 
         {visibleItems.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-500">
+          <div className="p-12 text-center text-xs text-zinc-500">
             No user activities match the active filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B111E] text-slate-500">
+                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-500 dark:text-zinc-400">
                   <th className="py-3 px-4 whitespace-nowrap">Timestamp</th>
                   <th className="py-3 px-3 whitespace-nowrap">User</th>
                   <th className="py-3 px-3 whitespace-nowrap">Category</th>
@@ -315,25 +331,25 @@ export const AdminActivityView: React.FC = () => {
                   <th className="py-3 px-4">Activity Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
                 {visibleItems.map((item) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40 align-top"
+                    className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] align-top"
                   >
-                    <td className="py-3 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                       {formatFirestoreDate(item.timestamp)}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setUserFilter(item.userId)}
-                        className="font-semibold text-slate-900 dark:text-white hover:text-blue-500 text-left"
+                        className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 text-left"
                       >
                         {item.userName}
                       </button>
                       {item.userEmail && item.userEmail !== item.userName && (
-                        <div className="text-[11px] text-slate-400 font-mono">
+                        <div className="text-[11px] text-zinc-400 font-mono">
                           {item.userEmail}
                         </div>
                       )}
@@ -343,13 +359,13 @@ export const AdminActivityView: React.FC = () => {
                     >
                       {ACTIVITY_CATEGORY_LABELS[item.category]}
                     </td>
-                    <td className="py-3 px-3 font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <td className="py-3 px-3 font-semibold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
                       {item.actionLabel}
                     </td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-300 leading-relaxed min-w-[260px]">
+                    <td className="py-3 px-4 text-zinc-600 dark:text-zinc-300 leading-relaxed min-w-[260px]">
                       <span>{item.summary}</span>
                       {item.targetId && (
-                        <span className="ml-2 text-[11px] font-mono text-slate-400">
+                        <span className="ml-2 text-[11px] font-mono text-zinc-400">
                           #{item.targetId.slice(0, 12)}
                         </span>
                       )}
@@ -362,11 +378,11 @@ export const AdminActivityView: React.FC = () => {
         )}
 
         {filteredActivities.length > visibleLimit && (
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-center">
+          <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 text-center">
             <button
               type="button"
               onClick={() => setVisibleLimit((prev) => prev + 50)}
-              className="px-4 py-2 text-xs font-medium rounded-lg bg-slate-100 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+              className="h-9 px-4 text-xs font-medium rounded-lg bg-zinc-100 dark:bg-[#1F242D] border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-[#272D38] whitespace-nowrap transition-colors"
             >
               Load 50 More ({filteredActivities.length - visibleLimit} remaining)
             </button>

@@ -94,6 +94,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const activeCycle = useMemo(
@@ -256,7 +257,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     : false;
 
   const sidebarContent = (
-    <div className="h-full flex flex-col justify-between bg-white dark:bg-[#0B111E] border-r border-slate-200 dark:border-slate-800/80 select-none">
+    <div className="h-full flex flex-col justify-between bg-white dark:bg-[#0E1013] border-r border-zinc-200 dark:border-zinc-800/90 select-none">
       <div className="p-4 space-y-5 overflow-y-auto">
         {/* Brand Header */}
         <div className="flex items-center justify-between px-2 pt-1">
@@ -271,10 +272,10 @@ export const AppShell: React.FC<AppShellProps> = ({
           >
             <BrandMark size="md" />
             <div>
-              <div className="text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-tight whitespace-nowrap">
+              <div className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight whitespace-nowrap">
                 Forex Mentorship
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 {workspaceMode === 'admin' ? 'Mentor Console' : 'Learn · Trade · Grow'}
               </div>
             </div>
@@ -282,7 +283,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
             aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
@@ -290,7 +291,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         {/* Navigation Links */}
-        <nav className="space-y-1">
+        <nav className="space-y-0.5">
           {workspaceMode === 'student' || !isVerifiedAdmin
             ? studentNav.map((item) => {
                 const Icon = item.icon;
@@ -303,18 +304,28 @@ export const AppShell: React.FC<AppShellProps> = ({
                       setStudentTab(item.id);
                       setMobileOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    className={`relative w-full h-9 flex items-center justify-between px-3 rounded-lg text-[13px] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
                       active
-                        ? 'bg-blue-600/15 text-blue-600 dark:text-white dark:bg-gradient-to-r dark:from-blue-600/30 dark:to-blue-600/10 border border-blue-500/20'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
+                        ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-white/[0.07] dark:text-zinc-100'
+                        : 'font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/60 dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
-                    <span className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-500' : ''}`} />
-                      <span>{item.label}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-blue-600 dark:bg-blue-500"
+                      />
+                    )}
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          active ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && item.badge > 0 && (
-                      <span className="px-1.5 py-0.5 text-[11px] font-mono font-semibold rounded bg-red-500 text-white leading-none">
+                      <span className="ml-2 px-1.5 py-0.5 text-[11px] font-mono font-semibold tabular-nums rounded bg-red-600 text-white leading-none shrink-0">
                         {item.badge}
                       </span>
                     )}
@@ -332,14 +343,24 @@ export const AppShell: React.FC<AppShellProps> = ({
                       setAdminTab(item.id);
                       setMobileOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    className={`relative w-full h-9 flex items-center gap-3 px-3 rounded-lg text-[13px] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
                       active
-                        ? 'bg-blue-600/15 text-blue-600 dark:text-white dark:bg-gradient-to-r dark:from-blue-600/30 dark:to-blue-600/10 border border-blue-500/20'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
+                        ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-white/[0.07] dark:text-zinc-100'
+                        : 'font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/60 dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-500' : ''}`} />
-                    <span>{item.label}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-blue-600 dark:bg-blue-500"
+                      />
+                    )}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        active ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
@@ -347,38 +368,38 @@ export const AppShell: React.FC<AppShellProps> = ({
       </div>
 
       {/* Bottom Pinned Challenge Card (Student) or Return to Student View (Verified Admin only) */}
-      <div className="p-4">
+      <div className="p-4 border-t border-zinc-200/80 dark:border-zinc-800/90">
         {workspaceMode === 'student' || !isVerifiedAdmin ? (
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800/90 space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
             <div className="flex items-center gap-2">
-              <Crown className="w-4 h-4 text-amber-500 shrink-0" />
-              <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+              <Crown className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
+              <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                 {activeCycle ? activeCycle.title : cycleProgress.title}
               </span>
             </div>
             {activeCycle ? (
               <>
-                <div className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-                  <span className="text-blue-500 font-semibold">Day {cycleProgress.day}</span> of{' '}
+                <div className="text-xs text-zinc-600 dark:text-zinc-300 tabular-nums">
+                  <span className="text-blue-600 dark:text-blue-400 font-semibold">Day {cycleProgress.day}</span> of{' '}
                   {cycleProgress.total}
                   {!enrolledInActive && (
-                    <span className="text-slate-400"> · Not enrolled</span>
+                    <span className="text-zinc-500 dark:text-zinc-400"> · Not enrolled</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="flex-1 h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                     <div
-                      className="h-full bg-blue-500 rounded-full transition-all"
+                      className="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all"
                       style={{ width: `${cycleProgress.percent}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                     {cycleProgress.percent}%
                   </span>
                 </div>
               </>
             ) : (
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 No active challenge cycle scheduled yet.
               </p>
             )}
@@ -388,7 +409,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 setStudentTab('challenges');
                 setMobileOpen(false);
               }}
-              className="w-full py-1.5 px-3 rounded-lg bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="w-full h-8 px-3 rounded-lg bg-white dark:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-700/70 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap"
             >
               View Details →
             </button>
@@ -397,7 +418,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <button
             type="button"
             onClick={() => setWorkspaceMode('student')}
-            className="w-full py-2 px-3 rounded-lg bg-slate-100 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+            className="w-full h-9 px-3 rounded-lg bg-zinc-100 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap"
           >
             ← Return to Student View
           </button>
@@ -407,7 +428,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080D17] text-slate-900 dark:text-slate-100 flex">
+    <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] text-zinc-900 dark:text-zinc-100 flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
@@ -427,47 +448,81 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/90 dark:bg-[#080D17]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-5 md:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 flex-1 max-w-md relative">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 px-5 md:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1 max-w-md min-w-0 relative">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="search"
+                type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search anything..."
-                className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg bg-slate-100 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                onFocus={() => setSearchOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setSearchQuery('');
+                    setSearchOpen(false);
+                  }
+                }}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                placeholder="Search trades, lessons, announcements..."
+                className="w-full h-9 pl-9 pr-8 text-sm rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
               />
-              {searchResults.length > 0 && (
-                <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1.5 z-50">
-                  {searchResults.map((res, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={res.action}
-                      className="w-full px-3.5 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center justify-between gap-2"
-                    >
-                      <span className="text-xs font-medium text-slate-900 dark:text-white truncate">
-                        {res.label}
-                      </span>
-                      <span className="text-[11px] text-slate-500 shrink-0">{res.sub}</span>
-                    </button>
-                  ))}
-                </div>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSearchOpen(false);
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {searchOpen && searchResults.length > 0 && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setSearchOpen(false)}
+                  />
+                  <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50 divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                    {searchResults.map((res, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          res.action();
+                          setSearchOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2 text-left hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-3"
+                      >
+                        <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                          {res.label}
+                        </span>
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 whitespace-nowrap">
+                          {res.sub}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             {/* Active Account Selector (Student mode) */}
             {workspaceMode === 'student' && tradingAccounts.length > 0 && (
               <div className="hidden md:flex items-center">
@@ -475,7 +530,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   aria-label="Active trading account"
                   value={activeAccountId}
                   onChange={(e) => setActiveAccountId(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none"
+                  className="h-9 max-w-[230px] truncate px-3 text-xs font-medium rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500"
                 >
                   <option value="all">All Accounts ({tradingAccounts.length})</option>
                   {tradingAccounts.map((acc) => (
@@ -492,7 +547,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200/70 dark:hover:bg-[#1B1F27] hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -508,25 +563,25 @@ export const AppShell: React.FC<AppShellProps> = ({
                     ? 'Switch to Student View'
                     : 'Open Mentor & Admin Console'
                 }
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
                   workspaceMode === 'admin'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800'
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-[#1B1F27]'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>{workspaceMode === 'admin' ? 'Admin Console' : 'Admin Dashboard'}</span>
               </button>
             )}
 
-            <div className="h-5 w-px bg-slate-200 dark:bg-slate-800" />
+            <div className="h-5 w-px bg-zinc-200 dark:bg-zinc-800 shrink-0" />
 
             {/* Profile Dropdown */}
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((v) => !v)}
-                className="flex items-center gap-2.5 py-1 px-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+                className="h-9 flex items-center gap-2.5 px-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.05] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
               >
                 {(() => {
                   const safeAvatarSrc = sanitizeSafeImageSrc(firebaseUser?.photoURL || userAccount?.photoUrl);
@@ -535,23 +590,23 @@ export const AppShell: React.FC<AppShellProps> = ({
                       src={safeAvatarSrc}
                       alt={displayName}
                       referrerPolicy="no-referrer"
-                      className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                      className="w-7 h-7 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-500 flex items-center justify-center text-xs font-bold">
+                    <div className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center text-[11px] font-semibold shrink-0">
                       {initials}
                     </div>
                   );
                 })()}
                 <div className="hidden sm:block text-left">
-                  <div className="text-xs font-semibold text-slate-900 dark:text-white leading-tight max-w-[130px] truncate">
+                  <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-tight max-w-[130px] truncate">
                     {displayName}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
                     {isVerifiedAdmin ? 'Mentor / Admin' : 'Student'}
                   </div>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
               </button>
 
               {profileMenuOpen && (
@@ -560,12 +615,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                     className="fixed inset-0 z-40"
                     onClick={() => setProfileMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-52 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1.5 z-50">
-                    <div className="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50">
+                    <div className="px-3.5 py-2 border-b border-zinc-200 dark:border-zinc-800">
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                         {displayName}
                       </p>
-                      <p className="text-[11px] text-slate-500 truncate">{firebaseUser?.email}</p>
+                      <p className="text-[11px] text-zinc-500 truncate">{firebaseUser?.email}</p>
                     </div>
                     <button
                       type="button"
@@ -574,9 +629,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setStudentTab('reports');
                         setProfileMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2"
+                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-2 whitespace-nowrap"
                     >
-                      <Award className="w-3.5 h-3.5" />
+                      <Award className="w-3.5 h-3.5 shrink-0" />
                       Performance Reports
                     </button>
                     <button
@@ -586,9 +641,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setStudentTab('psychology');
                         setProfileMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2"
+                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-2 whitespace-nowrap"
                     >
-                      <Activity className="w-3.5 h-3.5" />
+                      <Activity className="w-3.5 h-3.5 shrink-0" />
                       Psychology Assessments
                     </button>
                     <button
@@ -598,21 +653,21 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setStudentTab('settings');
                         setProfileMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2"
+                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-2 whitespace-nowrap"
                     >
-                      <Settings className="w-3.5 h-3.5" />
+                      <Settings className="w-3.5 h-3.5 shrink-0" />
                       Profile & Accounts
                     </button>
-                    <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
+                    <div className="my-1 border-t border-zinc-200 dark:border-zinc-800" />
                     <button
                       type="button"
                       onClick={() => {
                         setProfileMenuOpen(false);
                         logout();
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 flex items-center gap-2"
+                      className="w-full px-3.5 py-2 text-left text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 flex items-center gap-2 whitespace-nowrap"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
+                      <LogOut className="w-3.5 h-3.5 shrink-0" />
                       Sign Out
                     </button>
                   </div>
