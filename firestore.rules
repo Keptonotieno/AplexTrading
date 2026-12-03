@@ -83,7 +83,7 @@ service cloud.firestore {
         && data.role in ['student', 'mentor']
         && data.status in ['active', 'pending', 'suspended']
         && data.publicLeaderboardOptIn is bool
-        && isOptString(data, 'photoUrl', 500)
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500 && data.photoUrl.matches('^https://.*')))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -126,8 +126,8 @@ service cloud.firestore {
         && data.accountType in ['cent', 'standard', 'demo', 'live', 'prop_challenge', 'funded', 'custom']
         && isOptString(data, 'customTypeLabel', 60)
         && (!('customContractScale' in data) || (data.customContractScale is number && data.customContractScale > 0 && data.customContractScale <= 100))
-        && data.initialBalance is number && data.initialBalance >= 0
-        && data.currentBalance is number
+        && data.initialBalance is number && data.initialBalance >= 0 && data.initialBalance <= 100000000
+        && data.currentBalance is number && data.currentBalance >= -100000000 && data.currentBalance <= 100000000
         && data.isDefault is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -140,7 +140,7 @@ service cloud.firestore {
         && isValidId(data.userId)
         && isValidId(data.accountId)
         && data.type in ['deposit', 'withdrawal']
-        && data.amount is number && data.amount > 0
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
         && isOptString(data, 'notes', 300)
         && data.occurredAt is string && data.occurredAt.size() >= 4 && data.occurredAt.size() <= 40
         && data.createdAt is timestamp;
@@ -227,6 +227,7 @@ service cloud.firestore {
         && isValidId(data.userId)
         && data.stage in ['before_entry', 'entry_confirmation', 'stop_loss', 'take_profit', 'after_trade', 'annotated']
         && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && data.imageUrl.matches('^(https://firebasestorage\\.googleapis\\.com/.*|/api/screenshots/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9_.\\-]+\\.(png|jpg|webp))$')
         && isOptString(data, 'caption', 400)
         && isOptString(data, 'marketStructureNotes', 1500)
         && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180
@@ -399,7 +400,7 @@ service cloud.firestore {
         && data.difficulty in ['foundation', 'intermediate', 'advanced']
         && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500
         && isOptString(data, 'content', 8000)
-        && isOptString(data, 'videoUrl', 500)
+        && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 500 && data.videoUrl.matches('^https?://.*')))
         && (!( 'quizQuestions' in data ) || (data.quizQuestions is list && data.quizQuestions.size() <= 20))
         && data.published is bool
         && data.orderIndex is number
@@ -522,11 +523,19 @@ service cloud.firestore {
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
       allow list: if isBootstrappedAdminEmail();
-      allow create, update: if isAdmin()
+      allow create: if isAdmin()
         && isValidId(adminId)
         && isValidAdminRecord(incoming(), adminId)
         && incoming().createdAt == request.time;
-      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+      allow update: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming(), adminId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin()
+        && isValidId(adminId)
+        && adminId != request.auth.uid
+        && !(existing().email in ['keptonokoth@gmail.com', 'keptonotieno@gmail.com']);
     }
 
     // /users/{userId}
@@ -687,7 +696,9 @@ service cloud.firestore {
         && isValidTradeEditLog(incoming(), logId)
         && incoming().editorId == request.auth.uid
         && (incoming().userId == request.auth.uid || isAdmin())
-        && incoming().createdAt == request.time;
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/trades/$(incoming().tradeId))
+        && (get(/databases/$(database)/documents/trades/$(incoming().tradeId)).data.userId == request.auth.uid || isAdmin());
       allow update, delete: if false;
     }
 
@@ -808,7 +819,9 @@ service cloud.firestore {
         && incoming().openingBalance <= 1000
         && incoming().joinedAt == request.time
         && incoming().updatedAt == request.time
-        && exists(/databases/$(database)/documents/challengeCycles/$(incoming().cycleId));
+        && exists(/databases/$(database)/documents/challengeCycles/$(incoming().cycleId))
+        && exists(/databases/$(database)/documents/tradingAccounts/$(incoming().accountId))
+        && get(/databases/$(database)/documents/tradingAccounts/$(incoming().accountId)).data.userId == incoming().userId;
       allow update: if isVerified() && isValidId(participantId)
         && isValidChallengeParticipant(incoming(), participantId)
         && incoming().id == existing().id
@@ -853,6 +866,8 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidId(reviewId)
         && isValidMentorReview(incoming(), reviewId)
         && incoming().id == existing().id
+        && incoming().studentId == existing().studentId
+        && incoming().mentorId == existing().mentorId
         && incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(reviewId);
     }
@@ -934,6 +949,7 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidId(announcementId)
         && isValidAnnouncement(incoming(), announcementId)
         && incoming().id == existing().id
+        && incoming().authorId == existing().authorId
         && incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(announcementId);
     }

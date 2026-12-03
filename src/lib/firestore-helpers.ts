@@ -41,6 +41,61 @@ export function truncateStr(val: string | undefined, maxLen: number): string | u
   return trimmed.slice(0, maxLen);
 }
 
+/**
+ * Validates and normalizes external HTTP/HTTPS URLs, blocking unsafe schemes (javascript:, data:, etc.)
+ * and embedded credentials.
+ */
+export function sanitizeSafeHttpUrl(val: unknown, maxLen = 500): string | undefined {
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.length > maxLen) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return undefined;
+    }
+    if (parsed.username || parsed.password) {
+      return undefined;
+    }
+    return parsed.toString().slice(0, maxLen);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Validates image src paths for uploaded screenshots and avatars.
+ */
+export function sanitizeSafeImageSrc(val: unknown): string | undefined {
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.trim();
+  if (!trimmed) return undefined;
+  if (/^\/api\/screenshots\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+\.(png|jpg|webp)$/.test(trimmed)) {
+    return trimmed;
+  }
+  const safeUrl = sanitizeSafeHttpUrl(trimmed, 1000);
+  if (safeUrl && safeUrl.startsWith('https://')) {
+    return safeUrl;
+  }
+  return undefined;
+}
+
+export function extractFriendlyErrorMessage(err: unknown, fallback = 'An unexpected error occurred.'): string {
+  const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+  if (!raw) return fallback;
+  if (raw.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { error?: string };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        return parsed.error.trim();
+      }
+    } catch {
+      // Fall through to raw message
+    }
+  }
+  return raw;
+}
+
 export function tsNow() {
   return serverTimestamp();
 }

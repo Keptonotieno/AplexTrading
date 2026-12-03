@@ -40,8 +40,14 @@ export function exportTradesToCsv(trades: TradeRecord[], fileName = 'trading-jou
   ];
 
   const escapeCsv = (val: unknown) => {
-    const s = val === undefined || val === null ? '' : String(val);
-    if (/[",\n]/.test(s)) {
+    if (typeof val === 'number') {
+      return Number.isFinite(val) ? String(val) : '';
+    }
+    let s = val === undefined || val === null ? '' : String(val);
+    if (s && /^[\s\u0000-\u001F]*[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s.trim())) {
+      s = `'${s}`;
+    }
+    if (/[",\r\n]/.test(s)) {
       return `"${s.replace(/"/g, '""')}"`;
     }
     return s;
@@ -288,11 +294,12 @@ export function exportPerformanceReportPdf(params: {
 }
 
 function downloadBlob(content: string, fileName: string, mimeType: string) {
+  const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'export.csv';
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = fileName;
+  a.download = safeFileName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

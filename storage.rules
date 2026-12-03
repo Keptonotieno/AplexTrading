@@ -19,16 +19,26 @@ service firebase.storage {
         request.auth.token.email in ['keptonokoth@gmail.com', 'keptonotieno@gmail.com'];
     }
 
+    function isValidId(id) {
+      return id.matches('^[a-zA-Z0-9_\\-]+$') && id.size() >= 1 && id.size() <= 128;
+    }
+
+    function isValidImageFileName(name) {
+      return name.matches('^[a-zA-Z0-9_.\\-]+\\.(png|jpg|jpeg|webp)$') && name.size() >= 5 && name.size() <= 180;
+    }
+
     // Trade chart screenshots: screenshots/{userId}/{fileName}
     match /screenshots/{userId}/{fileName} {
-      allow read: if isVerified() && (request.auth.uid == userId || isMentorAdmin());
+      allow read: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isMentorAdmin());
       allow create, update: if isVerified()
+        && isValidId(userId)
+        && isValidImageFileName(fileName)
         && request.auth.uid == userId
         && request.resource != null
         && request.resource.size > 0
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(png|jpeg|webp)');
-      allow delete: if isVerified() && (request.auth.uid == userId || isMentorAdmin());
+      allow delete: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isMentorAdmin());
     }
   }
 }

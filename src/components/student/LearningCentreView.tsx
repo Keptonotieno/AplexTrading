@@ -5,6 +5,7 @@ import {
   submitAssignmentOrQuiz,
   updateStudentProfile,
 } from '../../services/mentorshipService';
+import { sanitizeSafeHttpUrl } from '../../lib/firestore-helpers';
 import type { LearningMaterial } from '../../types/domain';
 
 export const LearningCentreView: React.FC = () => {
@@ -212,22 +213,26 @@ export const LearningCentreView: React.FC = () => {
                 {activeMaterial.summary}
               </p>
 
-              {activeMaterial.videoUrl && (
-                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
-                    <PlayCircle className="w-4 h-4 text-blue-500" />
-                    <span>Video Briefing Resource</span>
+              {(() => {
+                const safeVideoUrl = sanitizeSafeHttpUrl(activeMaterial.videoUrl, 500);
+                if (!safeVideoUrl) return null;
+                return (
+                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B111E] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                      <PlayCircle className="w-4 h-4 text-blue-500" />
+                      <span>Video Briefing Resource</span>
+                    </div>
+                    <a
+                      href={safeVideoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-medium text-blue-500 hover:underline"
+                    >
+                      Open Video Resource →
+                    </a>
                   </div>
-                  <a
-                    href={activeMaterial.videoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-medium text-blue-500 hover:underline"
-                  >
-                    Open Video Resource →
-                  </a>
-                </div>
-              )}
+                );
+              })()}
 
               {activeMaterial.content && (
                 <div className="prose prose-sm dark:prose-invert max-w-none text-xs md:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed bg-slate-50 dark:bg-[#0B111E] p-4 rounded-lg border border-slate-200 dark:border-slate-800">

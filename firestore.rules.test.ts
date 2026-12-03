@@ -109,4 +109,28 @@ export const DIRTY_DOZEN_TEST_CASES: DirtyDozenCase[] = [
     expected: 'PERMISSION_DENIED',
     payloadSummary: 'Student supplies forged timestamp instead of request.time.',
   },
+  {
+    id: 13,
+    name: 'Unsafe Script URL Injection',
+    collection: '/learningMaterials/{materialId}',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    payloadSummary: 'Payload attempts storing javascript: URL in videoUrl or photoUrl.',
+  },
+  {
+    id: 14,
+    name: 'Foreign Challenge Account Spoof',
+    collection: '/challengeParticipants/{participantId}',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    payloadSummary: 'Student references another student trading accountId when enrolling.',
+  },
+  {
+    id: 15,
+    name: 'Bootstrapped Admin Deletion Attempt',
+    collection: '/admins/{adminId}',
+    operation: 'delete',
+    expected: 'PERMISSION_DENIED',
+    payloadSummary: 'Secondary admin attempts deleting bootstrapped owner admin record.',
+  },
 ];

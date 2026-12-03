@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { logAuditEvent, queueAuditLogInBatch } from '../lib/auditLogger';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { cleanPayload, generateSafeId, truncateStr, tsNow } from '../lib/firestore-helpers';
+import { cleanPayload, generateSafeId, sanitizeSafeHttpUrl, truncateStr, tsNow } from '../lib/firestore-helpers';
 import {
   calculateRealizedTradeMetrics,
   computePortfolioMetrics,
@@ -89,7 +89,8 @@ export async function syncAuthenticatedUserProfile(user: User): Promise<void> {
     const safeEmail = truncateStr(user.email || undefined, 254);
     const emailPrefix = safeEmail ? safeEmail.split('@')[0] : undefined;
     const googleDisplayName = truncateStr(user.displayName || emailPrefix || 'Trader', 120) || 'Trader';
-    const googlePhotoUrl = truncateStr(user.photoURL || undefined, 500);
+    const rawPhotoUrl = sanitizeSafeHttpUrl(user.photoURL, 500);
+    const googlePhotoUrl = rawPhotoUrl && rawPhotoUrl.startsWith('https://') ? rawPhotoUrl : undefined;
 
     const batch = writeBatch(db);
     let hasWrites = false;
@@ -209,7 +210,8 @@ export async function completeStudentOnboarding(params: {
 
   const batch = writeBatch(db);
   const safeName = truncateStr(params.fullName, 120) || 'Trader';
-  const safePhoto = truncateStr(params.photoUrl, 500);
+  const rawPhoto = sanitizeSafeHttpUrl(params.photoUrl, 500);
+  const safePhoto = rawPhoto && rawPhoto.startsWith('https://') ? rawPhoto : undefined;
   const accountId = generateSafeId('acct');
 
   if (existingUserSnap.exists()) {
@@ -1427,7 +1429,7 @@ export async function adminSaveLearningMaterial(params: {
         difficulty: params.difficulty,
         summary: truncateStr(params.summary, 500) || '',
         content: truncateStr(params.content, 8000),
-        videoUrl: truncateStr(params.videoUrl, 500),
+        videoUrl: sanitizeSafeHttpUrl(params.videoUrl, 500),
         quizQuestions: params.quizQuestions?.slice(0, 20),
         published: params.published,
         orderIndex: params.orderIndex,

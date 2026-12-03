@@ -308,6 +308,19 @@ export const AdminLearningCmsView: React.FC = () => {
       setCmsError('Duration must be between 1 and 600 minutes.');
       return;
     }
+    const trimmedVideoUrl = videoUrl.trim();
+    if (trimmedVideoUrl) {
+      try {
+        const parsed = new URL(trimmedVideoUrl);
+        if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') || parsed.username || parsed.password) {
+          setCmsError('Video URL must be a valid https:// or http:// link without credentials.');
+          return;
+        }
+      } catch {
+        setCmsError('Video URL must be a valid https:// or http:// link.');
+        return;
+      }
+    }
     setSaving(true);
     setCmsError(null);
     setCmsNotice(null);
@@ -320,7 +333,7 @@ export const AdminLearningCmsView: React.FC = () => {
         difficulty,
         summary: summary.trim(),
         content: content.trim() || undefined,
-        videoUrl: videoUrl.trim() || undefined,
+        videoUrl: trimmedVideoUrl || undefined,
         published: true,
         orderIndex: learningMaterials.length + 1,
         actorId: firebaseUser.uid,

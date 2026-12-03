@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { auth, authPersistenceReady } from '../lib/firebase';
 import { formatFirebaseAuthError, verifyAdminSession } from '../lib/authHelpers';
+import { extractFriendlyErrorMessage, sanitizeSafeHttpUrl } from '../lib/firestore-helpers';
 import {
   ACCOUNT_TYPE_SPECS,
   ENROLLMENT_AMOUNT_PRESETS,
@@ -319,7 +320,7 @@ export const AuthPortal: React.FC = () => {
         photoUrl: firebaseUser.photoURL || undefined,
       });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to save profile.');
+      setError(extractFriendlyErrorMessage(err, 'Failed to save profile.'));
     } finally {
       setBusy(false);
     }
@@ -957,17 +958,21 @@ export const AuthPortal: React.FC = () => {
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div className="space-y-1.5">
                   <p className="leading-relaxed">{error}</p>
-                  {providerHelpUrl && (
-                    <a
-                      href={providerHelpUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold underline text-red-800 dark:text-red-300"
-                    >
-                      Open Firebase Authentication Settings
-                      <ArrowRight className="w-3 h-3" />
-                    </a>
-                  )}
+                  {(() => {
+                    const safeHelpUrl = sanitizeSafeHttpUrl(providerHelpUrl, 500);
+                    if (!safeHelpUrl) return null;
+                    return (
+                      <a
+                        href={safeHelpUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold underline text-red-800 dark:text-red-300"
+                      >
+                        Open Firebase Authentication Settings
+                        <ArrowRight className="w-3 h-3" />
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             )}

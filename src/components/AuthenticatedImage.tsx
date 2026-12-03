@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 import { auth } from '../lib/firebase';
+import { sanitizeSafeImageSrc } from '../lib/firestore-helpers';
 
 interface Props {
   src: string;
@@ -17,12 +18,13 @@ export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }
     let createdUrl: string | null = null;
 
     async function load() {
-      if (!src) {
+      const safeSrc = sanitizeSafeImageSrc(src);
+      if (!safeSrc) {
         setFailed(true);
         return;
       }
-      if (!src.startsWith('/api/screenshots/')) {
-        setBlobUrl(src);
+      if (!safeSrc.startsWith('/api/screenshots/')) {
+        setBlobUrl(safeSrc);
         return;
       }
 
@@ -32,7 +34,7 @@ export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }
           if (active) setFailed(true);
           return;
         }
-        const res = await fetch(src, {
+        const res = await fetch(safeSrc, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {

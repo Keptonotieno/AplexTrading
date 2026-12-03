@@ -40,15 +40,68 @@ interface AuthedRequest extends Request {
   user?: AuthenticatedUser;
 }
 
-// In-memory sliding window rate limiter
+const JWT_FORMAT_REGEX = /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/;
+const SAFE_UID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+
+function sanitizePromptText(value: unknown, maxLen: number): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+  if (!cleaned) return undefined;
+  return cleaned.slice(0, maxLen);
+}
+
+function resolveSafeUploadPath(targetUid: string, filename: string): string | null {
+  if (!SAFE_UID_REGEX.test(targetUid)) return null;
+  const safeFile = path.basename(filename);
+  if (!safeFile || safeFile !== filename || !/^[a-zA-Z0-9_.-]+\.(png|jpg|webp)$/.test(safeFile)) {
+    return null;
+  }
+  const resolved = path.resolve(UPLOADS_DIR, targetUid, safeFile);
+  if (!resolved.startsWith(UPLOADS_DIR + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
+// Bounded in-memory sliding window rate limiter with periodic stale bucket cleanup
 const rateBuckets = new Map<string, number[]>();
+const MAX_RATE_BUCKETS = 5000;
+let lastPruneAt = Date.now();
+
+function pruneRateBuckets(now: number, maxAgeMs = 120_000) {
+  if (rateBuckets.size < MAX_RATE_BUCKETS && now - lastPruneAt < 60_000) {
+    return;
+  }
+  lastPruneAt = now;
+  for (const [bucketKey, timestamps] of rateBuckets.entries()) {
+    const active = timestamps.filter((ts) => now - ts < maxAgeMs);
+    if (active.length === 0) {
+      rateBuckets.delete(bucketKey);
+    } else {
+      rateBuckets.set(bucketKey, active);
+    }
+  }
+  if (rateBuckets.size > MAX_RATE_BUCKETS) {
+    const excess = rateBuckets.size - MAX_RATE_BUCKETS;
+    let deleted = 0;
+    for (const bucketKey of rateBuckets.keys()) {
+      rateBuckets.delete(bucketKey);
+      deleted++;
+      if (deleted >= excess) break;
+    }
+  }
+}
+
 function rateLimit(maxRequests: number, windowMs: number) {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: AuthedRequest, res: Response, next: NextFunction) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const key = `${ip}:${req.path}`;
+    const uidPart = req.user?.uid ? `:${req.user.uid}` : '';
+    const key = `${ip}${uidPart}:${req.path}`;
     const now = Date.now();
+    pruneRateBuckets(now, Math.max(windowMs, 120_000));
     const history = (rateBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
     if (history.length >= maxRequests) {
+      res.setHeader('Retry-After', String(Math.ceil(windowMs / 1000)));
       res.status(429).json({ error: 'Rate limit exceeded. Please retry shortly.' });
       return;
     }
@@ -56,6 +109,38 @@ function rateLimit(maxRequests: number, windowMs: number) {
     rateBuckets.set(key, history);
     next();
   };
+}
+
+function isAllowedBrowserOrigin(originHeader: string, hostHeader?: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(originHeader);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return false;
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  const normalizedRequestHost = (hostHeader || '').split(':')[0].toLowerCase();
+  if (normalizedRequestHost && host === normalizedRequestHost) {
+    return true;
+  }
+  if (host === 'tradenova.keptonokoth.workers.dev') {
+    return true;
+  }
+  if (host === 'localhost' || host === '127.0.0.1') {
+    return true;
+  }
+  if (host.endsWith('.run.app') || host.endsWith('.aistudio.google.com')) {
+    return true;
+  }
+  const extraOrigin = process.env.ALLOWED_ORIGIN;
+  if (extraOrigin && originHeader === extraOrigin) {
+    return true;
+  }
+  return false;
 }
 
 // Verify Firebase ID token via Google Identity Toolkit
@@ -66,7 +151,7 @@ async function verifyFirebaseToken(req: AuthedRequest, res: Response, next: Next
     return;
   }
   const idToken = authHeader.slice(7).trim();
-  if (!idToken || idToken.length > 8192) {
+  if (!idToken || idToken.length > 8192 || !JWT_FORMAT_REGEX.test(idToken)) {
     res.status(401).json({ error: 'Invalid authentication token.' });
     return;
   }
@@ -78,6 +163,7 @@ async function verifyFirebaseToken(req: AuthedRequest, res: Response, next: Next
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
+        signal: AbortSignal.timeout(8000),
       }
     );
 
@@ -92,11 +178,12 @@ async function verifyFirebaseToken(req: AuthedRequest, res: Response, next: Next
         email?: string;
         emailVerified?: boolean;
         displayName?: string;
+        disabled?: boolean;
       }>;
     };
 
     const userRecord = data.users?.[0];
-    if (!userRecord || !userRecord.localId) {
+    if (!userRecord || !userRecord.localId || userRecord.disabled === true) {
       res.status(401).json({ error: 'Unable to verify account identity.' });
       return;
     }
@@ -114,6 +201,7 @@ async function verifyFirebaseToken(req: AuthedRequest, res: Response, next: Next
         )}/documents/admins/${encodeURIComponent(userRecord.localId)}`;
         const adminDocResp = await fetch(adminDocUrl, {
           headers: { Authorization: `Bearer ${idToken}` },
+          signal: AbortSignal.timeout(5000),
         });
         if (adminDocResp.ok) {
           isAdmin = true;
@@ -165,11 +253,42 @@ function validateImageMagicBytes(buf: Buffer, mimeType: string): boolean {
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Baseline HTTP security headers (iframe-compatible for AI Studio preview & popup-safe for Google OAuth)
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '8mb' }));
 
-  // Structured API logging
-  app.use('/api', (req, _res, next) => {
-    console.log(`[API] ${new Date().toISOString()} ${req.method} ${req.originalUrl}`);
+  // Origin enforcement, CORS, no-store cache headers, and clean path logging for /api routes
+  app.use('/api', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+    if (originHeader) {
+      if (!isAllowedBrowserOrigin(originHeader, req.headers.host)) {
+        res.status(403).json({ error: 'Cross-origin request denied.' });
+        return;
+      }
+      res.setHeader('Access-Control-Allow-Origin', originHeader);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    console.log(`[API] ${new Date().toISOString()} ${req.method} ${req.path}`);
     next();
   });
 
@@ -208,7 +327,20 @@ async function startServer() {
         ? rawScale
         : undefined;
 
-    if (!instrument || !Number.isFinite(accountBalance) || !Number.isFinite(riskPercent)) {
+    if (
+      !instrument ||
+      instrument.length > 20 ||
+      !Number.isFinite(accountBalance) ||
+      accountBalance <= 0 ||
+      accountBalance > 100_000_000 ||
+      !Number.isFinite(riskPercent) ||
+      riskPercent < 0 ||
+      riskPercent > 100 ||
+      !Number.isFinite(entryPrice) ||
+      entryPrice <= 0 ||
+      !Number.isFinite(stopLoss) ||
+      stopLoss <= 0
+    ) {
       res.status(400).json({ error: 'Invalid calculation inputs.' });
       return;
     }
@@ -235,13 +367,30 @@ async function startServer() {
       res.status(400).json({ error: 'trades and accounts arrays are required.' });
       return;
     }
+    const transactions = Array.isArray(body.transactions) ? body.transactions : [];
+    const violations = Array.isArray(body.violations) ? body.violations : [];
+    const assessments = Array.isArray(body.assessments) ? body.assessments : [];
+    if (
+      body.trades.length > 2000 ||
+      body.accounts.length > 100 ||
+      transactions.length > 2000 ||
+      violations.length > 1000 ||
+      assessments.length > 1000
+    ) {
+      res.status(400).json({ error: 'Dataset size exceeds supported limits.' });
+      return;
+    }
+    const settings =
+      body.settings && typeof body.settings === 'object' && !Array.isArray(body.settings)
+        ? body.settings
+        : undefined;
     const metrics = computePortfolioMetrics({
       trades: body.trades,
       accounts: body.accounts,
-      transactions: Array.isArray(body.transactions) ? body.transactions : [],
-      violations: Array.isArray(body.violations) ? body.violations : [],
-      assessments: Array.isArray(body.assessments) ? body.assessments : [],
-      settings: body.settings,
+      transactions,
+      violations,
+      assessments,
+      settings,
     });
     res.json(metrics);
   });
@@ -264,34 +413,36 @@ async function startServer() {
     const rawTrades = Array.isArray(body.trades) ? body.trades : [];
     const rawAssessments = Array.isArray(body.assessments) ? body.assessments : [];
     const rawViolations = Array.isArray(body.violations) ? body.violations : [];
-    const studentName = typeof body.studentName === 'string' ? body.studentName.slice(0, 80) : 'Student';
+    const studentName = sanitizePromptText(body.studentName, 80) || 'Student';
 
     const sanitizedTrades = rawTrades
-      .filter((t: Record<string, unknown>) => t && t.status !== 'draft')
+      .filter((t: Record<string, unknown>) => t && typeof t === 'object' && t.status !== 'draft')
       .slice(0, 120)
       .map((t: Record<string, unknown>) => ({
-        instrument: t.instrument,
-        direction: t.direction,
-        status: t.status,
-        session: t.session,
-        timeframe: t.timeframe,
-        strategy: t.strategy,
-        setupGrade: t.setupGrade,
-        emotionTag: t.emotionTag,
-        mistakeTags: Array.isArray(t.mistakeTags) ? t.mistakeTags.slice(0, 8) : [],
-        plannedRiskPercent: t.plannedRiskPercent,
-        riskRewardRatio: t.riskRewardRatio,
-        netPnl: t.netPnl,
-        rMultiple: t.rMultiple,
-        planFollowed: t.planFollowed,
-        riskViolation: t.riskViolation,
-        marketCondition: typeof t.marketCondition === 'string' ? t.marketCondition.slice(0, 60) : undefined,
-        entryJustification: typeof t.entryJustification === 'string' ? t.entryJustification.slice(0, 180) : undefined,
-        exitJustification: typeof t.exitJustification === 'string' ? t.exitJustification.slice(0, 160) : undefined,
-        observations: typeof t.observations === 'string' ? t.observations.slice(0, 160) : undefined,
-        lessonsLearned: typeof t.lessonsLearned === 'string' ? t.lessonsLearned.slice(0, 160) : undefined,
-        openedAt: t.openedAt,
-        closedAt: t.closedAt,
+        instrument: sanitizePromptText(t.instrument, 20),
+        direction: t.direction === 'SELL' ? 'SELL' : 'BUY',
+        status: sanitizePromptText(t.status, 20),
+        session: sanitizePromptText(t.session, 20),
+        timeframe: sanitizePromptText(t.timeframe, 20),
+        strategy: sanitizePromptText(t.strategy, 80),
+        setupGrade: sanitizePromptText(t.setupGrade, 4),
+        emotionTag: sanitizePromptText(t.emotionTag, 24),
+        mistakeTags: Array.isArray(t.mistakeTags)
+          ? t.mistakeTags.slice(0, 8).map((m) => sanitizePromptText(m, 40)).filter(Boolean)
+          : [],
+        plannedRiskPercent: typeof t.plannedRiskPercent === 'number' && Number.isFinite(t.plannedRiskPercent) ? t.plannedRiskPercent : undefined,
+        riskRewardRatio: typeof t.riskRewardRatio === 'number' && Number.isFinite(t.riskRewardRatio) ? t.riskRewardRatio : undefined,
+        netPnl: typeof t.netPnl === 'number' && Number.isFinite(t.netPnl) ? t.netPnl : undefined,
+        rMultiple: typeof t.rMultiple === 'number' && Number.isFinite(t.rMultiple) ? t.rMultiple : undefined,
+        planFollowed: typeof t.planFollowed === 'boolean' ? t.planFollowed : undefined,
+        riskViolation: typeof t.riskViolation === 'boolean' ? t.riskViolation : undefined,
+        marketCondition: sanitizePromptText(t.marketCondition, 60),
+        entryJustification: sanitizePromptText(t.entryJustification, 180),
+        exitJustification: sanitizePromptText(t.exitJustification, 160),
+        observations: sanitizePromptText(t.observations, 160),
+        lessonsLearned: sanitizePromptText(t.lessonsLearned, 160),
+        openedAt: sanitizePromptText(t.openedAt, 40),
+        closedAt: sanitizePromptText(t.closedAt, 40),
       }));
 
     if (sanitizedTrades.length === 0) {
@@ -301,27 +452,47 @@ async function startServer() {
       return;
     }
 
-    const sanitizedAssessments = rawAssessments.slice(0, 40).map((a: Record<string, unknown>) => ({
-      phase: a.phase,
-      emotionalState: a.emotionalState,
-      confidenceLevel: a.confidenceLevel,
-      fomoLevel: a.fomoLevel,
-      revengeTendency: a.revengeTendency,
-      followsStrategy: a.followsStrategy,
-      overtradingOccurred: a.overtradingOccurred,
-      closedEmotionally: a.closedEmotionally,
-      createdAt: a.createdAt,
-    }));
+    const sanitizedAssessments = rawAssessments
+      .filter((a: unknown) => a && typeof a === 'object')
+      .slice(0, 40)
+      .map((a: Record<string, unknown>) => ({
+        phase: sanitizePromptText(a.phase, 20),
+        emotionalState: sanitizePromptText(a.emotionalState, 24),
+        confidenceLevel: typeof a.confidenceLevel === 'number' && Number.isFinite(a.confidenceLevel) ? a.confidenceLevel : undefined,
+        fomoLevel: typeof a.fomoLevel === 'number' && Number.isFinite(a.fomoLevel) ? a.fomoLevel : undefined,
+        revengeTendency: typeof a.revengeTendency === 'boolean' ? a.revengeTendency : undefined,
+        followsStrategy: typeof a.followsStrategy === 'boolean' ? a.followsStrategy : undefined,
+        overtradingOccurred: typeof a.overtradingOccurred === 'boolean' ? a.overtradingOccurred : undefined,
+        closedEmotionally: typeof a.closedEmotionally === 'boolean' ? a.closedEmotionally : undefined,
+        createdAt: sanitizePromptText(a.createdAt, 40),
+      }));
 
-    const sanitizedViolations = rawViolations.slice(0, 30).map((v: Record<string, unknown>) => ({
-      policyRule: v.policyRule,
-      severity: v.severity,
-      thresholdValue: v.thresholdValue,
-      actualValue: v.actualValue,
-    }));
+    const sanitizedViolations = rawViolations
+      .filter((v: unknown) => v && typeof v === 'object')
+      .slice(0, 30)
+      .map((v: Record<string, unknown>) => ({
+        policyRule: sanitizePromptText(v.policyRule, 120),
+        severity: sanitizePromptText(v.severity, 20),
+        thresholdValue: typeof v.thresholdValue === 'number' && Number.isFinite(v.thresholdValue) ? v.thresholdValue : undefined,
+        actualValue: typeof v.actualValue === 'number' && Number.isFinite(v.actualValue) ? v.actualValue : undefined,
+      }));
 
-    const metricsSnapshot =
-      body.metrics && typeof body.metrics === 'object' ? body.metrics : undefined;
+    const rawMetrics =
+      body.metrics && typeof body.metrics === 'object' && !Array.isArray(body.metrics)
+        ? (body.metrics as Record<string, unknown>)
+        : undefined;
+    const metricsSnapshot = rawMetrics
+      ? {
+          netPnl: typeof rawMetrics.netPnl === 'number' ? rawMetrics.netPnl : undefined,
+          winRate: typeof rawMetrics.winRate === 'number' ? rawMetrics.winRate : undefined,
+          profitFactor: typeof rawMetrics.profitFactor === 'number' ? rawMetrics.profitFactor : undefined,
+          expectancy: typeof rawMetrics.expectancy === 'number' ? rawMetrics.expectancy : undefined,
+          avgRMultiple: typeof rawMetrics.avgRMultiple === 'number' ? rawMetrics.avgRMultiple : undefined,
+          maxDrawdownPercent: typeof rawMetrics.maxDrawdownPercent === 'number' ? rawMetrics.maxDrawdownPercent : undefined,
+          riskComplianceRate: typeof rawMetrics.riskComplianceRate === 'number' ? rawMetrics.riskComplianceRate : undefined,
+          closedTradesCount: typeof rawMetrics.closedTradesCount === 'number' ? rawMetrics.closedTradesCount : undefined,
+        }
+      : undefined;
 
     try {
       const ai = new GoogleGenAI({
@@ -429,8 +600,7 @@ async function startServer() {
       });
     } catch (err) {
       console.error('[AI Pattern Recognition] Error:', err);
-      const message = err instanceof Error ? err.message : 'AI pattern recognition request failed.';
-      res.status(502).json({ error: message });
+      res.status(502).json({ error: 'AI pattern analysis service is temporarily unavailable.' });
     }
   });
 
@@ -449,12 +619,12 @@ async function startServer() {
       return;
     }
 
-    if (typeof dataUrl !== 'string' || !dataUrl.includes(';base64,')) {
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith(`data:${mimeType};base64,`)) {
       res.status(400).json({ error: 'Invalid image payload format.' });
       return;
     }
 
-    const base64Part = dataUrl.split(';base64,')[1];
+    const base64Part = dataUrl.slice(`data:${mimeType};base64,`.length);
     if (!base64Part) {
       res.status(400).json({ error: 'Empty image payload.' });
       return;
@@ -473,14 +643,17 @@ async function startServer() {
     }
 
     const safeUid = user.uid.replace(/[^a-zA-Z0-9_-]/g, '');
-    const userDir = path.join(UPLOADS_DIR, safeUid);
+    const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+    const storedName = `${Date.now()}_${crypto.randomBytes(6).toString('hex')}.${ext}`;
+    const targetPath = resolveSafeUploadPath(safeUid, storedName);
+    if (!targetPath) {
+      res.status(400).json({ error: 'Invalid upload destination.' });
+      return;
+    }
+    const userDir = path.dirname(targetPath);
     if (!fs.existsSync(userDir)) {
       fs.mkdirSync(userDir, { recursive: true });
     }
-
-    const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
-    const storedName = `${Date.now()}_${crypto.randomBytes(6).toString('hex')}.${ext}`;
-    const targetPath = path.join(userDir, storedName);
     fs.writeFileSync(targetPath, buffer);
 
     const safeOriginalName = String(fileName || `chart.${ext}`)
@@ -503,10 +676,10 @@ async function startServer() {
       return;
     }
 
-    const targetUid = String(req.params.uid || '').replace(/[^a-zA-Z0-9_-]/g, '');
-    const filename = path.basename(String(req.params.filename || ''));
+    const targetUid = String(req.params.uid || '');
+    const filename = String(req.params.filename || '');
 
-    if (!targetUid || !filename || !/^[a-zA-Z0-9_.-]+\.(png|jpg|webp)$/.test(filename)) {
+    if (!SAFE_UID_REGEX.test(targetUid) || !/^[a-zA-Z0-9_.-]+\.(png|jpg|webp)$/.test(filename)) {
       res.status(400).json({ error: 'Invalid screenshot reference.' });
       return;
     }
@@ -516,12 +689,16 @@ async function startServer() {
       return;
     }
 
-    const filePath = path.join(UPLOADS_DIR, targetUid, filename);
-    if (!fs.existsSync(filePath)) {
+    const filePath = resolveSafeUploadPath(targetUid, filename);
+    if (!filePath || !fs.existsSync(filePath)) {
       res.status(404).json({ error: 'Screenshot not found.' });
       return;
     }
 
+    const ext = filename.split('.').pop();
+    res.setHeader('Content-Type', ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+    res.setHeader('Content-Disposition', `inline; filename="${path.basename(filename)}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
     res.sendFile(filePath);
   });
 
@@ -533,10 +710,10 @@ async function startServer() {
       return;
     }
 
-    const targetUid = String(req.params.uid || '').replace(/[^a-zA-Z0-9_-]/g, '');
-    const filename = path.basename(String(req.params.filename || ''));
+    const targetUid = String(req.params.uid || '');
+    const filename = String(req.params.filename || '');
 
-    if (!targetUid || !filename || !/^[a-zA-Z0-9_.-]+\.(png|jpg|webp)$/.test(filename)) {
+    if (!SAFE_UID_REGEX.test(targetUid) || !/^[a-zA-Z0-9_.-]+\.(png|jpg|webp)$/.test(filename)) {
       res.status(400).json({ error: 'Invalid screenshot reference.' });
       return;
     }
@@ -546,8 +723,8 @@ async function startServer() {
       return;
     }
 
-    const filePath = path.join(UPLOADS_DIR, targetUid, filename);
-    if (fs.existsSync(filePath)) {
+    const filePath = resolveSafeUploadPath(targetUid, filename);
+    if (filePath && fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }
 
@@ -580,15 +757,15 @@ async function startServer() {
 
     if (localMatch) {
       const targetUid = localMatch[1];
-      const filename = path.basename(localMatch[2]);
+      const filename = localMatch[2];
       const ext = localMatch[3];
       if (user.uid !== targetUid && !user.isAdmin) {
         res.status(403).json({ error: 'Access denied to another student’s chart screenshot.' });
         return;
       }
 
-      const filePath = path.join(UPLOADS_DIR, targetUid, filename);
-      if (!fs.existsSync(filePath)) {
+      const filePath = resolveSafeUploadPath(targetUid, filename);
+      if (!filePath || !fs.existsSync(filePath)) {
         res.status(404).json({ error: 'Screenshot file not found on server.' });
         return;
       }
@@ -615,6 +792,7 @@ async function startServer() {
       if (
         parsedUrl.protocol !== 'https:' ||
         parsedUrl.hostname !== 'firebasestorage.googleapis.com' ||
+        Boolean(parsedUrl.username || parsedUrl.password || parsedUrl.hash) ||
         !storageMatch ||
         !allowedBuckets.has(storageMatch[1])
       ) {
@@ -622,7 +800,13 @@ async function startServer() {
         return;
       }
 
-      const objectPath = decodeURIComponent(storageMatch[2]);
+      let objectPath = '';
+      try {
+        objectPath = decodeURIComponent(storageMatch[2]);
+      } catch {
+        res.status(400).json({ error: 'Invalid Firebase Storage screenshot path.' });
+        return;
+      }
       const pathMatch = objectPath.match(/^screenshots\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_.-]+\.(png|jpg|webp))$/);
       if (!pathMatch) {
         res.status(400).json({ error: 'Invalid Firebase Storage screenshot path.' });
@@ -636,7 +820,16 @@ async function startServer() {
         return;
       }
 
-      const imgResp = await fetch(parsedUrl.toString());
+      let imgResp: globalThis.Response;
+      try {
+        imgResp = await fetch(parsedUrl.toString(), {
+          redirect: 'error',
+          signal: AbortSignal.timeout(8000),
+        });
+      } catch {
+        res.status(502).json({ error: 'Unable to fetch screenshot from Firebase Storage.' });
+        return;
+      }
       if (!imgResp.ok) {
         res.status(404).json({ error: 'Screenshot object could not be retrieved from Firebase Storage.' });
         return;
@@ -656,33 +849,30 @@ async function startServer() {
     const screenshotMeta = body.screenshot && typeof body.screenshot === 'object' ? body.screenshot : {};
 
     const tradeContext = {
-      instrument: trade.instrument,
-      direction: trade.direction,
-      status: trade.status,
-      session: trade.session,
-      timeframe: trade.timeframe,
-      strategy: trade.strategy,
-      setupGrade: trade.setupGrade,
-      entryPrice: trade.entryPrice,
-      stopLoss: trade.stopLoss,
-      takeProfit: trade.takeProfit,
-      exitPrice: trade.exitPrice,
-      plannedRiskPercent: trade.plannedRiskPercent,
-      riskRewardRatio: trade.riskRewardRatio,
-      netPnl: trade.netPnl,
-      rMultiple: trade.rMultiple,
-      planFollowed: trade.planFollowed,
-      entryJustification: typeof trade.entryJustification === 'string' ? trade.entryJustification.slice(0, 500) : undefined,
-      lessonsLearned: typeof trade.lessonsLearned === 'string' ? trade.lessonsLearned.slice(0, 400) : undefined,
+      instrument: sanitizePromptText(trade.instrument, 20),
+      direction: trade.direction === 'SELL' ? 'SELL' : 'BUY',
+      status: sanitizePromptText(trade.status, 20),
+      session: sanitizePromptText(trade.session, 20),
+      timeframe: sanitizePromptText(trade.timeframe, 20),
+      strategy: sanitizePromptText(trade.strategy, 80),
+      setupGrade: sanitizePromptText(trade.setupGrade, 4),
+      entryPrice: typeof trade.entryPrice === 'number' && Number.isFinite(trade.entryPrice) ? trade.entryPrice : undefined,
+      stopLoss: typeof trade.stopLoss === 'number' && Number.isFinite(trade.stopLoss) ? trade.stopLoss : undefined,
+      takeProfit: typeof trade.takeProfit === 'number' && Number.isFinite(trade.takeProfit) ? trade.takeProfit : undefined,
+      exitPrice: typeof trade.exitPrice === 'number' && Number.isFinite(trade.exitPrice) ? trade.exitPrice : undefined,
+      plannedRiskPercent: typeof trade.plannedRiskPercent === 'number' && Number.isFinite(trade.plannedRiskPercent) ? trade.plannedRiskPercent : undefined,
+      riskRewardRatio: typeof trade.riskRewardRatio === 'number' && Number.isFinite(trade.riskRewardRatio) ? trade.riskRewardRatio : undefined,
+      netPnl: typeof trade.netPnl === 'number' && Number.isFinite(trade.netPnl) ? trade.netPnl : undefined,
+      rMultiple: typeof trade.rMultiple === 'number' && Number.isFinite(trade.rMultiple) ? trade.rMultiple : undefined,
+      planFollowed: typeof trade.planFollowed === 'boolean' ? trade.planFollowed : undefined,
+      entryJustification: sanitizePromptText(trade.entryJustification, 500),
+      lessonsLearned: sanitizePromptText(trade.lessonsLearned, 400),
     };
 
     const chartContext = {
-      stage: screenshotMeta.stage,
-      caption: typeof screenshotMeta.caption === 'string' ? screenshotMeta.caption.slice(0, 400) : '',
-      marketStructureNotes:
-        typeof screenshotMeta.marketStructureNotes === 'string'
-          ? screenshotMeta.marketStructureNotes.slice(0, 1500)
-          : '',
+      stage: sanitizePromptText(screenshotMeta.stage, 40),
+      caption: sanitizePromptText(screenshotMeta.caption, 400) || '',
+      marketStructureNotes: sanitizePromptText(screenshotMeta.marketStructureNotes, 1500) || '',
     };
 
     try {
@@ -764,8 +954,7 @@ async function startServer() {
       });
     } catch (err) {
       console.error('[AI Chart Review] Error:', err);
-      const message = err instanceof Error ? err.message : 'Chart review request failed.';
-      res.status(502).json({ error: message });
+      res.status(502).json({ error: 'Chart review service is temporarily unavailable.' });
     }
   });
 
