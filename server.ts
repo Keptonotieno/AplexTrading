@@ -190,26 +190,7 @@ async function verifyFirebaseToken(req: AuthedRequest, res: Response, next: Next
 
     const email = (userRecord.email || '').toLowerCase();
     const emailVerified = Boolean(userRecord.emailVerified);
-    let isAdmin = emailVerified && ALLOWED_ADMIN_EMAILS.has(email);
-
-    if (!isAdmin && emailVerified) {
-      try {
-        const adminDocUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-          firebaseConfig.projectId
-        )}/databases/${encodeURIComponent(
-          firebaseConfig.firestoreDatabaseId
-        )}/documents/admins/${encodeURIComponent(userRecord.localId)}`;
-        const adminDocResp = await fetch(adminDocUrl, {
-          headers: { Authorization: `Bearer ${idToken}` },
-          signal: AbortSignal.timeout(5000),
-        });
-        if (adminDocResp.ok) {
-          isAdmin = true;
-        }
-      } catch {
-        // Ignore transient lookup failures; default remains false
-      }
-    }
+    const isAdmin = emailVerified && ALLOWED_ADMIN_EMAILS.has(email);
 
     req.user = {
       uid: userRecord.localId,

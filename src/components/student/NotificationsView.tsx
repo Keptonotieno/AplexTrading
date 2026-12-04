@@ -10,6 +10,9 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
 }) => {
   const { notifications } = useMentorship();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [markingAll, setMarkingAll] = useState(false);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const items = useMemo(() => {
     const sorted = [...notifications].sort((a, b) =>
@@ -20,7 +23,28 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
 
   const markAllRead = async () => {
     const unread = notifications.filter((n) => !n.read);
-    await Promise.all(unread.map((n) => markNotificationRead(n.id, true)));
+    if (unread.length === 0) return;
+    setMarkingAll(true);
+    setActionError(null);
+    try {
+      await Promise.all(unread.map((n) => markNotificationRead(n.id, true)));
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : 'Unable to mark notifications as read.');
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
+  const handleToggleRead = async (id: string, read: boolean) => {
+    setUpdatingId(id);
+    setActionError(null);
+    try {
+      await markNotificationRead(id, read);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update notification status.');
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   return (
@@ -62,14 +86,21 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
           </div>
           <button
             type="button"
-            onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] whitespace-nowrap shrink-0 transition-colors"
+            disabled={markingAll || notifications.every((n) => n.read)}
+            onClick={() => void markAllRead()}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
           >
             <CheckCheck className="w-3.5 h-3.5 shrink-0" />
-            Mark All Read
+            {markingAll ? 'Updating...' : 'Mark All Read'}
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+          {actionError}
+        </div>
+      )}
 
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl divide-y divide-zinc-100 dark:divide-zinc-800/70">
         {items.length === 0 ? (
@@ -104,7 +135,9 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
                   <button
                     type="button"
                     onClick={() => {
-                      markNotificationRead(n.id, true);
+                      if (!n.read) {
+                        void handleToggleRead(n.id, true);
+                      }
                       onNavigate(n.linkTab as StudentTab);
                     }}
                     className="h-8 px-3 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 whitespace-nowrap shrink-0 transition-colors"
@@ -114,8 +147,9 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
                 )}
                 <button
                   type="button"
-                  onClick={() => markNotificationRead(n.id, !n.read)}
-                  className="h-8 w-8 inline-flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#1B1F27] shrink-0 transition-colors"
+                  disabled={updatingId === n.id}
+                  onClick={() => void handleToggleRead(n.id, !n.read)}
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#1B1F27] disabled:opacity-50 shrink-0 transition-colors"
                   title={n.read ? 'Mark unread' : 'Mark read'}
                 >
                   <Check className="w-4 h-4" />

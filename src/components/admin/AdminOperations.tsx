@@ -51,6 +51,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
     adminAllParticipants,
     adminAllAssignments,
     adminAllMentorReviews,
+    adminAllDailySummaries,
     challengeCycles,
   } = useMentorship();
 
@@ -92,6 +93,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
         tradeReviews: adminAllTradeReviews,
         mentorReviews: adminAllMentorReviews,
         cycles: challengeCycles,
+        dailySummaries: adminAllDailySummaries,
       }).slice(0, 10),
     [
       adminProfiles,
@@ -108,6 +110,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
       adminAllAssignments,
       adminAllTradeReviews,
       adminAllMentorReviews,
+      adminAllDailySummaries,
       challengeCycles,
     ]
   );
@@ -354,6 +357,7 @@ export const AdminStudentsView: React.FC = () => {
     adminAllAssignments,
     adminAllTradeReviews,
     adminAllMentorReviews,
+    adminAllDailySummaries,
     challengeCycles,
     systemSettings,
   } = useMentorship();
@@ -422,6 +426,7 @@ export const AdminStudentsView: React.FC = () => {
       tradeReviews: adminAllTradeReviews,
       mentorReviews: adminAllMentorReviews,
       cycles: challengeCycles,
+      dailySummaries: adminAllDailySummaries,
     })
       .filter((item) => item.userId === selectedUid)
       .slice(0, 12);
@@ -441,6 +446,7 @@ export const AdminStudentsView: React.FC = () => {
     adminAllAssignments,
     adminAllTradeReviews,
     adminAllMentorReviews,
+    adminAllDailySummaries,
     challengeCycles,
   ]);
 
@@ -714,20 +720,25 @@ export const AdminStudentsView: React.FC = () => {
                   Broker (Descriptive): {selectedProfile.brokerName || 'Not specified'}
                 </div>
                 {selectedUserRecord && (
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-200 dark:border-zinc-800">
-                    <span className="font-medium text-zinc-700 dark:text-zinc-200">
-                      Platform Role (Audited)
-                    </span>
-                    <select
-                      aria-label="User platform role"
-                      disabled={busy || selectedUserRecord.uid === firebaseUser?.uid}
-                      value={selectedUserRecord.role}
-                      onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-                      className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                    >
-                      <option value="student">Student</option>
-                      <option value="mentor">Mentor / Admin</option>
-                    </select>
+                  <div className="space-y-1.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-zinc-700 dark:text-zinc-200">
+                        Platform Role (Audited)
+                      </span>
+                      <select
+                        aria-label="User platform role"
+                        disabled={busy || selectedUserRecord.uid === firebaseUser?.uid}
+                        value={selectedUserRecord.role}
+                        onChange={(e) => handleRoleChange(e.target.value as UserRole)}
+                        className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                      >
+                        <option value="student">Student</option>
+                        <option value="mentor">Mentor / Admin</option>
+                      </select>
+                    </div>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Directory role label only; full Admin Console access requires an allowlisted administrator email.
+                    </p>
                   </div>
                 )}
               </div>

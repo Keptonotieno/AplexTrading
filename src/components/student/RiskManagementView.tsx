@@ -24,6 +24,20 @@ export const RiskManagementView: React.FC = () => {
   const [entryPrice, setEntryPrice] = useState('');
   const [stopLoss, setStopLoss] = useState('');
   const [takeProfit, setTakeProfit] = useState('');
+  const [acknowledgingId, setAcknowledgingId] = useState<string | null>(null);
+  const [ackError, setAckError] = useState<string | null>(null);
+
+  const handleAcknowledge = async (violationId: string) => {
+    setAcknowledgingId(violationId);
+    setAckError(null);
+    try {
+      await acknowledgeViolation(violationId);
+    } catch (err: unknown) {
+      setAckError(err instanceof Error ? err.message : 'Unable to acknowledge incident.');
+    } finally {
+      setAcknowledgingId(null);
+    }
+  };
 
   useEffect(() => {
     if (activeAccount?.currentBalance) {
@@ -454,6 +468,11 @@ export const RiskManagementView: React.FC = () => {
               <ShieldAlert className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
               Risk Violation Log ({riskViolations.length})
             </h2>
+            {ackError && (
+              <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+                {ackError}
+              </div>
+            )}
             {riskViolations.length === 0 ? (
               <div className="py-4 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
@@ -475,10 +494,11 @@ export const RiskManagementView: React.FC = () => {
                     {!v.acknowledged && (
                       <button
                         type="button"
-                        onClick={() => acknowledgeViolation(v.id)}
-                        className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+                        disabled={acknowledgingId === v.id}
+                        onClick={() => void handleAcknowledge(v.id)}
+                        className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50 whitespace-nowrap"
                       >
-                        Acknowledge Incident
+                        {acknowledgingId === v.id ? 'Acknowledging...' : 'Acknowledge Incident'}
                       </button>
                     )}
                   </div>

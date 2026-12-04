@@ -401,7 +401,7 @@ export async function updateStudentProfile(params: {
     doc(db, 'users', params.uid, 'private', 'info'),
     cleanPayload({
       uid: params.uid,
-      email: truncateStr(params.email, 254),
+      email: truncateStr(params.email || auth.currentUser?.email || 'trader@example.com', 254) || 'trader@example.com',
       phone: truncateStr(params.phone, 32),
       country: truncateStr(params.country, 80) || 'Global',
       updatedAt: tsNow(),

@@ -6,6 +6,7 @@ import type {
   AuditLog,
   ChallengeCycle,
   ChallengeParticipant,
+  DailyTradingSummary,
   MentorReview,
   PsychologyAssessment,
   RiskViolation,
@@ -73,6 +74,14 @@ function mapAuditAction(action: string, targetType: string): {
       return { category: 'charts', actionLabel: 'Chart Removed' };
     case 'trading_account_created':
       return { category: 'capital', actionLabel: 'Account Created' };
+    case 'trading_account_updated':
+      return { category: 'capital', actionLabel: 'Account Updated' };
+    case 'daily_summary_created':
+      return { category: 'trades', actionLabel: 'Daily Summary Logged' };
+    case 'daily_summary_updated':
+      return { category: 'trades', actionLabel: 'Daily Summary Updated' };
+    case 'daily_summary_deleted':
+      return { category: 'trades', actionLabel: 'Daily Summary Removed' };
     case 'account_deposit':
       return { category: 'capital', actionLabel: 'Capital Deposit' };
     case 'account_withdrawal':
@@ -122,7 +131,9 @@ function mapAuditAction(action: string, targetType: string): {
     case 'system_settings_updated':
       return { category: 'admin', actionLabel: 'Settings Updated' };
     default: {
-      if (targetType === 'trade') return { category: 'trades', actionLabel: action.replace(/_/g, ' ') };
+      if (targetType === 'trade' || targetType === 'dailySummary') {
+        return { category: 'trades', actionLabel: action.replace(/_/g, ' ') };
+      }
       if (targetType === 'tradeScreenshot') return { category: 'charts', actionLabel: action.replace(/_/g, ' ') };
       if (targetType === 'tradingAccount') return { category: 'capital', actionLabel: action.replace(/_/g, ' ') };
       if (targetType === 'psychology') return { category: 'psychology', actionLabel: action.replace(/_/g, ' ') };
@@ -151,6 +162,7 @@ export function buildAllUserActivities(params: {
   tradeReviews: TradeReview[];
   mentorReviews: MentorReview[];
   cycles: ChallengeCycle[];
+  dailySummaries?: DailyTradingSummary[];
 }): UserActivityItem[] {
   const profileMap = new Map<string, StudentProfile>();
   params.profiles.forEach((p) => profileMap.set(p.uid, p));
@@ -185,6 +197,7 @@ export function buildAllUserActivities(params: {
   const auditedViolations = new Set<string>();
   const auditedAssignments = new Set<string>();
   const auditedChallengeJoins = new Set<string>();
+  const auditedDailySummaries = new Set<string>();
 
   for (const log of params.auditLogs) {
     const { category, actionLabel } = mapAuditAction(log.action, log.targetType);
@@ -197,6 +210,7 @@ export function buildAllUserActivities(params: {
     if (log.action === 'psychology_checkin_logged' && log.targetId) auditedPsych.add(log.targetId);
     if (log.action === 'risk_violation_acknowledged' && log.targetId) auditedViolations.add(log.targetId);
     if (log.action === 'assignment_submitted' && log.targetId) auditedAssignments.add(log.targetId);
+    if (log.action === 'daily_summary_created' && log.targetId) auditedDailySummaries.add(log.targetId);
     if (log.action === 'challenge_enrolled' && log.targetId) {
       auditedChallengeJoins.add(`${log.targetId}_${log.actorId}`);
     }
@@ -401,6 +415,22 @@ export function buildAllUserActivities(params: {
         actionLabel: 'Evaluation Report',
         summary: `Generated ${mrep.periodType} report "${mrep.periodLabel}" for ${mrep.studentName}`,
         targetId: mrep.studentId,
+        source: 'record',
+      });
+    }
+  }
+
+  for (const dsum of params.dailySummaries || []) {
+    if (!auditedDailySummaries.has(dsum.id)) {
+      items.push({
+        id: `dsum_${dsum.id}`,
+        timestamp: toIsoString(dsum.createdAt) || `${dsum.summaryDate}T00:00:00.000Z`,
+        userId: dsum.userId,
+        userName: resolveUserName(dsum.userId),
+        category: 'trades',
+        actionLabel: 'Daily Summary Logged',
+        summary: `${dsum.pair} (${dsum.summaryDate}): ${formatCurrency(dsum.pnl, dsum.currency)}`,
+        targetId: dsum.id,
         source: 'record',
       });
     }

@@ -128,7 +128,6 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
-  const [isAdminDoc, setIsAdminDoc] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authHelpUrl, setAuthHelpUrl] = useState<string | null>(null);
   const clearAuthError = useCallback(() => {
@@ -283,7 +282,6 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setAdminAllMentorReviews([]);
         setAdminAllDailySummaries([]);
         setAdminAuditLogs([]);
-        setIsAdminDoc(false);
         setWorkspaceModeState('student');
         autoRoutedAdminUidRef.current = null;
         syncedProfileUidRef.current = null;
@@ -308,7 +306,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const isVerifiedAdmin = Boolean(
     firebaseUser &&
       firebaseUser.emailVerified &&
-      (isAllowedAdminEmail(firebaseUser.email) || isAdminDoc)
+      isAllowedAdminEmail(firebaseUser.email)
   );
 
   const setWorkspaceMode = useCallback(
@@ -424,14 +422,6 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setLoadingData(false);
       }
     };
-
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'admins', uid),
-        (snap) => setIsAdminDoc(snap.exists()),
-        () => setIsAdminDoc(false)
-      )
-    );
 
     unsubs.push(
       onSnapshot(

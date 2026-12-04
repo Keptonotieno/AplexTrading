@@ -1,7 +1,6 @@
 import type { User } from 'firebase/auth';
-import { doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { db, isAllowedAdminEmail } from './firebase';
+import { isAllowedAdminEmail } from './firebase';
 
 export interface FormattedAuthError {
   code?: string;
@@ -113,7 +112,7 @@ export function formatFirebaseAuthError(
  * when deployed as a static bundle without /api middleware (ignoring SPA HTML 200 fallbacks).
  */
 export async function verifyAdminSession(user: User): Promise<boolean> {
-  if (!user.emailVerified) return false;
+  if (!user.emailVerified || !isAllowedAdminEmail(user.email)) return false;
 
   try {
     const token = await user.getIdToken(true);
@@ -132,17 +131,8 @@ export async function verifyAdminSession(user: User): Promise<boolean> {
       return false;
     }
   } catch {
-    // Fallback to Firestore server check below when /api is unreachable on static hosting
+    // Fallback to allowlisted admin check below when /api is unreachable on static hosting
   }
 
-  if (isAllowedAdminEmail(user.email)) {
-    return true;
-  }
-
-  try {
-    const adminSnap = await getDocFromServer(doc(db, 'admins', user.uid));
-    return adminSnap.exists();
-  } catch {
-    return false;
-  }
+  return isAllowedAdminEmail(user.email);
 }

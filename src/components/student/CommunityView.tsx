@@ -24,6 +24,7 @@ export const CommunityView: React.FC = () => {
 
   const [rankBy, setRankBy] = useState<RankMetric>('overallScore');
   const [toggling, setToggling] = useState(false);
+  const [optInError, setOptInError] = useState<string | null>(null);
 
   const optedIn = Boolean(studentProfile?.publicLeaderboardOptIn);
   const minTrades = systemSettings.minTradesForLeaderboard ?? 5;
@@ -35,8 +36,9 @@ export const CommunityView: React.FC = () => {
   }, [leaderboardEntries, rankBy, minTrades]);
 
   const handleToggleOptIn = async () => {
-    if (!firebaseUser || !studentProfile || !privateInfo) return;
+    if (!firebaseUser || !studentProfile) return;
     setToggling(true);
+    setOptInError(null);
     try {
       await updateStudentProfile({
         uid: firebaseUser.uid,
@@ -45,11 +47,13 @@ export const CommunityView: React.FC = () => {
         preferredInstruments: studentProfile.preferredInstruments,
         brokerName: studentProfile.brokerName,
         publicLeaderboardOptIn: !optedIn,
-        phone: privateInfo.phone,
-        country: privateInfo.country,
-        email: privateInfo.email,
+        phone: privateInfo?.phone,
+        country: privateInfo?.country || 'Global',
+        email: privateInfo?.email || firebaseUser.email || 'trader@example.com',
         completedLessonIds: studentProfile.completedLessonIds,
       });
+    } catch (err: unknown) {
+      setOptInError(err instanceof Error ? err.message : 'Unable to update public ranking preference.');
     } finally {
       setToggling(false);
     }
@@ -71,16 +75,28 @@ export const CommunityView: React.FC = () => {
           <button
             type="button"
             disabled={toggling}
-            onClick={handleToggleOptIn}
-            className="h-9 inline-flex items-center gap-2 px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] transition-colors whitespace-nowrap shrink-0"
+            onClick={() => void handleToggleOptIn()}
+            className="h-9 inline-flex items-center gap-2 px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
           >
             {optedIn && (
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             )}
-            <span>{optedIn ? 'Public Rankings: Opted In' : 'Opt Into Public Rankings'}</span>
+            <span>
+              {toggling
+                ? 'Updating...'
+                : optedIn
+                ? 'Public Rankings: Opted In'
+                : 'Opt Into Public Rankings'}
+            </span>
           </button>
         )}
       </div>
+
+      {optInError && (
+        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+          {optInError}
+        </div>
+      )}
 
       {/* Scoring Methodology Banner */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">

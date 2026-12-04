@@ -25,6 +25,25 @@ export const TradingJournal: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTrade, setEditingTrade] = useState<TradeRecord | null>(null);
   const [selectedTrade, setSelectedTrade] = useState<TradeRecord | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteDraft = async (tradeId: string) => {
+    setDeletingId(tradeId);
+    setDeleteError(null);
+    try {
+      await deleteDraftTrade(tradeId);
+      setConfirmDeleteId(null);
+      if (selectedTrade?.id === tradeId) {
+        setSelectedTrade(null);
+      }
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete draft trade.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -225,6 +244,19 @@ export const TradingJournal: React.FC = () => {
         </div>
       </div>
 
+      {deleteError && (
+        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center justify-between gap-3">
+          <span>{deleteError}</span>
+          <button
+            type="button"
+            onClick={() => setDeleteError(null)}
+            className="text-[11px] font-medium hover:underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Trades Table */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
@@ -350,16 +382,39 @@ export const TradingJournal: React.FC = () => {
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
-                        {t.status === 'draft' && (
-                          <button
-                            type="button"
-                            onClick={() => deleteDraftTrade(t.id)}
-                            className="p-1.5 rounded text-zinc-400 hover:text-red-500"
-                            title="Delete draft"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                        {t.status === 'draft' &&
+                          (confirmDeleteId === t.id ? (
+                            <span className="inline-flex items-center gap-1 ml-1">
+                              <button
+                                type="button"
+                                disabled={deletingId === t.id}
+                                onClick={() => void handleDeleteDraft(t.id)}
+                                className="px-2 py-1 rounded text-[11px] font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                              >
+                                {deletingId === t.id ? 'Deleting...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={deletingId === t.id}
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-2 py-1 rounded text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                              >
+                                Cancel
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteError(null);
+                                setConfirmDeleteId(t.id);
+                              }}
+                              className="p-1.5 rounded text-zinc-400 hover:text-red-500"
+                              title="Delete draft"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          ))}
                       </td>
                     </tr>
                   );

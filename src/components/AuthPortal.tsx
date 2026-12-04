@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
@@ -40,6 +40,7 @@ import { completeStudentOnboarding } from '../services/mentorshipService';
 import type { StudentProfile, TradingAccount } from '../types/domain';
 import { useMentorship } from '../context/MentorshipContext';
 import { BrandMark } from './BrandMark';
+import { HeroTelemetryDisplay, LandingWorkbenchAndProof } from './HeroShowcase';
 
 type AuthMode = 'signin' | 'register' | 'reset' | 'admin';
 
@@ -99,11 +100,19 @@ export const AuthPortal: React.FC = () => {
 
   // Onboarding & Registration Profile fields
   const [fullName, setFullName] = useState(firebaseUser?.displayName || '');
+  const seededNameUidRef = useRef<string | null>(null);
   useEffect(() => {
-    if (firebaseUser?.displayName && !fullName) {
-      setFullName(firebaseUser.displayName);
+    if (!firebaseUser?.uid) {
+      seededNameUidRef.current = null;
+      return;
     }
-  }, [firebaseUser?.displayName, fullName]);
+    if (seededNameUidRef.current !== firebaseUser.uid) {
+      seededNameUidRef.current = firebaseUser.uid;
+      if (firebaseUser.displayName) {
+        setFullName((prev) => prev || firebaseUser.displayName || '');
+      }
+    }
+  }, [firebaseUser?.uid, firebaseUser?.displayName]);
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
   const [experienceLevel, setExperienceLevel] = useState<StudentProfile['experienceLevel']>('intermediate');
@@ -737,10 +746,26 @@ export const AuthPortal: React.FC = () => {
           subtitle: 'Enter your registered email to receive a secure recovery link.',
         };
 
+  const focusAuthCard = (targetMode: 'signin' | 'register') => {
+    setMode(targetMode);
+    setError(null);
+    setProviderHelpUrl(null);
+    setNotice(null);
+    clearAuthError();
+    if (typeof window !== 'undefined') {
+      const card = document.getElementById('auth-portal-card');
+      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => {
+        const inputId = targetMode === 'register' ? 'reg-name' : 'auth-email';
+        document.getElementById(inputId)?.focus();
+      }, 280);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] text-zinc-900 dark:text-zinc-100 flex flex-col justify-between px-4 py-5 sm:px-6 lg:px-8">
       {/* Top Bar */}
-      <header className="max-w-6xl w-full mx-auto flex items-center justify-between gap-6 py-1.5">
+      <header className="max-w-7xl w-full mx-auto flex items-center justify-between gap-6 py-1.5">
         <a
           href="/"
           onClick={(e) => {
@@ -756,6 +781,27 @@ export const AuthPortal: React.FC = () => {
             Forex Mentorship
           </span>
         </a>
+
+        <nav aria-label="Platform sections" className="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <a
+            href="#workbench"
+            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
+          >
+            Live Preview
+          </a>
+          <a
+            href="#capabilities"
+            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
+          >
+            Capabilities
+          </a>
+          <a
+            href="#workflow"
+            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
+          >
+            Workflow
+          </a>
+        </nav>
 
         <button
           type="button"
@@ -777,83 +823,90 @@ export const AuthPortal: React.FC = () => {
         </button>
       </header>
 
-      {/* Main Two-Column Hero & Auth Card */}
-      <main className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center my-8 lg:my-10">
-        {/* Left Column: Brand Value Proposition & Capability Specifications */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-tight text-zinc-600 dark:text-zinc-400">
-              <span className="w-5 h-px bg-blue-600 dark:bg-blue-500" aria-hidden="true" />
-              <span>Manual Trade Ledger &amp; Risk Workspace</span>
+      {/* Main Content Container */}
+      <main className="max-w-7xl w-full mx-auto my-8 lg:my-10 space-y-12">
+        {/* Hero Split */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Column: Persuasive Value Proposition + Live Execution Display */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-tight text-zinc-600 dark:text-zinc-400">
+                <span className="w-5 h-px bg-blue-600 dark:bg-blue-500" aria-hidden="true" />
+                <span>Non-Custodial Trading Ledger &amp; Risk Workspace</span>
+              </div>
+
+              <h1 className="text-[2rem] sm:text-[2.5rem] lg:text-[2.875rem] font-bold tracking-[-0.03em] text-zinc-900 dark:text-zinc-100 leading-[1.08] [text-wrap:balance]">
+                Trade with institutional risk discipline. Prove your edge before scaling.
+              </h1>
+
+              <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-[1.65] max-w-[60ch]">
+                Log every manual execution with automated pip, contract-scale, and R-multiple math, enforce live drawdown guardrails across Standard, Cent, and Custom accounts from $10+, and verify progress through 30-day mentor cycles.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => focusAuthCard('register')}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-[0_1px_2px_rgba(37,99,235,0.22)] active:scale-[0.99] transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
+                >
+                  <span>Start Free Workspace ($10+)</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <a
+                  href="#workbench"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <span>Explore Live Preview</span>
+                </a>
+              </div>
             </div>
 
-            <h1 className="text-[2rem] sm:text-[2.375rem] lg:text-[2.625rem] font-bold tracking-[-0.028em] text-zinc-900 dark:text-zinc-100 leading-[1.12] [text-wrap:balance]">
-              Structured trade journaling and risk discipline for serious traders.
-            </h1>
+            {/* Interactive Execution & Equity Curve Display */}
+            <HeroTelemetryDisplay />
 
-            <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-[1.65] max-w-[54ch]">
-              Record every manual execution with automated pip, lot-size, and R-multiple calculations, monitor live drawdown limits across Standard, Cent, and Custom accounts, and receive weekly mentor evaluations.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 items-stretch">
-            <div className="group bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors duration-150 flex flex-col justify-between space-y-3.5 motion-reduce:transition-none">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <span className="font-mono tabular-nums text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
-                    01
-                  </span>
+            {/* Crisp Quantitative Specification Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">
+              <div>
+                <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                  15+
                 </div>
-                <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  Broker-Independent Ledger
-                </h2>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Zero broker passwords or API keys required. Your capital balances and execution records remain strictly private.
-                </p>
-              </div>
-              <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                Standard · Cent · Custom accounts
-              </div>
-            </div>
-
-            <div className="group bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors duration-150 flex flex-col justify-between space-y-3.5 motion-reduce:transition-none">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                  <span className="font-mono tabular-nums text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
-                    02
-                  </span>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  FX, Metals &amp; Index specs
                 </div>
-                <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  30-Day Evaluation Cycles
-                </h2>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Track consistency, daily loss buffers, psychology check-ins, and realized R-multiples across recurring cycles.
-                </p>
               </div>
-              <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                22 instruments · Mentor reviews
+              <div>
+                <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                  $10–$1,000+
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Standard, Cent ($1 Custom)
+                </div>
+              </div>
+              <div>
+                <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                  1% · 2% · 6%
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Risk · Daily · Max DD rules
+                </div>
+              </div>
+              <div>
+                <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                  0 Keys
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  No broker logins required
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 pt-1">
-            <span>Automated Lot &amp; Pip Math</span>
-            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
-            <span>Multi-Stage Chart Evidence</span>
-            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
-            <span>Immutable Edit Audit Trail</span>
-          </div>
-        </div>
-
-        {/* Right Column: Authentication Card */}
-        <div className="lg:col-span-6">
-          <div className="max-w-[464px] w-full lg:ml-auto bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] dark:shadow-none p-6 sm:p-7 space-y-5">
+          {/* Right Column: Authentication Card */}
+          <div className="lg:col-span-5 lg:pt-2">
+            <div
+              id="auth-portal-card"
+              className="max-w-[464px] w-full lg:ml-auto bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] dark:shadow-none p-6 sm:p-7 space-y-5"
+            >
             {mode !== 'admin' ? (
               <div
                 role="tablist"
@@ -1223,12 +1276,23 @@ export const AuthPortal: React.FC = () => {
                 </button>
               </form>
             )}
+            </div>
+
+            <p className="max-w-[464px] w-full lg:ml-auto mt-3 text-center text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              Protected by Firebase session authentication · Standard, Cent &amp; Custom accounts supported
+            </p>
           </div>
-        </div>
+        </section>
+
+        {/* Below-the-Fold Interactive Workbench, Capabilities Bento & 3-Step Workflow */}
+        <LandingWorkbenchAndProof
+          onSelectRegister={() => focusAuthCard('register')}
+          onSelectSignIn={() => focusAuthCard('signin')}
+        />
       </main>
 
       {/* Quiet Institutional Footer */}
-      <footer className="max-w-6xl w-full mx-auto pt-4 pb-1 border-t border-zinc-200/80 dark:border-zinc-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+      <footer className="max-w-7xl w-full mx-auto pt-4 pb-1 border-t border-zinc-200/80 dark:border-zinc-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-2.5">
           <BrandMark size="sm" />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

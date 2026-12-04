@@ -47,7 +47,7 @@ export const LearningCentreView: React.FC = () => {
         publicLeaderboardOptIn: studentProfile.publicLeaderboardOptIn,
         phone: privateInfo?.phone,
         country: privateInfo?.country || 'Global',
-        email: privateInfo?.email || firebaseUser.email || '',
+        email: privateInfo?.email || firebaseUser.email || 'trader@example.com',
         completedLessonIds: [...completedIds, materialId],
       });
       setNotice('Lesson marked as completed.');
@@ -59,9 +59,20 @@ export const LearningCentreView: React.FC = () => {
   const handleAssignmentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser || !studentProfile || !activeMaterial) return;
-    setSubmitting(true);
     setNotice(null);
     setError(null);
+
+    if (activeMaterial.type === 'quiz' && activeMaterial.quizQuestions?.length) {
+      const unanswered = activeMaterial.quizQuestions.some(
+        (_q, idx) => quizAnswers[idx] === undefined
+      );
+      if (unanswered) {
+        setError('Please select an answer for every quiz question before submitting.');
+        return;
+      }
+    }
+
+    setSubmitting(true);
     try {
       let quizScore: number | undefined;
       if (activeMaterial.type === 'quiz' && activeMaterial.quizQuestions?.length) {
@@ -148,6 +159,9 @@ export const LearningCentreView: React.FC = () => {
                   onClick={() => {
                     setSelected(mat);
                     setNotice(null);
+                    setError(null);
+                    setQuizAnswers({});
+                    setResponseText('');
                   }}
                   className={`w-full p-3.5 rounded-lg border text-left transition-colors ${
                     isCurrent
