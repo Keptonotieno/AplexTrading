@@ -63,6 +63,7 @@ interface MentorshipContextValue {
   authError: string | null;
   authHelpUrl: string | null;
   clearAuthError: () => void;
+  reportAuthError: (message: string, helpUrl?: string | null) => void;
   isVerifiedAdmin: boolean;
   workspaceMode: 'student' | 'admin';
   setWorkspaceMode: (mode: 'student' | 'admin') => void;
@@ -133,6 +134,10 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const clearAuthError = useCallback(() => {
     setAuthError(null);
     setAuthHelpUrl(null);
+  }, []);
+  const reportAuthError = useCallback((message: string, helpUrl: string | null = null) => {
+    setAuthError(message);
+    setAuthHelpUrl(helpUrl);
   }, []);
 
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -854,6 +859,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (!firebaseUser || !firebaseUser.emailVerified || !studentProfile) return;
+    if (userAccount?.status === 'suspended' || studentProfile.status === 'suspended') return;
     syncLeaderboardEntry({
       userId: firebaseUser.uid,
       displayAlias: studentProfile.fullName,
@@ -862,7 +868,9 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
     }).catch(() => {});
   }, [
     firebaseUser,
+    userAccount?.status,
     studentProfile?.fullName,
+    studentProfile?.status,
     studentProfile?.publicLeaderboardOptIn,
     globalMetrics.closedTradesCount,
     globalMetrics.netPnl,
@@ -903,6 +911,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         authError,
         authHelpUrl,
         clearAuthError,
+        reportAuthError,
         isVerifiedAdmin,
         workspaceMode,
         setWorkspaceMode,

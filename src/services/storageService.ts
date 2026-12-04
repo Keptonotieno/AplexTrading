@@ -87,6 +87,12 @@ export async function uploadChartScreenshot(params: {
   const { file, userId, tradeId, stage } = params;
   await validateChartImageFile(file);
 
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== userId || !currentUser.emailVerified) {
+    throw new Error('A verified Firebase account session is required to upload chart screenshots.');
+  }
+  await currentUser.getIdToken(false).catch(() => {});
+
   const safeUid = userId.replace(/[^a-zA-Z0-9_-]/g, '');
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const safeOriginalName = (file.name || `chart.${ext}`)
@@ -108,7 +114,7 @@ export async function uploadChartScreenshot(params: {
     });
     const downloadUrl = await getDownloadURL(objectRef);
     return {
-      imageUrl: downloadUrl.slice(0, 500),
+      imageUrl: downloadUrl,
       fileName: safeOriginalName,
       mimeType: file.type,
       fileSize: file.size,
@@ -179,6 +185,19 @@ export function isFirebaseStorageUrl(url: string): boolean {
   );
 }
 
+export function extractFirebaseStorageObjectPath(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const match = parsed.pathname.match(/^\/v0\/b\/[^/]+\/o\/(.+)$/);
+    if (match) {
+      return decodeURIComponent(match[1]);
+    }
+  } catch {
+    // Not a standard HTTP Storage URL
+  }
+  return null;
+}
+
 export async function deleteStoredChartScreenshot(imageUrl?: string): Promise<void> {
   if (!imageUrl) return;
 
@@ -195,7 +214,9 @@ export async function deleteStoredChartScreenshot(imageUrl?: string): Promise<vo
 
   if (isFirebaseStorageUrl(imageUrl)) {
     try {
-      await deleteObject(ref(storage, imageUrl));
+      const objectPath = extractFirebaseStorageObjectPath(imageUrl);
+      const targetRef = objectPath ? ref(storage, objectPath) : ref(storage, imageUrl);
+      await deleteObject(targetRef);
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
       if (code !== 'storage/object-not-found') {

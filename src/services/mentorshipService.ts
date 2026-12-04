@@ -13,7 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { logAuditEvent, queueAuditLogInBatch } from '../lib/auditLogger';
-import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db, handleFirestoreError, isAllowedAdminEmail, OperationType } from '../lib/firebase';
 import { cleanPayload, generateSafeId, sanitizeSafeHttpUrl, truncateStr, tsNow } from '../lib/firestore-helpers';
 import {
   calculateRealizedTradeMetrics,
@@ -95,13 +95,15 @@ export async function syncAuthenticatedUserProfile(user: User): Promise<void> {
     const batch = writeBatch(db);
     let hasWrites = false;
 
+    const isAllowlistedAdmin = isAllowedAdminEmail(user.email);
+
     if (!userSnap.exists()) {
       batch.set(
         userRef,
         cleanPayload({
           uid: user.uid,
           displayName: googleDisplayName,
-          role: 'student',
+          role: isAllowlistedAdmin ? 'mentor' : 'student',
           status: 'active',
           publicLeaderboardOptIn: false,
           photoUrl: googlePhotoUrl,
@@ -118,12 +120,14 @@ export async function syncAuthenticatedUserProfile(user: User): Promise<void> {
           googleDisplayName &&
           existing.displayName !== googleDisplayName
       );
-      if (shouldSyncPhoto || shouldSyncName) {
+      const shouldSyncAdminRole = Boolean(isAllowlistedAdmin && existing.role !== 'mentor');
+      if (shouldSyncPhoto || shouldSyncName || shouldSyncAdminRole) {
         batch.update(
           userRef,
           cleanPayload({
             ...(shouldSyncName ? { displayName: googleDisplayName } : {}),
             ...(shouldSyncPhoto ? { photoUrl: googlePhotoUrl } : {}),
+            ...(shouldSyncAdminRole ? { role: 'mentor' } : {}),
             updatedAt: tsNow(),
           })
         );
@@ -195,6 +199,10 @@ export async function completeStudentOnboarding(params: {
   initialBalance: number;
   photoUrl?: string;
 }) {
+  if (!auth.currentUser || auth.currentUser.uid !== params.uid || !auth.currentUser.emailVerified) {
+    throw new Error('A verified Firebase session is required to complete onboarding.');
+  }
+
   const pendingSync = inFlightProfileSyncs.get(params.uid);
   if (pendingSync) {
     await pendingSync.catch(() => {});
@@ -213,6 +221,7 @@ export async function completeStudentOnboarding(params: {
   const rawPhoto = sanitizeSafeHttpUrl(params.photoUrl, 500);
   const safePhoto = rawPhoto && rawPhoto.startsWith('https://') ? rawPhoto : undefined;
   const accountId = generateSafeId('acct');
+  const defaultRole: UserRole = isAllowedAdminEmail(params.email) ? 'mentor' : 'student';
 
   if (existingUserSnap.exists()) {
     batch.update(
@@ -227,7 +236,7 @@ export async function completeStudentOnboarding(params: {
     const userDoc: Record<string, unknown> = cleanPayload({
       uid: params.uid,
       displayName: safeName,
-      role: 'student',
+      role: defaultRole,
       status: 'active',
       publicLeaderboardOptIn: false,
       photoUrl: safePhoto,

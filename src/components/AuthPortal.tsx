@@ -60,6 +60,7 @@ export const AuthPortal: React.FC = () => {
     authError,
     authHelpUrl,
     clearAuthError,
+    reportAuthError,
     theme,
     toggleTheme,
     logout,
@@ -153,18 +154,30 @@ export const AuthPortal: React.FC = () => {
 
       const cred = await signInWithPopup(auth, provider);
       if (mode === 'admin') {
+        if (!cred.user.emailVerified) {
+          if (typeof window !== 'undefined') sessionStorage.removeItem('fm_requested_admin');
+          reportAuthError(
+            'Your administrator email must be verified before entering the Admin Portal.'
+          );
+          await signOut(auth);
+          return;
+        }
         const authorized = await verifyAdminSession(cred.user);
         if (!authorized) {
-          sessionStorage.removeItem('fm_requested_admin');
-          await signOut(auth);
-          setError(
+          if (typeof window !== 'undefined') sessionStorage.removeItem('fm_requested_admin');
+          reportAuthError(
             'Access Denied: Only authorized Mentor / Administrator accounts can access the Admin Portal.'
           );
+          await signOut(auth);
+          return;
         }
       }
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
-      if (code === 'auth/popup-blocked') {
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-web-environment'
+      ) {
         try {
           await signInWithRedirect(auth, provider);
           return;
@@ -187,6 +200,11 @@ export const AuthPortal: React.FC = () => {
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      setError('Please enter both your email address and password.');
+      return;
+    }
     setBusy(true);
     setError(null);
     setProviderHelpUrl(null);
@@ -199,17 +217,23 @@ export const AuthPortal: React.FC = () => {
       } else if (typeof window !== 'undefined') {
         sessionStorage.removeItem('fm_requested_admin');
       }
-      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
       if (mode === 'admin') {
         if (!cred.user.emailVerified) {
-          setError('Your administrator email must be verified before entering the Admin Portal.');
+          if (typeof window !== 'undefined') sessionStorage.removeItem('fm_requested_admin');
+          reportAuthError(
+            'Your administrator email must be verified before entering the Admin Portal.'
+          );
           return;
         }
         const authorized = await verifyAdminSession(cred.user);
         if (!authorized) {
-          sessionStorage.removeItem('fm_requested_admin');
+          if (typeof window !== 'undefined') sessionStorage.removeItem('fm_requested_admin');
+          reportAuthError(
+            'Access Denied: This account does not hold verified Administrator privileges.'
+          );
           await signOut(auth);
-          setError('Access Denied: This account does not hold verified Administrator privileges.');
+          return;
         }
       }
     } catch (err: unknown) {
@@ -224,7 +248,9 @@ export const AuthPortal: React.FC = () => {
 
   const handleEmailRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || password.length < 6) {
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim();
+    if (!cleanName || !cleanEmail || password.length < 6) {
       setError('Please enter your full name, valid email, and a password of at least 6 characters.');
       return;
     }
@@ -235,8 +261,13 @@ export const AuthPortal: React.FC = () => {
     clearAuthError();
     try {
       await authPersistenceReady;
-      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      await updateProfile(cred.user, { displayName: fullName.trim() });
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('fm_requested_admin');
+      }
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      await updateProfile(cred.user, { displayName: cleanName });
+      await cred.user.reload().catch(() => {});
+      await cred.user.getIdToken(true).catch(() => {});
       try {
         await sendEmailVerification(cred.user);
         setNotice('Verification link sent to your email address. Please verify your email and click Continue.');

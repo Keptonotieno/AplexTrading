@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
-import { auth } from '../lib/firebase';
+import { getDownloadURL, ref } from 'firebase/storage';
+import { auth, storage } from '../lib/firebase';
 import { sanitizeSafeImageSrc } from '../lib/firestore-helpers';
+import { extractFirebaseStorageObjectPath, isFirebaseStorageUrl } from '../services/storageService';
 
 interface Props {
   src: string;
@@ -12,10 +14,14 @@ interface Props {
 export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }) => {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const retriedStorageRef = useRef(false);
 
   useEffect(() => {
     let active = true;
     let createdUrl: string | null = null;
+    retriedStorageRef.current = false;
+    setFailed(false);
+    setBlobUrl(null);
 
     async function load() {
       const safeSrc = sanitizeSafeImageSrc(src);
@@ -52,12 +58,31 @@ export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }
       }
     }
 
-    load();
+    void load();
     return () => {
       active = false;
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
   }, [src]);
+
+  const handleImageError = async () => {
+    if (!retriedStorageRef.current && isFirebaseStorageUrl(src) && auth.currentUser) {
+      retriedStorageRef.current = true;
+      try {
+        const objectPath = extractFirebaseStorageObjectPath(src);
+        const freshUrl = await getDownloadURL(objectPath ? ref(storage, objectPath) : ref(storage, src));
+        const safeFresh = sanitizeSafeImageSrc(freshUrl);
+        if (safeFresh) {
+          setBlobUrl(safeFresh);
+          setFailed(false);
+          return;
+        }
+      } catch {
+        // Fall through to unavailable placeholder
+      }
+    }
+    setFailed(true);
+  };
 
   if (failed) {
     return (
@@ -85,7 +110,7 @@ export const AuthenticatedImage: React.FC<Props> = ({ src, alt, className = '' }
       alt={alt}
       referrerPolicy="no-referrer"
       className={className}
-      onError={() => setFailed(true)}
+      onError={() => void handleImageError()}
     />
   );
 };

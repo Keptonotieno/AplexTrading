@@ -18,7 +18,17 @@ import { TradingJournal } from './components/student/TradingJournal';
 import { MentorshipProvider, useMentorship } from './context/MentorshipContext';
 
 function MentorshipAppContent() {
-  const { authReady, loadingData, firebaseUser, needsOnboarding, workspaceMode } = useMentorship();
+  const {
+    authReady,
+    loadingData,
+    firebaseUser,
+    userAccount,
+    studentProfile,
+    needsOnboarding,
+    isVerifiedAdmin,
+    workspaceMode,
+    logout,
+  } = useMentorship();
   const [studentTab, setStudentTab] = useState<StudentTab>('dashboard');
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
   const [quickTradeOpen, setQuickTradeOpen] = useState(false);
@@ -38,6 +48,32 @@ function MentorshipAppContent() {
 
   if (!firebaseUser || !firebaseUser.emailVerified || (needsOnboarding && workspaceMode !== 'admin')) {
     return <AuthPortal />;
+  }
+
+  const isSuspended =
+    !isVerifiedAdmin &&
+    (userAccount?.status === 'suspended' || studentProfile?.status === 'suspended');
+
+  if (isSuspended) {
+    return (
+      <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 space-y-4">
+          <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Workspace Access Suspended
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            Your mentorship workspace for <span className="font-medium">{firebaseUser.email}</span> is currently suspended by an administrator. Contact your lead mentor if you believe this is an error.
+          </p>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="w-full h-10 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-sm font-semibold transition-colors"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const renderStudentView = () => {
