@@ -404,3 +404,16 @@ export interface DailyTradingSummary {
   createdAt?: unknown;
   updatedAt?: unknown;
 }
+
+export interface MonthlyGoal {
+  id: string;
+  userId: string;
+  accountId?: string;
+  monthKey: string;
+  currency: TradingAccount['currency'];
+  targetProfitAmount: number;
+  targetGrowthPercent?: number;
+  notes?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}

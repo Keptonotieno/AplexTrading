@@ -515,6 +515,21 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidMonthlyGoal(data, goalId) {
+      return data.keys().hasAll(['id', 'userId', 'monthKey', 'currency', 'targetProfitAmount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'accountId', 'monthKey', 'currency', 'targetProfitAmount', 'targetGrowthPercent', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == goalId
+        && isValidId(data.userId)
+        && (!('accountId' in data) || isValidId(data.accountId))
+        && data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^\\d{4}-(0[1-9]|1[0-2])$')
+        && data.currency in ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF']
+        && data.targetProfitAmount is number && data.targetProfitAmount > 0 && data.targetProfitAmount <= 100000000
+        && (!('targetGrowthPercent' in data) || (data.targetGrowthPercent is number && data.targetGrowthPercent > 0 && data.targetGrowthPercent <= 10000))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // Collection Rules
     // =========================================================================
@@ -1017,6 +1032,39 @@ service cloud.firestore {
           )
         );
       allow delete: if isVerified() && isValidId(summaryId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // /monthlyGoals/{goalId}
+    match /monthlyGoals/{goalId} {
+      allow get: if isSignedIn() && isValidId(goalId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isBootstrappedAdminEmail());
+      allow create: if isVerified() && isValidId(goalId)
+        && isValidMonthlyGoal(incoming(), goalId)
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (!('accountId' in incoming()) || (
+          exists(/databases/$(database)/documents/tradingAccounts/$(incoming().accountId)) &&
+          get(/databases/$(database)/documents/tradingAccounts/$(incoming().accountId)).data.userId == request.auth.uid
+        ));
+      allow update: if isVerified() && isValidId(goalId)
+        && isValidMonthlyGoal(incoming(), goalId)
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (!('accountId' in incoming()) || (
+          exists(/databases/$(database)/documents/tradingAccounts/$(incoming().accountId)) &&
+          get(/databases/$(database)/documents/tradingAccounts/$(incoming().accountId)).data.userId == existing().userId
+        ))
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['accountId', 'monthKey', 'currency', 'targetProfitAmount', 'targetGrowthPercent', 'notes', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerified() && isValidId(goalId) && (existing().userId == request.auth.uid || isAdmin());
     }
   }
 }

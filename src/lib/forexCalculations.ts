@@ -1858,3 +1858,430 @@ export function evaluatePlannedSetupPrediction(params: {
     notes,
   };
 }
+
+export function getCurrentMonthKey(referenceDate = new Date()): string {
+  const y = referenceDate.getFullYear();
+  const m = String(referenceDate.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+export interface MonthlyGoalProgress {
+  monthKey: string;
+  targetProfitAmount: number;
+  realizedPnl: number;
+  progressPercent: number;
+  barPercent: number;
+  remainingAmount: number;
+  exceededAmount: number;
+  closedTradesCount: number;
+  winningTrades: number;
+  losingTrades: number;
+  winRate: number;
+  daysInMonth: number;
+  daysElapsed: number;
+  daysRemaining: number;
+  expectedPacePercent: number;
+  currentDailyPace: number;
+  requiredDailyPace: number;
+  statusLabel: 'Achieved' | 'On Pace' | 'In Progress' | 'Behind' | 'Drawdown';
+}
+
+export function computeMonthlyGoalProgress(params: {
+  monthKey: string;
+  targetProfitAmount: number;
+  trades: TradeRecord[];
+  accountId?: string;
+  referenceDate?: Date;
+}): MonthlyGoalProgress {
+  const { monthKey, targetProfitAmount, trades, accountId, referenceDate = new Date() } = params;
+  const safeTarget = Number.isFinite(targetProfitAmount) && targetProfitAmount > 0 ? targetProfitAmount : 0;
+
+  const closedForMonth = trades.filter((t) => {
+    if (t.status !== 'closed' || typeof t.netPnl !== 'number' || !Number.isFinite(t.netPnl)) {
+      return false;
+    }
+    if (accountId && accountId !== 'all' && t.accountId !== accountId) {
+      return false;
+    }
+    const tradeMonth = (t.closedAt || t.openedAt || '').slice(0, 7);
+    return tradeMonth === monthKey;
+  });
+
+  const realizedPnl = round2(closedForMonth.reduce((sum, t) => sum + (t.netPnl ?? 0), 0));
+  const winningTrades = closedForMonth.filter((t) => (t.netPnl ?? 0) > 0.005).length;
+  const losingTrades = closedForMonth.filter((t) => (t.netPnl ?? 0) < -0.005).length;
+  const winRate =
+    closedForMonth.length > 0 ? round2((winningTrades / closedForMonth.length) * 100) : 0;
+
+  const progressPercent =
+    safeTarget > 0 ? round2(Math.max(0, (realizedPnl / safeTarget) * 100)) : 0;
+  const barPercent = Math.max(0, Math.min(100, progressPercent));
+  const remainingAmount = safeTarget > 0 ? round2(Math.max(0, safeTarget - realizedPnl)) : 0;
+  const exceededAmount = safeTarget > 0 ? round2(Math.max(0, realizedPnl - safeTarget)) : 0;
+
+  const [yStr, mStr] = monthKey.split('-');
+  const year = Number(yStr) || referenceDate.getFullYear();
+  const monthIdx = (Number(mStr) || referenceDate.getMonth() + 1) - 1;
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const currentMonthKey = getCurrentMonthKey(referenceDate);
+
+  let daysElapsed = daysInMonth;
+  if (monthKey === currentMonthKey) {
+    daysElapsed = Math.min(daysInMonth, Math.max(1, referenceDate.getDate()));
+  } else if (monthKey > currentMonthKey) {
+    daysElapsed = 0;
+  }
+  const daysRemaining = Math.max(0, daysInMonth - daysElapsed);
+  const expectedPacePercent = daysInMonth > 0 ? round2((daysElapsed / daysInMonth) * 100) : 0;
+
+  const currentDailyPace = daysElapsed > 0 ? round2(realizedPnl / daysElapsed) : 0;
+  const requiredDailyPace =
+    remainingAmount > 0
+      ? daysRemaining > 0
+        ? round2(remainingAmount / daysRemaining)
+        : round2(remainingAmount)
+      : 0;
+
+  let statusLabel: MonthlyGoalProgress['statusLabel'] = 'In Progress';
+  if (safeTarget > 0 && realizedPnl >= safeTarget) {
+    statusLabel = 'Achieved';
+  } else if (realizedPnl < 0) {
+    statusLabel = 'Drawdown';
+  } else if (daysElapsed === 0 || (closedForMonth.length === 0 && daysElapsed <= 3)) {
+    statusLabel = 'In Progress';
+  } else if (safeTarget > 0 && progressPercent >= expectedPacePercent * 0.85) {
+    statusLabel = 'On Pace';
+  } else if (daysElapsed <= 3 && realizedPnl >= 0) {
+    statusLabel = 'In Progress';
+  } else {
+    statusLabel = 'Behind';
+  }
+
+  return {
+    monthKey,
+    targetProfitAmount: round2(safeTarget),
+    realizedPnl,
+    progressPercent,
+    barPercent,
+    remainingAmount,
+    exceededAmount,
+    closedTradesCount: closedForMonth.length,
+    winningTrades,
+    losingTrades,
+    winRate,
+    daysInMonth,
+    daysElapsed,
+    daysRemaining,
+    expectedPacePercent,
+    currentDailyPace,
+    requiredDailyPace,
+    statusLabel,
+  };
+}
+
+export interface WeeklySparklinePoint {
+  day: string;
+  dateKey: string;
+  shortDate: string;
+  dailyPnl: number;
+  cumulativePnl: number;
+  tradesCount: number;
+  wins: number;
+}
+
+export interface WeeklyPerformanceSummary {
+  weekOffset: number;
+  weekStartKey: string;
+  weekEndKey: string;
+  weekLabel: string;
+  isCurrentWeek: boolean;
+  closedTradesCount: number;
+  openTradesCount: number;
+  winningTrades: number;
+  losingTrades: number;
+  breakevenTrades: number;
+  winRate: number;
+  priorWinRate: number | null;
+  winRateDelta: number | null;
+  totalPnl: number;
+  priorTotalPnl: number;
+  pnlChangeVsPriorWeek: number;
+  weeklyReturnPercent: number;
+  openingWeeklyEquity: number;
+  profitFactor: number | null;
+  avgRMultiple: number | null;
+  bestTradePnl: number | null;
+  topInstrument: string | null;
+  complianceRate: number;
+  dailySeries: WeeklySparklinePoint[];
+  summaryNarrative: string;
+}
+
+function toLocalDateKey(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseTradeLocalDateKey(raw: string | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return toLocalDateKey(parsed);
+}
+
+export function computeWeeklyPerformanceSummary(params: {
+  trades: TradeRecord[];
+  accounts: TradingAccount[];
+  transactions: AccountTransaction[];
+  accountId?: string;
+  weekOffset?: number;
+  referenceDate?: Date;
+  currency?: string;
+}): WeeklyPerformanceSummary {
+  const {
+    trades,
+    accounts,
+    transactions,
+    accountId = 'all',
+    weekOffset = 0,
+    referenceDate = new Date(),
+    currency = 'USD',
+  } = params;
+
+  const base = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  );
+  const dow = base.getDay();
+  const diffToMonday = dow === 0 ? -6 : 1 - dow;
+  const weekStart = new Date(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate() + diffToMonday + weekOffset * 7
+  );
+  const weekEnd = new Date(
+    weekStart.getFullYear(),
+    weekStart.getMonth(),
+    weekStart.getDate() + 6
+  );
+
+  const prevWeekStart = new Date(
+    weekStart.getFullYear(),
+    weekStart.getMonth(),
+    weekStart.getDate() - 7
+  );
+  const prevWeekEnd = new Date(
+    weekStart.getFullYear(),
+    weekStart.getMonth(),
+    weekStart.getDate() - 1
+  );
+
+  const weekStartKey = toLocalDateKey(weekStart);
+  const weekEndKey = toLocalDateKey(weekEnd);
+  const prevWeekStartKey = toLocalDateKey(prevWeekStart);
+  const prevWeekEndKey = toLocalDateKey(prevWeekEnd);
+
+  const startFmt = weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const endFmt = weekEnd.toLocaleDateString('en-US', {
+    month: weekStart.getMonth() === weekEnd.getMonth() ? undefined : 'short',
+    day: 'numeric',
+  });
+  const weekLabel = `${startFmt} – ${endFmt}, ${weekEnd.getFullYear()}`;
+
+  const scopedTrades =
+    accountId && accountId !== 'all'
+      ? trades.filter((t) => t.accountId === accountId)
+      : trades;
+  const scopedAccounts =
+    accountId && accountId !== 'all'
+      ? accounts.filter((a) => a.id === accountId)
+      : accounts;
+  const scopedTransactions =
+    accountId && accountId !== 'all'
+      ? transactions.filter((tx) => tx.accountId === accountId)
+      : transactions;
+
+  const closedTrades = scopedTrades.filter(
+    (t) => t.status === 'closed' && typeof t.netPnl === 'number' && Number.isFinite(t.netPnl)
+  );
+  const openTradesCount = scopedTrades.filter((t) => t.status === 'open').length;
+
+  const initialCapital = scopedAccounts.reduce((s, a) => s + (a.initialBalance || 0), 0);
+  const preWeekTxNet = scopedTransactions.reduce((sum, tx) => {
+    const txKey = parseTradeLocalDateKey(tx.occurredAt);
+    if (!txKey || txKey >= weekStartKey) return sum;
+    return sum + (tx.type === 'deposit' ? tx.amount : -tx.amount);
+  }, 0);
+  const preWeekClosedPnl = closedTrades.reduce((sum, t) => {
+    const dk = parseTradeLocalDateKey(t.closedAt || t.openedAt);
+    if (!dk || dk >= weekStartKey) return sum;
+    return sum + (t.netPnl ?? 0);
+  }, 0);
+  const computedOpeningEquity = round2(initialCapital + preWeekTxNet + preWeekClosedPnl);
+  const openingWeeklyEquity = computedOpeningEquity > 0 ? computedOpeningEquity : round2(initialCapital);
+
+  const weekTrades: Array<TradeRecord & { _dateKey: string }> = [];
+  const prevWeekTrades: TradeRecord[] = [];
+
+  for (const t of closedTrades) {
+    const dk = parseTradeLocalDateKey(t.closedAt || t.openedAt);
+    if (!dk) continue;
+    if (dk >= weekStartKey && dk <= weekEndKey) {
+      weekTrades.push({ ...t, _dateKey: dk });
+    } else if (dk >= prevWeekStartKey && dk <= prevWeekEndKey) {
+      prevWeekTrades.push(t);
+    }
+  }
+
+  let winningTrades = 0;
+  let losingTrades = 0;
+  let breakevenTrades = 0;
+  let grossProfit = 0;
+  let grossLoss = 0;
+  let totalPnlRaw = 0;
+  let rSum = 0;
+  let rCount = 0;
+  let bestTradePnl: number | null = null;
+  const instMap = new Map<string, number>();
+
+  for (const t of weekTrades) {
+    const pnl = t.netPnl ?? 0;
+    totalPnlRaw += pnl;
+    if (bestTradePnl === null || pnl > bestTradePnl) {
+      bestTradePnl = round2(pnl);
+    }
+    instMap.set(t.instrument, (instMap.get(t.instrument) || 0) + pnl);
+
+    if (pnl > 0.005) {
+      winningTrades++;
+      grossProfit += pnl;
+    } else if (pnl < -0.005) {
+      losingTrades++;
+      grossLoss += Math.abs(pnl);
+    } else {
+      breakevenTrades++;
+    }
+
+    if (typeof t.rMultiple === 'number' && Number.isFinite(t.rMultiple)) {
+      rSum += t.rMultiple;
+      rCount++;
+    }
+  }
+
+  const totalPnl = round2(totalPnlRaw);
+  const winRate =
+    weekTrades.length > 0 ? round2((winningTrades / weekTrades.length) * 100) : 0;
+  const profitFactor =
+    grossLoss > 0 ? round2(grossProfit / grossLoss) : null;
+  const avgRMultiple = rCount > 0 ? round2(rSum / rCount) : null;
+
+  const sortedInst = Array.from(instMap.entries()).sort((a, b) => b[1] - a[1]);
+  const topInstrument = sortedInst.length > 0 ? sortedInst[0][0] : null;
+
+  const weekNonDraft = scopedTrades.filter((t) => {
+    if (t.status === 'draft') return false;
+    const dk = parseTradeLocalDateKey(t.closedAt || t.openedAt);
+    return dk !== null && dk >= weekStartKey && dk <= weekEndKey;
+  });
+  const compliantCount = weekNonDraft.filter((t) => !t.riskViolation).length;
+  const complianceRate =
+    weekNonDraft.length > 0 ? round2((compliantCount / weekNonDraft.length) * 100) : 100;
+
+  const priorTotalPnl = round2(
+    prevWeekTrades.reduce((sum, t) => sum + (t.netPnl ?? 0), 0)
+  );
+  const priorWins = prevWeekTrades.filter((t) => (t.netPnl ?? 0) > 0.005).length;
+  const priorWinRate =
+    prevWeekTrades.length > 0
+      ? round2((priorWins / prevWeekTrades.length) * 100)
+      : null;
+  const winRateDelta =
+    priorWinRate !== null && weekTrades.length > 0
+      ? round2(winRate - priorWinRate)
+      : null;
+  const pnlChangeVsPriorWeek = round2(totalPnl - priorTotalPnl);
+  const weeklyReturnPercent =
+    openingWeeklyEquity > 0 ? round2((totalPnl / openingWeeklyEquity) * 100) : 0;
+
+  // Build 7-day Mon..Sun daily cumulative series for the mini sparkline chart
+  const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const dayBuckets = new Map<string, { pnl: number; count: number; wins: number }>();
+  for (const t of weekTrades) {
+    const cur = dayBuckets.get(t._dateKey) || { pnl: 0, count: 0, wins: 0 };
+    const pnl = t.netPnl ?? 0;
+    cur.pnl += pnl;
+    cur.count += 1;
+    if (pnl > 0.005) cur.wins += 1;
+    dayBuckets.set(t._dateKey, cur);
+  }
+
+  let runningCumulative = 0;
+  const dailySeries: WeeklySparklinePoint[] = dayNames.map((dayLabel, idx) => {
+    const d = new Date(
+      weekStart.getFullYear(),
+      weekStart.getMonth(),
+      weekStart.getDate() + idx
+    );
+    const dateKey = toLocalDateKey(d);
+    const shortDate = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const bucket = dayBuckets.get(dateKey) || { pnl: 0, count: 0, wins: 0 };
+    const dailyPnl = round2(bucket.pnl);
+    runningCumulative = round2(runningCumulative + dailyPnl);
+    return {
+      day: dayLabel,
+      dateKey,
+      shortDate,
+      dailyPnl,
+      cumulativePnl: runningCumulative,
+      tradesCount: bucket.count,
+      wins: bucket.wins,
+    };
+  });
+
+  let summaryNarrative = '';
+  if (weekTrades.length === 0) {
+    summaryNarrative = `No closed trades logged for ${weekLabel}. Close or log executions in your journal to generate live weekly performance analytics.`;
+  } else {
+    const pnlText = formatCurrency(totalPnl, currency);
+    const deltaText =
+      prevWeekTrades.length > 0
+        ? ` (${pnlChangeVsPriorWeek >= 0 ? 'up' : 'down'} ${formatPlainCurrency(Math.abs(pnlChangeVsPriorWeek), currency)} vs prior week)`
+        : '';
+    summaryNarrative = `${winningTrades} win${winningTrades === 1 ? '' : 's'} across ${weekTrades.length} closed trade${weekTrades.length === 1 ? '' : 's'} (${winRate.toFixed(1)}% win rate) generating ${pnlText}${deltaText}, with ${complianceRate.toFixed(0)}% risk rule compliance.`;
+  }
+
+  return {
+    weekOffset,
+    weekStartKey,
+    weekEndKey,
+    weekLabel,
+    isCurrentWeek: weekOffset === 0,
+    closedTradesCount: weekTrades.length,
+    openTradesCount,
+    winningTrades,
+    losingTrades,
+    breakevenTrades,
+    winRate,
+    priorWinRate,
+    winRateDelta,
+    totalPnl,
+    priorTotalPnl,
+    pnlChangeVsPriorWeek,
+    weeklyReturnPercent,
+    openingWeeklyEquity,
+    profitFactor,
+    avgRMultiple,
+    bestTradePnl,
+    topInstrument,
+    complianceRate,
+    dailySeries,
+    summaryNarrative,
+  };
+}

@@ -35,6 +35,7 @@ import type {
   DailyTradingSummary,
   LearningMaterial,
   MentorReview,
+  MonthlyGoal,
   NotificationItem,
   PrivateUserInfo,
   PsychologyAssessment,
@@ -1739,5 +1740,104 @@ export async function deleteDailyTradingSummary(summary: DailyTradingSummary, ac
     await batch.commit();
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, `dailySummaries/${summary.id}`);
+  }
+}
+
+export async function saveMonthlyGoal(params: {
+  existingGoal?: MonthlyGoal;
+  userId: string;
+  accountId?: string;
+  monthKey: string;
+  currency: TradingAccount['currency'];
+  targetProfitAmount: number;
+  targetGrowthPercent?: number;
+  notes?: string;
+}): Promise<string> {
+  const {
+    existingGoal,
+    userId,
+    accountId,
+    monthKey,
+    currency,
+    targetProfitAmount,
+    targetGrowthPercent,
+    notes,
+  } = params;
+
+  const safeMonth = monthKey.trim().slice(0, 7);
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(safeMonth)) {
+    throw new Error('Select a valid calendar month (YYYY-MM).');
+  }
+
+  const safeTarget = round2(Number(targetProfitAmount));
+  if (!Number.isFinite(safeTarget) || safeTarget <= 0 || safeTarget > 100000000) {
+    throw new Error('Target profit must be greater than 0 and up to 100,000,000.');
+  }
+
+  let safeGrowth: number | undefined;
+  if (targetGrowthPercent !== undefined && Number.isFinite(targetGrowthPercent) && targetGrowthPercent > 0) {
+    if (targetGrowthPercent > 10000) {
+      throw new Error('Target growth percentage must not exceed 10,000%.');
+    }
+    safeGrowth = round2(targetGrowthPercent);
+  }
+
+  const safeNotes = notes && notes.trim() ? truncateStr(notes.trim(), 1000) : undefined;
+  const isEdit = Boolean(existingGoal);
+  const id = existingGoal ? existingGoal.id : generateSafeId('goal');
+
+  const batch = writeBatch(db);
+  const payload = cleanPayload({
+    id,
+    userId,
+    accountId: accountId && accountId !== 'all' ? truncateStr(accountId, 128) : undefined,
+    monthKey: safeMonth,
+    currency,
+    targetProfitAmount: safeTarget,
+    targetGrowthPercent: safeGrowth,
+    notes: safeNotes,
+    createdAt: existingGoal ? existingGoal.createdAt : tsNow(),
+    updatedAt: tsNow(),
+  });
+
+  batch.set(doc(db, 'monthlyGoals', id), payload);
+  queueAuditLogInBatch(batch, {
+    actorId: auth.currentUser?.uid || userId,
+    action: isEdit ? 'monthly_goal_updated' : 'monthly_goal_created',
+    targetType: 'monthlyGoal',
+    targetId: id,
+    details: `${isEdit ? 'Updated' : 'Set'} ${safeMonth} profit target: ${safeTarget.toFixed(2)} ${currency}${safeGrowth ? ` (${safeGrowth}%)` : ''}`,
+    changes:
+      isEdit && existingGoal
+        ? {
+            targetProfitAmount: { before: existingGoal.targetProfitAmount, after: safeTarget },
+            monthKey: { before: existingGoal.monthKey, after: safeMonth },
+          }
+        : undefined,
+  });
+
+  try {
+    await batch.commit();
+    return id;
+  } catch (err) {
+    handleFirestoreError(err, isEdit ? OperationType.UPDATE : OperationType.CREATE, `monthlyGoals/${id}`);
+  }
+}
+
+export async function deleteMonthlyGoal(goal: MonthlyGoal, actorId: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'monthlyGoals', goal.id));
+  queueAuditLogInBatch(batch, {
+    actorId,
+    action: 'monthly_goal_deleted',
+    targetType: 'monthlyGoal',
+    targetId: goal.id,
+    details: `Removed ${goal.monthKey} monthly profit goal (${goal.targetProfitAmount.toFixed(2)} ${goal.currency})`,
+  });
+
+  try {
+    await batch.commit();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `monthlyGoals/${goal.id}`);
   }
 }

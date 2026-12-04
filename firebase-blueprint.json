@@ -508,6 +508,24 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "summaryDate", "pair", "currency", "pnl", "notes", "createdAt", "updatedAt"]
+    },
+    "MonthlyGoal": {
+      "title": "MonthlyGoal",
+      "description": "Student-defined monthly profit target scoped by calendar month and optional trading account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF"] },
+        "targetProfitAmount": { "type": "number" },
+        "targetGrowthPercent": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "monthKey", "currency", "targetProfitAmount", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -610,6 +628,10 @@
     "/dailySummaries/{summaryId}": {
       "schema": { "$ref": "#/entities/DailyTradingSummary" },
       "description": "Student daily trading summaries capturing P&L, trading pair, and session notes directly from the dashboard."
+    },
+    "/monthlyGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/MonthlyGoal" },
+      "description": "Student monthly profit targets and growth goals tracked against closed trading performance."
     }
   }
 }

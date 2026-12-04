@@ -40,6 +40,7 @@ import type {
   LeaderboardEntry,
   LearningMaterial,
   MentorReview,
+  MonthlyGoal,
   NotificationItem,
   PrivateUserInfo,
   PsychologyAssessment,
@@ -89,6 +90,7 @@ interface MentorshipContextValue {
   myMentorReviews: MentorReview[];
   myAssignments: AssignmentSubmission[];
   dailySummaries: DailyTradingSummary[];
+  monthlyGoals: MonthlyGoal[];
   notifications: NotificationItem[];
   unreadNotificationsCount: number;
 
@@ -118,6 +120,7 @@ interface MentorshipContextValue {
   adminAllAssignments: AssignmentSubmission[];
   adminAllMentorReviews: MentorReview[];
   adminAllDailySummaries: DailyTradingSummary[];
+  adminAllMonthlyGoals: MonthlyGoal[];
   adminAuditLogs: AuditLog[];
 
   logout: () => Promise<void>;
@@ -176,6 +179,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const [myMentorReviews, setMyMentorReviews] = useState<MentorReview[]>([]);
   const [myAssignments, setMyAssignments] = useState<AssignmentSubmission[]>([]);
   const [dailySummaries, setDailySummaries] = useState<DailyTradingSummary[]>([]);
+  const [monthlyGoals, setMonthlyGoals] = useState<MonthlyGoal[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   // Shared programme state
@@ -207,6 +211,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const [adminAllAssignments, setAdminAllAssignments] = useState<AssignmentSubmission[]>([]);
   const [adminAllMentorReviews, setAdminAllMentorReviews] = useState<MentorReview[]>([]);
   const [adminAllDailySummaries, setAdminAllDailySummaries] = useState<DailyTradingSummary[]>([]);
+  const [adminAllMonthlyGoals, setAdminAllMonthlyGoals] = useState<MonthlyGoal[]>([]);
   const [adminAuditLogs, setAdminAuditLogs] = useState<AuditLog[]>([]);
   const autoRoutedAdminUidRef = useRef<string | null>(null);
   const syncedProfileUidRef = useRef<string | null>(null);
@@ -271,6 +276,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setMyMentorReviews([]);
         setMyAssignments([]);
         setDailySummaries([]);
+        setMonthlyGoals([]);
         setNotifications([]);
         setAdminUsers([]);
         setAdminProfiles([]);
@@ -286,6 +292,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setAdminAllAssignments([]);
         setAdminAllMentorReviews([]);
         setAdminAllDailySummaries([]);
+        setAdminAllMonthlyGoals([]);
         setAdminAuditLogs([]);
         setWorkspaceModeState('student');
         autoRoutedAdminUidRef.current = null;
@@ -580,6 +587,22 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
+        query(collection(db, 'monthlyGoals'), where('userId', '==', uid)),
+        (snap) => {
+          const list = snap.docs.map((d) => d.data() as MonthlyGoal);
+          list.sort((a, b) => {
+            const monthDiff = b.monthKey.localeCompare(a.monthKey);
+            if (monthDiff !== 0) return monthDiff;
+            return toIsoString(b.updatedAt).localeCompare(toIsoString(a.updatedAt));
+          });
+          setMonthlyGoals(list);
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'monthlyGoals')
+      )
+    );
+
+    unsubs.push(
+      onSnapshot(
         query(collection(db, 'notifications'), where('recipientId', '==', uid)),
         (snap) => setNotifications(snap.docs.map((d) => d.data() as NotificationItem)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'notifications')
@@ -669,6 +692,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
       setAdminAllAssignments([]);
       setAdminAllMentorReviews([]);
       setAdminAllDailySummaries([]);
+      setAdminAllMonthlyGoals([]);
       setAdminAuditLogs([]);
       return;
     }
@@ -779,6 +803,17 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
           setAdminAllDailySummaries(list);
         },
         (err) => handleFirestoreError(err, OperationType.LIST, 'dailySummaries')
+      )
+    );
+    unsubs.push(
+      onSnapshot(
+        collection(db, 'monthlyGoals'),
+        (snap) => {
+          const list = snap.docs.map((d) => d.data() as MonthlyGoal);
+          list.sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+          setAdminAllMonthlyGoals(list);
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'monthlyGoals')
       )
     );
     unsubs.push(
@@ -935,6 +970,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         myMentorReviews,
         myAssignments,
         dailySummaries,
+        monthlyGoals,
         notifications,
         unreadNotificationsCount,
         riskPolicy,
@@ -958,6 +994,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         adminAllAssignments,
         adminAllMentorReviews,
         adminAllDailySummaries,
+        adminAllMonthlyGoals,
         adminAuditLogs,
         logout,
       }}

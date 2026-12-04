@@ -37,6 +37,7 @@ export const AdminActivityView: React.FC = () => {
     adminAllTradeReviews,
     adminAllMentorReviews,
     adminAllDailySummaries,
+    adminAllMonthlyGoals,
     challengeCycles,
   } = useMentorship();
 
@@ -64,6 +65,7 @@ export const AdminActivityView: React.FC = () => {
         mentorReviews: adminAllMentorReviews,
         cycles: challengeCycles,
         dailySummaries: adminAllDailySummaries,
+        monthlyGoals: adminAllMonthlyGoals,
       }),
     [
       adminProfiles,
@@ -81,6 +83,7 @@ export const AdminActivityView: React.FC = () => {
       adminAllTradeReviews,
       adminAllMentorReviews,
       adminAllDailySummaries,
+      adminAllMonthlyGoals,
       challengeCycles,
     ]
   );

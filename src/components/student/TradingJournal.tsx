@@ -3,24 +3,38 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  CheckCircle2,
   Download,
   Edit3,
+  FileSpreadsheet,
+  FileText,
   History,
+  Loader2,
   Plus,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
-import { exportTradesToCsv } from '../../lib/exporters';
+import { exportTradesToCsv, exportTradingJournalPdf } from '../../lib/exporters';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import { formatCurrency, INSTRUMENT_SPECS, STRATEGY_OPTIONS } from '../../lib/forexCalculations';
 import { deleteDraftTrade } from '../../services/mentorshipService';
-import type { TradeRecord } from '../../types/domain';
+import type { TradeRecord, TradingAccount } from '../../types/domain';
 import { TradeModal } from './TradeModal';
 
 export const TradingJournal: React.FC = () => {
-  const { trades, tradeEditLogs, activeAccountId, activeAccount, challengeCycles, tradeReviews } =
-    useMentorship();
+  const {
+    trades,
+    tradeEditLogs,
+    tradingAccounts,
+    activeAccountId,
+    activeAccount,
+    challengeCycles,
+    tradeReviews,
+    studentProfile,
+    userAccount,
+  } = useMentorship();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTrade, setEditingTrade] = useState<TradeRecord | null>(null);
@@ -28,6 +42,15 @@ export const TradingJournal: React.FC = () => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const [exportPanelOpen, setExportPanelOpen] = useState(false);
+  const [exportScope, setExportScope] = useState<'filtered' | 'all'>('filtered');
+  const [includeNotesInPdf, setIncludeNotesInPdf] = useState(true);
+  const [exportBusy, setExportBusy] = useState<'csv' | 'pdf' | null>(null);
+  const [exportFeedback, setExportFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const handleDeleteDraft = async (tradeId: string) => {
     setDeletingId(tradeId);
@@ -52,6 +75,22 @@ export const TradingJournal: React.FC = () => {
   const [cycleFilter, setCycleFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+
+  const accountMap = useMemo(() => {
+    const map = new Map<string, TradingAccount>();
+    tradingAccounts.forEach((acc) => map.set(acc.id, acc));
+    return map;
+  }, [tradingAccounts]);
+
+  const hasActiveFilters = Boolean(
+    dateFrom ||
+      dateTo ||
+      statusFilter !== 'all' ||
+      instrumentFilter !== 'all' ||
+      strategyFilter !== 'all' ||
+      cycleFilter !== 'all' ||
+      search.trim()
+  );
 
   const filtered = useMemo(() => {
     return trades.filter((t) => {
@@ -102,10 +141,94 @@ export const TradingJournal: React.FC = () => {
   );
 
   const currency = activeAccount?.currency || 'USD';
+  const studentDisplayName = studentProfile?.fullName || userAccount?.displayName || 'Trader';
+
+  const exportTargetTrades = exportScope === 'all' ? trades : filtered;
+
+  const buildFilterSummary = (): string => {
+    if (exportScope === 'all') {
+      return `Complete Trade History (${trades.length} records across ${Math.max(1, tradingAccounts.length)} account${tradingAccounts.length === 1 ? '' : 's'})`;
+    }
+    const parts: string[] = [];
+    if (activeAccount) parts.push(`Account: ${activeAccount.name}`);
+    if (statusFilter !== 'all') parts.push(`Status: ${statusFilter}`);
+    if (instrumentFilter !== 'all') parts.push(`Pair: ${instrumentFilter}`);
+    if (strategyFilter !== 'all') parts.push(`Strategy: ${strategyFilter}`);
+    if (cycleFilter !== 'all') {
+      const cycleTitle = challengeCycles.find((c) => c.id === cycleFilter)?.title;
+      if (cycleTitle) parts.push(`Cycle: ${cycleTitle}`);
+    }
+    if (dateFrom || dateTo) parts.push(`Dates: ${dateFrom || '...'} to ${dateTo || '...'}`);
+    if (search.trim()) parts.push(`Search: "${search.trim()}"`);
+    return parts.length > 0 ? parts.join(' · ') : `All Visible Trades (${filtered.length} records)`;
+  };
+
+  const handleExport = (format: 'csv' | 'pdf') => {
+    if (exportTargetTrades.length === 0) {
+      setExportFeedback({
+        type: 'error',
+        message: 'No trade records match the selected backup scope.',
+      });
+      return;
+    }
+
+    setExportBusy(format);
+    setExportFeedback(null);
+
+    const scopeSlug = exportScope === 'all' ? 'full-history' : 'filtered-view';
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    window.setTimeout(() => {
+      try {
+        if (format === 'csv') {
+          const result = exportTradesToCsv(exportTargetTrades, {
+            fileName: `trading-journal-${scopeSlug}-${stamp}.csv`,
+            accounts: tradingAccounts,
+          });
+          setExportFeedback({
+            type: 'success',
+            message: `Downloaded CSV backup with ${result.count} trade${result.count === 1 ? '' : 's'} (${result.fileName}).`,
+          });
+        } else {
+          const scopeLabel =
+            exportScope === 'all'
+              ? `All Accounts (${Math.max(1, tradingAccounts.length)})`
+              : activeAccount
+              ? `${activeAccount.name} (${activeAccount.currency})`
+              : 'All Accounts';
+
+          const result = exportTradingJournalPdf({
+            trades: exportTargetTrades,
+            accounts: tradingAccounts,
+            studentName: studentDisplayName,
+            scopeLabel,
+            filterSummary: buildFilterSummary(),
+            currency,
+            includeNotes: includeNotesInPdf,
+            fileName: `trading-journal-${scopeSlug}-${stamp}.pdf`,
+          });
+          setExportFeedback({
+            type: 'success',
+            message: `Downloaded PDF backup with ${result.count} trade${result.count === 1 ? '' : 's'} (${result.fileName}).`,
+          });
+        }
+      } catch (err: unknown) {
+        setExportFeedback({
+          type: 'error',
+          message:
+            err instanceof Error
+              ? err.message
+              : 'Unable to generate your journal backup. Please try again.',
+        });
+      } finally {
+        setExportBusy(null);
+      }
+    }, 30);
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Trading Journal
@@ -115,15 +238,23 @@ export const TradingJournal: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => exportTradesToCsv(filtered)}
-            disabled={filtered.length === 0}
-            className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
+            onClick={() => {
+              setExportPanelOpen((prev) => !prev);
+              setExportFeedback(null);
+            }}
+            disabled={trades.length === 0}
+            aria-expanded={exportPanelOpen}
+            className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 ${
+              exportPanelOpen
+                ? 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27]'
+            }`}
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
-            Export CSV
+            Export Backup
           </button>
           <button
             type="button"
@@ -131,13 +262,142 @@ export const TradingJournal: React.FC = () => {
               setEditingTrade(null);
               setModalOpen(true);
             }}
-            className="h-9 inline-flex items-center gap-1.5 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
             Add New Trade
           </button>
         </div>
       </div>
+
+      {/* Offline Backup Panel */}
+      {exportPanelOpen && (
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Offline Journal Backup (CSV & PDF)
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Save a portable spreadsheet or formatted multi-page PDF copy of your trade history and notes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExportPanelOpen(false)}
+              aria-label="Close export panel"
+              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#1B1F27] transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-1">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                Backup Scope
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setExportScope('filtered')}
+                  className={`min-h-[44px] px-3.5 py-2.5 rounded-lg border text-left transition-colors ${
+                    exportScope === 'filtered'
+                      ? 'border-blue-500/60 bg-blue-500/10 text-zinc-900 dark:text-zinc-100'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
+                  }`}
+                >
+                  <div className="text-xs font-semibold">Current Filtered View</div>
+                  <div className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    {filtered.length} {filtered.length === 1 ? 'record' : 'records'}
+                    {activeAccount ? ` · ${activeAccount.name}` : ''}
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExportScope('all')}
+                  className={`min-h-[44px] px-3.5 py-2.5 rounded-lg border text-left transition-colors ${
+                    exportScope === 'all'
+                      ? 'border-blue-500/60 bg-blue-500/10 text-zinc-900 dark:text-zinc-100'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
+                  }`}
+                >
+                  <div className="text-xs font-semibold">Full Trade History</div>
+                  <div className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    {trades.length} {trades.length === 1 ? 'record' : 'records'} · All accounts
+                  </div>
+                </button>
+              </div>
+
+              <label className="inline-flex items-center gap-2.5 cursor-pointer pt-1 text-xs text-zinc-700 dark:text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={includeNotesInPdf}
+                  onChange={(e) => setIncludeNotesInPdf(e.target.checked)}
+                  className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
+                />
+                <span>Include entry/exit justifications, observations &amp; lessons learned in PDF</span>
+              </label>
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2.5 lg:pt-5">
+              <button
+                type="button"
+                onClick={() => handleExport('csv')}
+                disabled={exportBusy !== null || exportTargetTrades.length === 0}
+                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#0B0D10] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap transition-colors"
+              >
+                {exportBusy === 'csv' ? (
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                ) : (
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                )}
+                {exportBusy === 'csv' ? 'Preparing CSV...' : 'Download CSV (.csv)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExport('pdf')}
+                disabled={exportBusy !== null || exportTargetTrades.length === 0}
+                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 whitespace-nowrap transition-colors"
+              >
+                {exportBusy === 'pdf' ? (
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                ) : (
+                  <FileText className="w-4 h-4 shrink-0" />
+                )}
+                {exportBusy === 'pdf' ? 'Generating PDF...' : 'Download PDF (.pdf)'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {exportFeedback && (
+        <div
+          role="status"
+          className={`p-3.5 rounded-lg border text-xs flex items-center justify-between gap-3 ${
+            exportFeedback.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+              : 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2 min-w-0">
+            {exportFeedback.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            )}
+            <span className="break-words">{exportFeedback.message}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setExportFeedback(null)}
+            className="text-[11px] font-medium hover:underline shrink-0 py-1 px-1.5"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Filters Toolbar */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3.5">
@@ -149,14 +409,14 @@ export const TradingJournal: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search pair, strategy, justification..."
-              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+              className="w-full h-10 pl-9 pr-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
             />
           </div>
           <select
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+            className="h-10 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
           >
             <option value="all">All Statuses</option>
             <option value="closed">Closed</option>
@@ -168,7 +428,7 @@ export const TradingJournal: React.FC = () => {
             aria-label="Filter by instrument"
             value={instrumentFilter}
             onChange={(e) => setInstrumentFilter(e.target.value)}
-            className="h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+            className="h-10 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
           >
             <option value="all">All Pairs</option>
             {Object.keys(INSTRUMENT_SPECS).map((sym) => (
@@ -181,7 +441,7 @@ export const TradingJournal: React.FC = () => {
             aria-label="Filter by strategy"
             value={strategyFilter}
             onChange={(e) => setStrategyFilter(e.target.value)}
-            className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+            className="h-10 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
           >
             <option value="all">All Strategies</option>
             {STRATEGY_OPTIONS.map((s) => (
@@ -194,7 +454,7 @@ export const TradingJournal: React.FC = () => {
             aria-label="Filter by challenge cycle"
             value={cycleFilter}
             onChange={(e) => setCycleFilter(e.target.value)}
-            className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+            className="h-10 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
           >
             <option value="all">All Cycles</option>
             {challengeCycles.map((c) => (
@@ -224,23 +484,28 @@ export const TradingJournal: React.FC = () => {
               className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
             />
           </div>
-          {(dateFrom || dateTo || statusFilter !== 'all' || instrumentFilter !== 'all' || strategyFilter !== 'all' || cycleFilter !== 'all' || search) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch('');
-                setStatusFilter('all');
-                setInstrumentFilter('all');
-                setStrategyFilter('all');
-                setCycleFilter('all');
-                setDateFrom('');
-                setDateTo('');
-              }}
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
-            >
-              Reset Filters
-            </button>
-          )}
+          <div className="flex items-center gap-3 ml-auto">
+            <span className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
+              Showing {filtered.length} of {trades.length} records
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setStatusFilter('all');
+                  setInstrumentFilter('all');
+                  setStrategyFilter('all');
+                  setCycleFilter('all');
+                  setDateFrom('');
+                  setDateTo('');
+                }}
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 py-1"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -257,10 +522,10 @@ export const TradingJournal: React.FC = () => {
         </div>
       )}
 
-      {/* Trades Table */}
+      {/* Trades Ledger (Responsive Mobile Cards + Desktop Table) */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
+          <div className="p-8 sm:p-12 text-center space-y-3">
             <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
               No trading records match your current filters
             </p>
@@ -273,123 +538,133 @@ export const TradingJournal: React.FC = () => {
                 setEditingTrade(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700"
             >
               <Plus className="w-3.5 h-3.5" />
               Log Trade Record
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-[#0B0D10]">
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-3">Pair</th>
-                  <th className="py-3 px-3">Direction</th>
-                  <th className="py-3 px-3 text-right">Entry</th>
-                  <th className="py-3 px-3 text-right">SL / TP</th>
-                  <th className="py-3 px-3 text-right">Lots</th>
-                  <th className="py-3 px-3 text-right">Risk %</th>
-                  <th className="py-3 px-3 text-right">R-Mult</th>
-                  <th className="py-3 px-3 text-right">Net P/L</th>
-                  <th className="py-3 px-3">Strategy</th>
-                  <th className="py-3 px-3">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70 text-xs">
-                {filtered.map((t) => {
-                  const isBuy = t.direction === 'BUY';
-                  return (
-                    <tr
-                      key={t.id}
-                      onClick={() => setSelectedTrade(t)}
-                      className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
-                    >
-                      <td className="py-3 px-4 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                        {formatFirestoreDate(t.openedAt)}
-                      </td>
-                      <td className="py-3 px-3 font-mono font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5">
-                          {t.instrument}
+          <>
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800">
+              {filtered.map((t) => {
+                const isBuy = t.direction === 'BUY';
+                const tradeCurrency = accountMap.get(t.accountId)?.currency || currency;
+                const tradeAccountName = accountMap.get(t.accountId)?.name;
+
+                return (
+                  <div
+                    key={t.id}
+                    onClick={() => setSelectedTrade(t)}
+                    className="p-4 space-y-3 hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            {t.instrument}
+                          </span>
                           {t.riskViolation && (
                             <span title="Risk policy threshold breached">
-                              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                              <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                             </span>
                           )}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1 font-medium ${
-                            isBuy ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                          <span
+                            className={`inline-flex items-center gap-0.5 text-xs font-semibold ${
+                              isBuy ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                            }`}
+                          >
+                            {isBuy ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
+                            {t.direction}
+                          </span>
+                          <span className="text-[11px] capitalize text-zinc-500 dark:text-zinc-400">
+                            · {t.status}
+                          </span>
+                        </div>
+                        <div className="text-xs text-zinc-600 dark:text-zinc-300 mt-0.5 truncate">
+                          {t.strategy}
+                          {tradeAccountName && activeAccountId === 'all' ? ` · ${tradeAccountName}` : ''}
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div
+                          className={`font-mono tabular-nums text-sm font-semibold ${
+                            t.netPnl === undefined
+                              ? 'text-zinc-400'
+                              : t.netPnl >= 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-red-600 dark:text-red-400'
                           }`}
                         >
-                          {isBuy ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
-                          {t.direction}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
-                        {t.entryPrice}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                        {t.stopLoss} / {t.takeProfit ?? '—'}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
-                        {t.lotSize.toFixed(2)}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
-                        {t.plannedRiskPercent.toFixed(1)}%
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
-                        {t.rMultiple !== undefined ? `${t.rMultiple}R` : '—'}
-                      </td>
-                      <td
-                        className={`py-3 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
-                          t.netPnl === undefined
-                            ? 'text-zinc-400'
-                            : t.netPnl >= 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-red-600 dark:text-red-400'
-                        }`}
+                          {t.netPnl !== undefined ? formatCurrency(t.netPnl, tradeCurrency) : '—'}
+                        </div>
+                        <div className="text-[11px] font-mono tabular-nums text-zinc-400 mt-0.5">
+                          {formatFirestoreDate(t.openedAt)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/70 text-[11px]">
+                      <div>
+                        <div className="text-zinc-400">Entry</div>
+                        <div className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 mt-0.5">
+                          {t.entryPrice}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-zinc-400">Lots</div>
+                        <div className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 mt-0.5">
+                          {t.lotSize.toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-zinc-400">Risk</div>
+                        <div className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 mt-0.5">
+                          {t.plannedRiskPercent.toFixed(1)}%
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-zinc-400">R-Mult</div>
+                        <div className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 mt-0.5">
+                          {t.rMultiple !== undefined ? `${t.rMultiple}R` : '—'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="flex items-center justify-between gap-2 pt-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTrade(t)}
+                        className="min-h-[36px] text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
                       >
-                        {t.netPnl !== undefined ? formatCurrency(t.netPnl, currency) : '—'}
-                      </td>
-                      <td className="py-3 px-3 text-zinc-600 dark:text-zinc-300 max-w-[190px]">
-                        <div className="truncate">{t.strategy}</div>
-                        {(t.timeframe || t.setupGrade) && (
-                          <div className="text-[11px] font-mono text-zinc-400 truncate">
-                            {[t.timeframe, t.setupGrade ? `Grade ${t.setupGrade}` : null].filter(Boolean).join(' · ')}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 capitalize text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
-                        {t.status}
-                      </td>
-                      <td
-                        className="py-3 px-4 text-right whitespace-nowrap"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                        View Notes &amp; Audit
+                      </button>
+
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => {
                             setEditingTrade(t);
                             setModalOpen(true);
                           }}
-                          className="p-1.5 rounded text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-                          title="Edit trade"
+                          className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27]"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
+                          Edit
                         </button>
                         {t.status === 'draft' &&
                           (confirmDeleteId === t.id ? (
-                            <span className="inline-flex items-center gap-1 ml-1">
+                            <span className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
                                 disabled={deletingId === t.id}
                                 onClick={() => void handleDeleteDraft(t.id)}
-                                className="px-2 py-1 rounded text-[11px] font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                                className="min-h-[36px] px-2.5 rounded-md text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
                               >
                                 {deletingId === t.id ? 'Deleting...' : 'Confirm'}
                               </button>
@@ -397,7 +672,7 @@ export const TradingJournal: React.FC = () => {
                                 type="button"
                                 disabled={deletingId === t.id}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1 rounded text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                                className="min-h-[36px] px-2 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                               >
                                 Cancel
                               </button>
@@ -409,19 +684,165 @@ export const TradingJournal: React.FC = () => {
                                 setDeleteError(null);
                                 setConfirmDeleteId(t.id);
                               }}
-                              className="p-1.5 rounded text-zinc-400 hover:text-red-500"
+                              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-red-500"
                               title="Delete draft"
+                              aria-label="Delete draft"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           ))}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Ledger Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-[#0B0D10]">
+                    <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-3">Pair</th>
+                    <th className="py-3 px-3">Direction</th>
+                    <th className="py-3 px-3 text-right">Entry</th>
+                    <th className="py-3 px-3 text-right">SL / TP</th>
+                    <th className="py-3 px-3 text-right">Lots</th>
+                    <th className="py-3 px-3 text-right">Risk %</th>
+                    <th className="py-3 px-3 text-right">R-Mult</th>
+                    <th className="py-3 px-3 text-right">Net P/L</th>
+                    <th className="py-3 px-3">Strategy</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70 text-xs">
+                  {filtered.map((t) => {
+                    const isBuy = t.direction === 'BUY';
+                    const tradeCurrency = accountMap.get(t.accountId)?.currency || currency;
+                    return (
+                      <tr
+                        key={t.id}
+                        onClick={() => setSelectedTrade(t)}
+                        className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
+                      >
+                        <td className="py-3 px-4 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                          {formatFirestoreDate(t.openedAt)}
+                        </td>
+                        <td className="py-3 px-3 font-mono font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5">
+                            {t.instrument}
+                            {t.riskViolation && (
+                              <span title="Risk policy threshold breached">
+                                <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1 font-medium ${
+                              isBuy ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                            }`}
+                          >
+                            {isBuy ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
+                            {t.direction}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
+                          {t.entryPrice}
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                          {t.stopLoss} / {t.takeProfit ?? '—'}
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
+                          {t.lotSize.toFixed(2)}
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
+                          {t.plannedRiskPercent.toFixed(1)}%
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
+                          {t.rMultiple !== undefined ? `${t.rMultiple}R` : '—'}
+                        </td>
+                        <td
+                          className={`py-3 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
+                            t.netPnl === undefined
+                              ? 'text-zinc-400'
+                              : t.netPnl >= 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-red-600 dark:text-red-400'
+                          }`}
+                        >
+                          {t.netPnl !== undefined ? formatCurrency(t.netPnl, tradeCurrency) : '—'}
+                        </td>
+                        <td className="py-3 px-3 text-zinc-600 dark:text-zinc-300 max-w-[190px]">
+                          <div className="truncate">{t.strategy}</div>
+                          {(t.timeframe || t.setupGrade) && (
+                            <div className="text-[11px] font-mono text-zinc-400 truncate">
+                              {[t.timeframe, t.setupGrade ? `Grade ${t.setupGrade}` : null].filter(Boolean).join(' · ')}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 capitalize text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
+                          {t.status}
+                        </td>
+                        <td
+                          className="py-3 px-4 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingTrade(t);
+                              setModalOpen(true);
+                            }}
+                            className="p-1.5 rounded text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                            title="Edit trade"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          {t.status === 'draft' &&
+                            (confirmDeleteId === t.id ? (
+                              <span className="inline-flex items-center gap-1 ml-1">
+                                <button
+                                  type="button"
+                                  disabled={deletingId === t.id}
+                                  onClick={() => void handleDeleteDraft(t.id)}
+                                  className="px-2 py-1 rounded text-[11px] font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                                >
+                                  {deletingId === t.id ? 'Deleting...' : 'Confirm'}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={deletingId === t.id}
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="px-2 py-1 rounded text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                                >
+                                  Cancel
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeleteError(null);
+                                  setConfirmDeleteId(t.id);
+                                }}
+                                className="p-1.5 rounded text-zinc-400 hover:text-red-500"
+                                title="Delete draft"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            ))}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -472,14 +893,33 @@ export const TradingJournal: React.FC = () => {
             <div className="py-3 lg:px-4">
               <div className="text-zinc-500 dark:text-zinc-400">Gross / Net P/L</div>
               <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 mt-1">
-                {selectedTrade.grossPnl !== undefined ? formatCurrency(selectedTrade.grossPnl, currency) : '—'} /{' '}
-                {selectedTrade.netPnl !== undefined ? formatCurrency(selectedTrade.netPnl, currency) : '—'}
+                {selectedTrade.grossPnl !== undefined
+                  ? formatCurrency(
+                      selectedTrade.grossPnl,
+                      accountMap.get(selectedTrade.accountId)?.currency || currency
+                    )
+                  : '—'}{' '}
+                /{' '}
+                {selectedTrade.netPnl !== undefined
+                  ? formatCurrency(
+                      selectedTrade.netPnl,
+                      accountMap.get(selectedTrade.accountId)?.currency || currency
+                    )
+                  : '—'}
               </div>
             </div>
             <div className="py-3 lg:px-4">
               <div className="text-zinc-500 dark:text-zinc-400">Fees (Comm / Swap)</div>
               <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 mt-1">
-                ${(selectedTrade.commission ?? 0).toFixed(2)} / ${(selectedTrade.swap ?? 0).toFixed(2)}
+                {formatCurrency(
+                  selectedTrade.commission ?? 0,
+                  accountMap.get(selectedTrade.accountId)?.currency || currency
+                )}{' '}
+                /{' '}
+                {formatCurrency(
+                  selectedTrade.swap ?? 0,
+                  accountMap.get(selectedTrade.accountId)?.currency || currency
+                )}
               </div>
             </div>
             <div className="py-3 lg:pl-4">

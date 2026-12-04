@@ -33,6 +33,8 @@ import {
 } from '../../lib/forexCalculations';
 import type { StudentTab } from '../AppShell';
 import { DailyTradingSummaryCard } from './DailyTradingSummaryCard';
+import { MonthlyGoalCard } from './MonthlyGoalCard';
+import { WeeklySummaryCard } from './WeeklySummaryCard';
 
 interface Props {
   onNavigate: (tab: StudentTab) => void;
@@ -269,6 +271,12 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           </div>
         </div>
       </section>
+
+      {/* Weekly Performance Summary Card & Mini Sparkline */}
+      <WeeklySummaryCard onNavigate={onNavigate} />
+
+      {/* Monthly Profit Target & Progress Tracker */}
+      <MonthlyGoalCard />
 
       {/* Daily Trading Summary (Direct P&L, Pair & Notes Input) */}
       <DailyTradingSummaryCard />

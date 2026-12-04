@@ -52,6 +52,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
     adminAllAssignments,
     adminAllMentorReviews,
     adminAllDailySummaries,
+    adminAllMonthlyGoals,
     challengeCycles,
   } = useMentorship();
 
@@ -94,6 +95,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
         mentorReviews: adminAllMentorReviews,
         cycles: challengeCycles,
         dailySummaries: adminAllDailySummaries,
+        monthlyGoals: adminAllMonthlyGoals,
       }).slice(0, 10),
     [
       adminProfiles,
@@ -111,6 +113,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
       adminAllTradeReviews,
       adminAllMentorReviews,
       adminAllDailySummaries,
+      adminAllMonthlyGoals,
       challengeCycles,
     ]
   );
@@ -358,6 +361,7 @@ export const AdminStudentsView: React.FC = () => {
     adminAllTradeReviews,
     adminAllMentorReviews,
     adminAllDailySummaries,
+    adminAllMonthlyGoals,
     challengeCycles,
     systemSettings,
   } = useMentorship();
@@ -427,6 +431,7 @@ export const AdminStudentsView: React.FC = () => {
       mentorReviews: adminAllMentorReviews,
       cycles: challengeCycles,
       dailySummaries: adminAllDailySummaries,
+      monthlyGoals: adminAllMonthlyGoals,
     })
       .filter((item) => item.userId === selectedUid)
       .slice(0, 12);
@@ -447,6 +452,7 @@ export const AdminStudentsView: React.FC = () => {
     adminAllTradeReviews,
     adminAllMentorReviews,
     adminAllDailySummaries,
+    adminAllMonthlyGoals,
     challengeCycles,
   ]);
 
