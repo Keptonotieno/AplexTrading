@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Award, CheckCircle2, Megaphone, ShieldCheck, Users } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import { updateStudentProfile } from '../../services/mentorshipService';
@@ -100,8 +100,7 @@ export const CommunityView: React.FC = () => {
 
       {/* Scoring Methodology Banner */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-          <ShieldCheck className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+        <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
           Multi-Factor Scoring Methodology (Minimum {minTrades} closed trades required)
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800 pt-4 text-xs">
@@ -142,8 +141,7 @@ export const CommunityView: React.FC = () => {
         {/* Leaderboard Table */}
         <div className="lg:col-span-8 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Award className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Verified Community Leaderboard
             </h2>
             <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800">
@@ -172,8 +170,7 @@ export const CommunityView: React.FC = () => {
           </div>
 
           {ranked.length === 0 ? (
-            <div className="py-10 text-center space-y-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <Users className="w-7 h-7 mx-auto opacity-50" />
+            <div className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
               <p>
                 No opted-in students meet the {minTrades}-trade verification threshold yet.
               </p>
@@ -233,8 +230,7 @@ export const CommunityView: React.FC = () => {
 
         {/* Community Announcements & Mentorship Sessions */}
         <div className="lg:col-span-4 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Community Updates
           </h2>
 

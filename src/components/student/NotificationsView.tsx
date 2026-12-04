@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, Check, CheckCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import { markNotificationRead } from '../../services/mentorshipService';
@@ -88,9 +88,8 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
             type="button"
             disabled={markingAll || notifications.every((n) => n.read)}
             onClick={() => void markAllRead()}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center h-9 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
           >
-            <CheckCheck className="w-3.5 h-3.5 shrink-0" />
             {markingAll ? 'Updating...' : 'Mark All Read'}
           </button>
         </div>
@@ -104,8 +103,7 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
 
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl divide-y divide-zinc-100 dark:divide-zinc-800/70">
         {items.length === 0 ? (
-          <div className="p-12 text-center space-y-2.5 text-xs text-zinc-500 dark:text-zinc-400">
-            <Bell className="w-7 h-7 mx-auto opacity-50" />
+          <div className="p-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
             <p>No notifications in this view.</p>
           </div>
         ) : (

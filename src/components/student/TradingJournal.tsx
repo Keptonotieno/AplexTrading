@@ -6,9 +6,6 @@ import {
   CheckCircle2,
   Download,
   Edit3,
-  FileSpreadsheet,
-  FileText,
-  History,
   Loader2,
   Plus,
   Search,
@@ -347,10 +344,8 @@ export const TradingJournal: React.FC = () => {
                 disabled={exportBusy !== null || exportTargetTrades.length === 0}
                 className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#0B0D10] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap transition-colors"
               >
-                {exportBusy === 'csv' ? (
+                {exportBusy === 'csv' && (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                ) : (
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 )}
                 {exportBusy === 'csv' ? 'Preparing CSV...' : 'Download CSV (.csv)'}
               </button>
@@ -360,10 +355,8 @@ export const TradingJournal: React.FC = () => {
                 disabled={exportBusy !== null || exportTargetTrades.length === 0}
                 className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 whitespace-nowrap transition-colors"
               >
-                {exportBusy === 'pdf' ? (
+                {exportBusy === 'pdf' && (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                ) : (
-                  <FileText className="w-4 h-4 shrink-0" />
                 )}
                 {exportBusy === 'pdf' ? 'Generating PDF...' : 'Download PDF (.pdf)'}
               </button>
@@ -978,8 +971,7 @@ export const TradingJournal: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <div className="flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 mb-2">
-                  <History className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                <div className="font-semibold text-zinc-700 dark:text-zinc-200 mb-2">
                   Immutable Edit Audit Trail ({selectedLogs.length})
                 </div>
                 {selectedLogs.length === 0 ? (

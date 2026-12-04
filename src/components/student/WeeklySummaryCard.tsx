@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Activity,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
-  FileText,
 } from 'lucide-react';
 import {
   Area,
@@ -123,15 +121,12 @@ export const WeeklySummaryCard: React.FC<Props> = ({ onNavigate }) => {
       {/* Header + Week Selector + Generate Brief Trigger */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-            <h2
-              id="weekly-summary-heading"
-              className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
-            >
-              Weekly Performance Summary
-            </h2>
-          </div>
+          <h2
+            id="weekly-summary-heading"
+            className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            Weekly Performance Summary
+          </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
             {summary.weekLabel} <span aria-hidden="true">·</span>{' '}
             <span className="font-sans font-medium text-zinc-700 dark:text-zinc-200">
@@ -193,9 +188,8 @@ export const WeeklySummaryCard: React.FC<Props> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => setShowBrief((prev) => !prev)}
-            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+            className="h-9 inline-flex items-center px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
             {showBrief ? 'Hide Brief' : 'Generate Brief'}
           </button>
         </div>

@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Pencil,
   Plus,
-  Target,
   Trash2,
   X,
 } from 'lucide-react';
@@ -311,15 +310,12 @@ export const MonthlyGoalCard: React.FC = () => {
       {/* Header Row */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-            <h2
-              id="monthly-goal-heading"
-              className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
-            >
-              Monthly Profit Target
-            </h2>
-          </div>
+          <h2
+            id="monthly-goal-heading"
+            className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            Monthly Profit Target
+          </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Define monthly profit objectives and track realized closed-trade progress in real time · Scope:{' '}
             <span className="font-medium text-zinc-700 dark:text-zinc-200">{scopeLabel}</span>

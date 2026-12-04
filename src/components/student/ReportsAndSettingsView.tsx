@@ -3,12 +3,7 @@ import { sendPasswordResetEmail } from 'firebase/auth';
 import {
   AlertTriangle,
   CheckCircle2,
-  FileSpreadsheet,
-  FileText,
-  KeyRound,
   Loader2,
-  Shield,
-  UserCheck,
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import {
@@ -327,10 +322,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                   disabled={exportBusy !== null || backupTargetTrades.length === 0}
                   className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  {exportBusy === 'journal-csv' ? (
+                  {exportBusy === 'journal-csv' && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                  ) : (
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   )}
                   {exportBusy === 'journal-csv' ? 'Preparing CSV...' : 'Export Journal CSV'}
                 </button>
@@ -340,10 +333,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                   disabled={exportBusy !== null || backupTargetTrades.length === 0}
                   className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  {exportBusy === 'journal-pdf' ? (
+                  {exportBusy === 'journal-pdf' && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                  ) : (
-                    <FileText className="w-3.5 h-3.5 shrink-0" />
                   )}
                   {exportBusy === 'journal-pdf' ? 'Generating PDF...' : 'Export Journal PDF'}
                 </button>
@@ -415,10 +406,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                   disabled={exportBusy !== null}
                   className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  {exportBusy === 'performance-pdf' ? (
+                  {exportBusy === 'performance-pdf' && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                  ) : (
-                    <FileText className="w-3.5 h-3.5 shrink-0" />
                   )}
                   {exportBusy === 'performance-pdf' ? 'Generating PDF...' : 'Download Performance PDF'}
                 </button>
@@ -661,8 +650,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
 
           <div className="lg:col-span-4 space-y-5">
             <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs">
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                <Shield className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Account Security
               </h2>
               <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
@@ -674,8 +662,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-2">
                   <span className="text-zinc-500 dark:text-zinc-400">Email Verification</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
-                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
                     {firebaseUser?.emailVerified ? 'Verified' : 'Pending'}
                   </span>
                 </div>
@@ -694,9 +681,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
               <button
                 type="button"
                 onClick={handlePasswordRecovery}
-                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] font-medium whitespace-nowrap transition-colors"
+                className="w-full h-9 inline-flex items-center justify-center px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] font-medium whitespace-nowrap transition-colors"
               >
-                <KeyRound className="w-3.5 h-3.5 shrink-0" />
                 Send Password Reset Email
               </button>
             </div>

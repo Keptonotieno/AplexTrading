@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, Download, Search, Users } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import {
   ACTIVITY_CATEGORY_LABELS,
@@ -289,18 +289,16 @@ export const AdminActivityView: React.FC = () => {
       {/* Activity Table */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-            <span>Chronological User Activity Feed ({filteredActivities.length})</span>
+          <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Chronological User Activity Feed ({filteredActivities.length})
           </div>
           <div className="flex items-center gap-3">
             {userFilter !== 'all' && (
               <button
                 type="button"
                 onClick={() => setUserFilter('all')}
-                className="text-xs text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="text-xs text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
               >
-                <Users className="w-3.5 h-3.5" />
                 Show All Users
               </button>
             )}

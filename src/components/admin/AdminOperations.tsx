@@ -1,14 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
-  AlertTriangle,
   CheckCircle2,
   Eye,
-  MessageSquare,
   Search,
   Send,
-  ShieldCheck,
-  Users,
   X,
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
@@ -561,7 +556,6 @@ export const AdminStudentsView: React.FC = () => {
         <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden">
           {filtered.length === 0 ? (
             <div className="p-10 text-center text-xs text-zinc-500">
-              <Users className="w-7 h-7 mx-auto mb-2 opacity-50" />
               No students found matching filter.
             </div>
           ) : (
@@ -1077,8 +1071,7 @@ export const AdminReviewsView: React.FC = () => {
                 onSubmit={handleReviewSubmit}
                 className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-3.5 text-xs"
               >
-                <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                   Submit Mentor Critique
                 </div>
 
@@ -1337,8 +1330,7 @@ export const AdminRiskAndPsychView: React.FC = () => {
           onSubmit={handleSavePolicy}
           className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <div className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            <ShieldCheck className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <div className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Configure Programme Risk Rules
           </div>
           {saved && (
@@ -1442,8 +1434,7 @@ export const AdminRiskAndPsychView: React.FC = () => {
 
         <div className="lg:col-span-7 space-y-5">
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3">
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Cohort Risk Violations ({adminAllViolations.length})
             </h2>
             {adminAllViolations.length === 0 ? (
@@ -1471,8 +1462,7 @@ export const AdminRiskAndPsychView: React.FC = () => {
           </div>
 
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3">
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Student Psychology Check-Ins ({adminAllPsychology.length})
             </h2>
             {adminAllPsychology.length === 0 ? (

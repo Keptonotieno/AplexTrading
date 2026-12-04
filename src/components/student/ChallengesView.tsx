@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, CheckCircle2, Crown, ShieldAlert, Target, Trophy } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import {
   Area,
   CartesianGrid,
@@ -243,8 +243,7 @@ export const ChallengesView: React.FC = () => {
       )}
 
       {challengeCycles.length === 0 ? (
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-12 text-center space-y-2.5">
-          <Trophy className="w-8 h-8 text-zinc-400 mx-auto" />
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-12 text-center space-y-2">
           <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
             No challenge cycles created yet
           </p>
@@ -258,17 +257,14 @@ export const ChallengesView: React.FC = () => {
           {inspectedItem && (
             <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <Target className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <div>
-                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                      Interactive Challenge Monitor · {inspectedItem.cycle.title}
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      Day {inspectedItem.report.daysElapsed} of {inspectedItem.cycle.durationDays} ({inspectedItem.report.daysRemaining} days left) ·{' '}
-                      {inspectedItem.report.tradingDaysCount} active trading days
-                    </p>
-                  </div>
+                <div>
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                    Interactive Challenge Monitor · {inspectedItem.cycle.title}
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Day {inspectedItem.report.daysElapsed} of {inspectedItem.cycle.durationDays} ({inspectedItem.report.daysRemaining} days left) ·{' '}
+                    {inspectedItem.report.tradingDaysCount} active trading days
+                  </p>
                 </div>
                 <span
                   className={`text-xs font-semibold whitespace-nowrap shrink-0 ${stateTextStyle(
@@ -376,10 +372,13 @@ export const ChallengesView: React.FC = () => {
                   <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                     Target: {formatPlainCurrency(inspectedItem.report.targetBalance, inspectedItem.currency)}
                   </div>
-                  <div className="text-xs font-mono flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-                    {inspectedItem.report.ruleViolationsCount > 0 && (
-                      <ShieldAlert className="w-3 h-3 text-amber-500" />
-                    )}
+                  <div
+                    className={`text-xs font-mono ${
+                      inspectedItem.report.ruleViolationsCount > 0
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-zinc-500 dark:text-zinc-400'
+                    }`}
+                  >
                     {inspectedItem.report.ruleViolationsCount} risk breach
                     {inspectedItem.report.ruleViolationsCount === 1 ? '' : 'es'} · {inspectedItem.report.winRate}% WR
                   </div>
@@ -472,14 +471,10 @@ export const ChallengesView: React.FC = () => {
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <Crown className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                            {cycle.title}
-                          </h2>
-                        </div>
-                        <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 flex items-center gap-2">
-                          <Calendar className="w-3.5 h-3.5 shrink-0" />
+                        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          {cycle.title}
+                        </h2>
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-2">
                           <span className="font-mono whitespace-nowrap">
                             {cycle.startDate.slice(0, 10)} → {cycle.endDate.slice(0, 10)}
                           </span>

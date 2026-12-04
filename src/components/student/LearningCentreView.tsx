@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, ClipboardList, PlayCircle, Send } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import {
   submitAssignmentOrQuiz,
@@ -133,8 +133,7 @@ export const LearningCentreView: React.FC = () => {
       </div>
 
       {learningMaterials.length === 0 ? (
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-12 text-center space-y-2.5">
-          <BookOpen className="w-8 h-8 text-zinc-400 mx-auto" />
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-12 text-center space-y-2">
           <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
             No learning materials published yet
           </p>
@@ -232,9 +231,8 @@ export const LearningCentreView: React.FC = () => {
                 if (!safeVideoUrl) return null;
                 return (
                   <div className="border-y border-zinc-200 dark:border-zinc-800 py-3 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-200">
-                      <PlayCircle className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                      <span>Video Briefing Resource</span>
+                    <div className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      Video Briefing Resource
                     </div>
                     <a
                       href={safeVideoUrl}
@@ -260,8 +258,7 @@ export const LearningCentreView: React.FC = () => {
                   onSubmit={handleAssignmentSubmit}
                   className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-4"
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    <ClipboardList className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {activeMaterial.type === 'quiz' ? 'Module Knowledge Check' : 'Practical Exercise Submission'}
                   </div>
 
@@ -308,9 +305,8 @@ export const LearningCentreView: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 h-10 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white whitespace-nowrap shrink-0 transition-colors"
+                    className="inline-flex items-center h-10 px-4 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white whitespace-nowrap shrink-0 transition-colors"
                   >
-                    <Send className="w-3.5 h-3.5 shrink-0" />
                     {submitting ? 'Submitting...' : 'Submit for Review'}
                   </button>
                 </form>

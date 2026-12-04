@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, FileSpreadsheet, Megaphone, Settings, Trophy } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { exportPerformanceReportPdf } from '../../lib/exporters';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
@@ -143,8 +143,7 @@ export const AdminChallengesView: React.FC = () => {
           onSubmit={handleCreate}
           className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Create New Challenge Cycle
           </h2>
           {error && (
@@ -393,8 +392,7 @@ export const AdminLearningCmsView: React.FC = () => {
           onSubmit={handlePublish}
           className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Publish Learning Material
           </h2>
           {cmsError && (
@@ -722,8 +720,7 @@ export const AdminReportsView: React.FC = () => {
           onSubmit={handleGenerateReport}
           className="lg:col-span-6 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <FileSpreadsheet className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Generate Evaluation Report
           </h2>
           {reportError && (
@@ -958,8 +955,7 @@ export const AdminAnnouncementsView: React.FC = () => {
           onSubmit={handlePublish}
           className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Publish Announcement
           </h2>
           {announceError && (
@@ -1166,8 +1162,7 @@ export const AdminAuditAndSettingsView: React.FC = () => {
           onSubmit={handleSave}
           className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Settings className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Leaderboard & Scoring Weights (%)
           </h2>
           {saved && (

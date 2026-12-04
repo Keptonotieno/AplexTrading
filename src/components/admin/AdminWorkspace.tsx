@@ -1,5 +1,4 @@
 import React from 'react';
-import { ShieldAlert } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import type { AdminTab } from '../AppShell';
 import { AdminActivityView } from './AdminActivityView';
@@ -26,7 +25,6 @@ export const AdminWorkspace: React.FC<{
   if (!isVerifiedAdmin) {
     return (
       <div className="max-w-lg mx-auto my-12 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-red-500/30 rounded-xl p-6 space-y-4 text-center">
-        <ShieldAlert className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto" />
         <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
           Unauthorized Administrator Access Denied
         </h2>

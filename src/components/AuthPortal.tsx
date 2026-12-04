@@ -16,15 +16,10 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
-  Lock,
-  Mail,
   Moon,
   RefreshCw,
-  ShieldCheck,
   Sun,
-  UserPlus,
 } from 'lucide-react';
 import { auth, authPersistenceReady } from '../lib/firebase';
 import { formatFirebaseAuthError, verifyAdminSession } from '../lib/authHelpers';
@@ -39,7 +34,6 @@ import {
 import { completeStudentOnboarding } from '../services/mentorshipService';
 import type { StudentProfile, TradingAccount } from '../types/domain';
 import { useMentorship } from '../context/MentorshipContext';
-import { BrandMark } from './BrandMark';
 import { HeroTelemetryDisplay, LandingWorkbenchAndProof } from './HeroShowcase';
 
 type AuthMode = 'signin' | 'register' | 'reset' | 'admin';
@@ -371,14 +365,9 @@ export const AuthPortal: React.FC = () => {
     return (
       <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] p-6 sm:p-7 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0">
-              <Mail className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Verify Your Email</h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">{firebaseUser.email}</p>
-            </div>
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Verify Your Email</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{firebaseUser.email}</p>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
             To protect student trading journals and comply with security verification rules, please click the verification link sent to your inbox before accessing the platform.
@@ -468,16 +457,13 @@ export const AuthPortal: React.FC = () => {
       <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] flex items-center justify-center p-4 sm:p-6 md:p-8">
         <div className="max-w-2xl w-full bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.05),0_12px_32px_-8px_rgba(0,0,0,0.07)] p-5 sm:p-6 md:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200/80 dark:border-zinc-800 pb-4">
-            <div className="flex items-center gap-3">
-              <BrandMark size="lg" />
-              <div>
-                <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  Complete Your Mentorship Profile
-                </h1>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Signed in as {firebaseUser.email} · Broker-independent performance setup
-                </p>
-              </div>
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                Complete Your Mentorship Profile
+              </h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Signed in as {firebaseUser.email} · Broker-independent performance setup
+              </p>
             </div>
             <button
               type="button"
@@ -805,9 +791,8 @@ export const AuthPortal: React.FC = () => {
             setError(null);
             setNotice(null);
           }}
-          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
+          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
         >
-          <BrandMark size="md" className="transition-transform duration-150 group-hover:scale-[1.03] motion-reduce:transition-none" />
           <span className="text-[15px] font-bold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">
             Forex Mentorship
           </span>
@@ -1004,16 +989,13 @@ export const AuthPortal: React.FC = () => {
               </div>
             ) : (
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-200 flex items-start justify-between gap-3">
-                <div className="flex items-start gap-2.5">
-                  <Lock className="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-semibold text-zinc-900 dark:text-zinc-100">
-                      Administrator &amp; Mentor Portal Login
-                    </div>
-                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
-                      Restricted access. Sign in with your verified administrator credentials to enter the Mentor Command Console.
-                    </p>
+                <div>
+                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+                    Administrator &amp; Mentor Portal Login
                   </div>
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                    Restricted access. Sign in with your verified administrator credentials to enter the Mentor Command Console.
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -1178,11 +1160,7 @@ export const AuthPortal: React.FC = () => {
                   disabled={busy}
                   className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold shadow-[0_1px_2px_rgba(37,99,235,0.22)] active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
                 >
-                  {busy ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Lock className="w-4 h-4" />
-                  )}
+                  {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>{mode === 'admin' ? 'Sign In to Admin Portal' : 'Sign In with Email'}</span>
                   {!busy && (
                     <ArrowRight className="w-3.5 h-3.5 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
@@ -1263,11 +1241,7 @@ export const AuthPortal: React.FC = () => {
                   disabled={busy}
                   className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
                 >
-                  {busy ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <UserPlus className="w-4 h-4" />
-                  )}
+                  {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Create Student Account</span>
                 </button>
               </form>
@@ -1298,11 +1272,7 @@ export const AuthPortal: React.FC = () => {
                   disabled={busy}
                   className="group w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold active:scale-[0.99] transition-all duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-blue-600/30 motion-reduce:transition-none"
                 >
-                  {busy ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <KeyRound className="w-4 h-4" />
-                  )}
+                  {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Send Recovery Link</span>
                 </button>
               </form>
@@ -1324,15 +1294,12 @@ export const AuthPortal: React.FC = () => {
 
       {/* Quiet Institutional Footer */}
       <footer className="max-w-7xl w-full mx-auto pt-4 pb-1 border-t border-zinc-200/80 dark:border-zinc-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-        <div className="flex items-center gap-2.5">
-          <BrandMark size="sm" />
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-              Forex Mentorship
-            </span>
-            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
-            <span>Performance &amp; Risk Management Workspace</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+            Forex Mentorship
+          </span>
+          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
+          <span>Performance &amp; Risk Management Workspace</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Calculator, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import {
@@ -258,8 +258,7 @@ export const RiskManagementView: React.FC = () => {
         {/* Interactive Position Size Calculator */}
         <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Position Size & Lot Calculator
             </h2>
             {spec && (
@@ -432,8 +431,7 @@ export const RiskManagementView: React.FC = () => {
         {/* Programme Policy & Violation History */}
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-3">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               {riskPolicy.name}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -464,8 +462,7 @@ export const RiskManagementView: React.FC = () => {
           </div>
 
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-3">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Risk Violation Log ({riskViolations.length})
             </h2>
             {ackError && (

@@ -1,15 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
-  BrainCircuit,
   Check,
   CheckCircle2,
   Edit3,
   Eye,
-  ImagePlus,
-  Layers,
-  MessageSquare,
   Plus,
   Trash2,
   Upload,
@@ -396,13 +391,12 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setViewMode('gallery')}
-                className={`h-7 px-3 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                className={`h-7 px-3 text-xs font-medium rounded-md transition-colors inline-flex items-center whitespace-nowrap shrink-0 ${
                   viewMode === 'gallery'
                     ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5 shrink-0" />
                 All Charts ({screenshots.length})
               </button>
             </div>
@@ -425,9 +419,6 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
       {trades.length === 0 ? (
         <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 md:p-10 space-y-8">
           <div className="max-w-xl mx-auto text-center space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mx-auto">
-              <ImagePlus className="w-6 h-6 text-zinc-500 dark:text-zinc-400" />
-            </div>
             <h2 className="text-base md:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               {tradingAccounts.length === 0
                 ? 'Set up a trading account and log your first trade'
@@ -463,9 +454,8 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={() => onNavigate('journal')}
-                      className="inline-flex items-center gap-1.5 h-10 px-4 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center h-10 px-4 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0"
                     >
-                      <BookOpen className="w-4 h-4 shrink-0" />
                       Open Trading Journal
                     </button>
                   )}
@@ -532,7 +522,6 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
           {galleryShots.length === 0 ? (
             <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-10 text-center space-y-3">
-              <ImagePlus className="w-8 h-8 text-zinc-400 mx-auto" />
               <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                 {screenshots.length === 0
                   ? 'No chart screenshots uploaded yet'
@@ -941,7 +930,6 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
                   {filteredTradeShots.length === 0 ? (
                     <div className="py-8 text-center space-y-2 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl bg-zinc-50/50 dark:bg-[#0B0D10]/50 p-6">
-                      <ImagePlus className="w-7 h-7 text-zinc-400 mx-auto" />
                       <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
                         {tradeShots.length === 0
                           ? 'No chart screenshots attached to this trade yet.'
@@ -1072,9 +1060,8 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                         type="button"
                                         disabled={isAnalyzing}
                                         onClick={() => handleAnalyzeChart(shot)}
-                                        className="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#272D38] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                                        className="inline-flex items-center h-8 px-2.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#1F242D] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#272D38] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
                                       >
-                                        <BrainCircuit className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
                                         {isAnalyzing ? 'Analyzing Chart...' : 'Analyze Chart Setup'}
                                       </button>
                                       <button
@@ -1130,8 +1117,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                             {aiResult && (
                               <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13161B] space-y-3 text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="font-semibold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5">
-                                    <BrainCircuit className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                                     Chart Markup & Risk Alignment Review
                                   </span>
                                   <span
@@ -1190,8 +1176,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
                   {/* Mentor Trade Reviews */}
                   <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                      <MessageSquare className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                    <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                       Mentor Feedback & Evaluations ({reviewsForTrade.length})
                     </div>
                     {reviewsForTrade.length === 0 ? (

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Calculator, X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import {
   calculatePositionSizing,
@@ -578,8 +578,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
           {/* Live Automated Calculation Strip */}
           <div className="border-y border-zinc-200 dark:border-zinc-800 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-xs">
             <div>
-              <div className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-                <Calculator className="w-3.5 h-3.5 shrink-0" />
+              <div className="text-zinc-500 dark:text-zinc-400">
                 Stop Distance
               </div>
               <div className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">

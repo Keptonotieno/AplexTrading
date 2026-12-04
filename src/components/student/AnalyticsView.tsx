@@ -1,16 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Activity,
   ArrowDownLeft,
   ArrowUpRight,
-  BrainCircuit,
-  Calendar,
   ChevronLeft,
   ChevronRight,
-  GitCompare,
   Plus,
   SlidersHorizontal,
-  Wallet,
 } from 'lucide-react';
 import {
   Area,
@@ -475,12 +470,9 @@ export const AnalyticsView: React.FC = () => {
           {/* Historical Performance Comparisons */}
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <GitCompare className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                  Historical Performance Comparison
-                </h2>
-              </div>
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Historical Performance Comparison
+              </h2>
               <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
                 <button
                   type="button"
@@ -904,8 +896,7 @@ export const AnalyticsView: React.FC = () => {
             {/* Accounts List & Add Account */}
             <div className="lg:col-span-6 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 flex flex-col">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                  <Wallet className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                   Trading Accounts ({tradingAccounts.length})
                 </h2>
                 <button
@@ -1305,12 +1296,9 @@ export const AnalyticsView: React.FC = () => {
         <div className="space-y-5">
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                  Monthly Trading Calendar · {calendarGrid.monthLabel}
-                </h2>
-              </div>
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                Monthly Trading Calendar · {calendarGrid.monthLabel}
+              </h2>
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -1510,12 +1498,9 @@ export const AnalyticsView: React.FC = () => {
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <BrainCircuit className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                    Manual Record Reader & Forward Setup Prediction
-                  </h2>
-                </div>
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  Manual Record Reader & Forward Setup Prediction
+                </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
                   Reads every manually logged setup, entry justification, session, emotion tag, and outcome to forecast your highest-probability edge and surface deep AI pattern diagnostics.
                 </p>
@@ -1524,9 +1509,8 @@ export const AnalyticsView: React.FC = () => {
                 type="button"
                 onClick={handleRunAiPatternAnalysis}
                 disabled={aiLoading}
-                className="h-10 inline-flex items-center gap-2 px-4 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0"
+                className="h-10 inline-flex items-center justify-center px-4 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0"
               >
-                <Activity className="w-3.5 h-3.5 shrink-0" />
                 {aiLoading ? 'Running AI Pattern & Prediction Audit...' : 'Run Deep AI Pattern & Prediction'}
               </button>
             </div>
@@ -1601,7 +1585,6 @@ export const AnalyticsView: React.FC = () => {
 
           {!aiReport && !aiLoading && !aiError && (
             <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-10 text-center space-y-2.5">
-              <BrainCircuit className="w-8 h-8 text-zinc-400 dark:text-zinc-500 mx-auto" />
               <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                 AI Pattern & Prediction Engine Ready
               </p>

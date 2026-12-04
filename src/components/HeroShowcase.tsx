@@ -1,14 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  BarChart3,
-  CheckCircle2,
-  Eye,
-  Layers,
-  Lock,
-  ShieldCheck,
-  TrendingUp,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { DEFAULT_RISK_POLICY, DEFAULT_SYSTEM_SETTINGS } from '../lib/forexCalculations';
 
 export type HeroPreviewInstrument = 'EURUSD' | 'XAUUSD' | 'NAS100';
@@ -121,7 +112,6 @@ export const HeroTelemetryDisplay: React.FC = () => {
       {/* Top Instrument Selector Bar */}
       <div className="px-4 sm:px-5 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <TrendingUp className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
             Execution Preview
           </span>
@@ -888,13 +878,8 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           {/* Asymmetric Row 1: Wide (7) + Narrow (5) */}
           <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
-                  <Layers className="w-4 h-4" />
-                </div>
-                <span className="font-mono tabular-nums text-xs font-medium text-zinc-400 dark:text-zinc-500">
-                  01
-                </span>
+              <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                01
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                 Enroll From $10 Across Standard, Cent &amp; Custom Tiers
@@ -928,13 +913,8 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
 
           <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <span className="font-mono tabular-nums text-xs font-medium text-zinc-400 dark:text-zinc-500">
-                  02
-                </span>
+              <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                02
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                 Non-Custodial &amp; Broker-Independent
@@ -944,22 +924,16 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               </p>
             </div>
 
-            <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-              <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Private balances &amp; charts stay strictly confidential</span>
+            <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              Private balances &amp; charts stay strictly confidential
             </div>
           </div>
 
           {/* Asymmetric Row 2: Narrow (5) + Wide (7) */}
           <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
-                  <Eye className="w-4 h-4" />
-                </div>
-                <span className="font-mono tabular-nums text-xs font-medium text-zinc-400 dark:text-zinc-500">
-                  03
-                </span>
+              <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                03
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                 Chart Evidence &amp; Setup Tagging
@@ -976,13 +950,8 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
 
           <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
-                  <BarChart3 className="w-4 h-4" />
-                </div>
-                <span className="font-mono tabular-nums text-xs font-medium text-zinc-400 dark:text-zinc-500">
-                  04
-                </span>
+              <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                04
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                 Daily P&amp;L Summaries, Audit Trail &amp; Psychology Correlation
@@ -1054,9 +1023,8 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           {/* Conversion Footer Strip */}
           <div className="px-6 py-5 border-t border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>Ready to measure every trade with institutional precision?</span>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Ready to measure every trade with institutional precision?
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Open your student workspace in under two minutes with zero broker credentials required.

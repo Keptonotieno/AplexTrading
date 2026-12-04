@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
-  NotebookPen,
   Pencil,
   Search,
   Trash2,
@@ -245,15 +244,12 @@ export const DailyTradingSummaryCard: React.FC = () => {
       {/* Card Header + Unboxed Summary Telemetry */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <NotebookPen className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-            <h2
-              id="daily-summary-heading"
-              className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
-            >
-              Daily Trading Summary
-            </h2>
-          </div>
+          <h2
+            id="daily-summary-heading"
+            className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            Daily Trading Summary
+          </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Log realized P&amp;L, trading pair, and session notes directly from your dashboard
           </p>

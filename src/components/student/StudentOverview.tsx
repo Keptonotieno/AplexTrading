@@ -1,18 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Activity,
-  ArrowDown,
-  ArrowUp,
-  BarChart3,
-  BrainCircuit,
-  ClipboardCheck,
-  FileBarChart,
-  ImagePlus,
-  PlusCircle,
-  ShieldCheck,
-  TrendingUp,
-  Trophy,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import {
   Area,
   CartesianGrid,
@@ -177,9 +164,8 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           <button
             type="button"
             onClick={onOpenNewTrade}
-            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+            className="h-9 inline-flex items-center px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
-            <PlusCircle className="w-3.5 h-3.5 shrink-0" />
             Log Trade
           </button>
         </div>
@@ -187,88 +173,68 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
 
       {/* 4-Column KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <TrendingUp className="w-4 h-4" />
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1">
+          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Account Growth</div>
+          <div
+            className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${
+              metrics.accountGrowthPercent >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+            }`}
+          >
+            {metrics.accountGrowthPercent >= 0 ? '+' : ''}
+            {metrics.accountGrowthPercent.toFixed(1)}%
           </div>
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Account Growth</div>
-            <div
-              className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${
-                metrics.accountGrowthPercent >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
-              }`}
-            >
-              {metrics.accountGrowthPercent >= 0 ? '+' : ''}
-              {metrics.accountGrowthPercent.toFixed(1)}%
-            </div>
-            <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
-              {formatCurrency(metrics.netPnl, currency)}
-            </div>
+          <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
+            {formatCurrency(metrics.netPnl, currency)}
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <Trophy className="w-4 h-4" />
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1">
+          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Win Rate</div>
+          <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
+            {metrics.winRate.toFixed(1)}%
           </div>
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Win Rate</div>
-            <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
-              {metrics.winRate.toFixed(1)}%
-            </div>
-            <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
-              {metrics.winningTrades} / {metrics.closedTradesCount} Trades
-            </div>
+          <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
+            {metrics.winningTrades} / {metrics.closedTradesCount} Trades
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-4 h-4" />
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1">
+          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Risk Compliance</div>
+          <div className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${complianceTone}`}>
+            {metrics.riskComplianceRate.toFixed(0)}%
           </div>
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Risk Compliance</div>
-            <div className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${complianceTone}`}>
-              {metrics.riskComplianceRate.toFixed(0)}%
-            </div>
-            <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
-              <span className={`font-sans font-medium ${complianceTone}`}>{complianceLabel}</span> · Daily {metrics.dailyLossPercent.toFixed(1)}%/{riskPolicy.maxDailyLossPercent}%
-            </div>
+          <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
+            <span className={`font-sans font-medium ${complianceTone}`}>{complianceLabel}</span> · Daily {metrics.dailyLossPercent.toFixed(1)}%/{riskPolicy.maxDailyLossPercent}%
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-4 h-4" />
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1.5">
+          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Challenge Progress</div>
+          <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
+            {activeCycle ? `${cycleStats.percent}%` : '—'}
           </div>
-          <div className="flex-1 min-w-0 space-y-1">
-            <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Challenge Progress</div>
-            <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
-              {activeCycle ? `${cycleStats.percent}%` : '—'}
-            </div>
-            {activeCycle ? (
-              <div className="space-y-1.5">
-                <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                  <div
-                    className="h-full bg-blue-600 dark:bg-blue-500 rounded-full"
-                    style={{ width: `${cycleStats.percent}%` }}
-                  />
-                </div>
-                <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
-                  Day {cycleStats.day} / {cycleStats.total}
-                  {cycleStats.enrolled ? ` · ${cycleStats.growthPercent >= 0 ? '+' : ''}${cycleStats.growthPercent}%` : ''}
-                </div>
+          {activeCycle ? (
+            <div className="space-y-1.5">
+              <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full bg-blue-600 dark:bg-blue-500 rounded-full"
+                  style={{ width: `${cycleStats.percent}%` }}
+                />
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onNavigate('challenges')}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-              >
-                Explore Challenges →
-              </button>
-            )}
-          </div>
+              <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
+                Day {cycleStats.day} / {cycleStats.total}
+                {cycleStats.enrolled ? ` · ${cycleStats.growthPercent >= 0 ? '+' : ''}${cycleStats.growthPercent}%` : ''}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate('challenges')}
+              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap text-left"
+            >
+              Explore Challenges →
+            </button>
+          )}
         </div>
       </section>
 
@@ -373,7 +339,6 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg p-6">
-                <Activity className="w-7 h-7 text-zinc-400 mb-2" />
                 <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                   Your Equity Curve Appears Here
                 </p>
@@ -407,45 +372,37 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
               <button
                 type="button"
                 onClick={onOpenNewTrade}
-                className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
+                className="w-full h-11 flex items-center justify-between px-4 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
               >
-                <span className="w-8 h-8 rounded-lg bg-white dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center shrink-0">
-                  <PlusCircle className="w-4 h-4" />
-                </span>
                 <span>Add New Trade</span>
+                <span aria-hidden="true" className="text-zinc-400 text-xs">→</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('analysis')}
-                className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
+                className="w-full h-11 flex items-center justify-between px-4 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
               >
-                <span className="w-8 h-8 rounded-lg bg-white dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center shrink-0">
-                  <ImagePlus className="w-4 h-4" />
-                </span>
                 <span>Upload Screenshot</span>
+                <span aria-hidden="true" className="text-zinc-400 text-xs">→</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('psychology')}
-                className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
+                className="w-full h-11 flex items-center justify-between px-4 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
               >
-                <span className="w-8 h-8 rounded-lg bg-white dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center shrink-0">
-                  <ClipboardCheck className="w-4 h-4" />
-                </span>
                 <span>Take Assessment</span>
+                <span aria-hidden="true" className="text-zinc-400 text-xs">→</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
+                className="w-full h-11 flex items-center justify-between px-4 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] hover:bg-zinc-100 dark:hover:bg-[#1B1F27] border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-100 transition-colors text-left whitespace-nowrap"
               >
-                <span className="w-8 h-8 rounded-lg bg-white dark:bg-white/[0.06] border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center shrink-0">
-                  <FileBarChart className="w-4 h-4" />
-                </span>
                 <span>View Reports</span>
+                <span aria-hidden="true" className="text-zinc-400 text-xs">→</span>
               </button>
             </div>
           </div>
@@ -600,12 +557,9 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
         <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 flex flex-col justify-between space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <BrainCircuit className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                  Record Reader & Setup Prediction
-                </h2>
-              </div>
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                Record Reader & Setup Prediction
+              </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Learns directly from your manual trade entries & psychology logs · {recordInsights.readinessLabel}
               </p>

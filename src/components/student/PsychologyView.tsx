@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, Brain, CheckCircle2, Info } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import { formatCurrency, round2 } from '../../lib/forexCalculations';
@@ -230,8 +230,7 @@ export const PsychologyView: React.FC = () => {
         {/* Assessment Form */}
         <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Brain className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Log Psychology Assessment
             </h2>
             <div className="inline-flex h-9 items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 shrink-0">
@@ -477,10 +476,9 @@ export const PsychologyView: React.FC = () => {
                   {patterns.recommendations.map((rec, i) => (
                     <div
                       key={i}
-                      className="py-2.5 first:pt-0 last:pb-0 text-xs text-zinc-600 dark:text-zinc-300 flex items-start gap-2.5 leading-relaxed"
+                      className="py-2.5 first:pt-0 last:pb-0 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed"
                     >
-                      <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
-                      <span>{rec}</span>
+                      {rec}
                     </div>
                   ))}
                 </div>
@@ -519,12 +517,9 @@ export const PsychologyView: React.FC = () => {
 
       {/* Trade-Linked Behavioural & Mistake Impact Analysis */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            Trade-Linked Behavioural Impact Analysis
-          </h2>
-        </div>
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          Trade-Linked Behavioural Impact Analysis
+        </h2>
 
         {behaviouralCorrelation.totalClosed === 0 ? (
           <p className="text-xs text-zinc-500 dark:text-zinc-400 py-4">

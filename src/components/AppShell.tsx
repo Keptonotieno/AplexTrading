@@ -1,14 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
-  Award,
   BarChart2,
   Bell,
   BookOpen,
   ChevronDown,
   ClipboardList,
-  Crown,
   FileSpreadsheet,
+  Flag,
   Home,
   LogOut,
   Menu,
@@ -17,9 +16,7 @@ import {
   Settings,
   Shield,
   ShieldAlert,
-  ShieldCheck,
   Sun,
-  Trophy,
   Users,
   Wrench,
   X,
@@ -27,7 +24,6 @@ import {
 import { useMentorship } from '../context/MentorshipContext';
 import { formatAccountTypeLabel, formatPlainCurrency } from '../lib/forexCalculations';
 import { sanitizeSafeImageSrc } from '../lib/firestore-helpers';
-import { BrandMark } from './BrandMark';
 
 export type StudentTab =
   | 'dashboard'
@@ -216,7 +212,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     { id: 'risk', label: 'Risk Management', icon: Shield },
     { id: 'analysis', label: 'Trade Analysis', icon: Wrench },
     { id: 'learning', label: 'Learning Centre', icon: BookOpen },
-    { id: 'challenges', label: 'Challenges', icon: Trophy },
+    { id: 'challenges', label: 'Challenges', icon: Flag },
     { id: 'community', label: 'Community', icon: Users },
     {
       id: 'notifications',
@@ -237,7 +233,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     { id: 'students', label: 'Students & Profiles', icon: Users },
     { id: 'reviews', label: 'Journal & Chart Reviews', icon: Wrench },
     { id: 'risk_psych', label: 'Risk & Psychology', icon: ShieldAlert },
-    { id: 'challenges', label: 'Challenge Manager', icon: Trophy },
+    { id: 'challenges', label: 'Challenge Manager', icon: Flag },
     { id: 'learning_cms', label: 'Learning Centre CMS', icon: BookOpen },
     { id: 'reports', label: 'Weekly & Monthly Reports', icon: FileSpreadsheet },
     { id: 'announcements', label: 'Announcements', icon: Bell },
@@ -268,16 +264,13 @@ export const AppShell: React.FC<AppShellProps> = ({
               else setStudentTab('dashboard');
               setMobileOpen(false);
             }}
-            className="flex items-center gap-2.5 text-left"
+            className="text-left"
           >
-            <BrandMark size="md" />
-            <div>
-              <div className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight whitespace-nowrap">
-                Forex Mentorship
-              </div>
-              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                {workspaceMode === 'admin' ? 'Mentor Console' : 'Learn · Trade · Grow'}
-              </div>
+            <div className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight whitespace-nowrap">
+              Forex Mentorship
+            </div>
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+              {workspaceMode === 'admin' ? 'Mentor Console' : 'Learn · Trade · Grow'}
             </div>
           </button>
           <button
@@ -371,11 +364,8 @@ export const AppShell: React.FC<AppShellProps> = ({
       <div className="p-4 border-t border-zinc-200/80 dark:border-zinc-800/90">
         {workspaceMode === 'student' || !isVerifiedAdmin ? (
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
-            <div className="flex items-center gap-2">
-              <Crown className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
-              <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                {activeCycle ? activeCycle.title : cycleProgress.title}
-              </span>
+            <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+              {activeCycle ? activeCycle.title : cycleProgress.title}
             </div>
             {activeCycle ? (
               <>
@@ -563,13 +553,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                     ? 'Switch to Student View'
                     : 'Open Mentor & Admin Console'
                 }
-                className={`h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
+                className={`h-9 inline-flex items-center px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
                   workspaceMode === 'admin'
                     ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                     : 'bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-[#1B1F27]'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>{workspaceMode === 'admin' ? 'Admin Console' : 'Admin Dashboard'}</span>
               </button>
             )}
@@ -629,9 +618,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setStudentTab('reports');
                         setProfileMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-2 whitespace-nowrap"
+                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] whitespace-nowrap"
                     >
-                      <Award className="w-3.5 h-3.5 shrink-0" />
                       Performance Reports
                     </button>
                     <button
@@ -641,9 +629,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setStudentTab('psychology');
                         setProfileMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-2 whitespace-nowrap"
+                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] whitespace-nowrap"
                     >
-                      <Activity className="w-3.5 h-3.5 shrink-0" />
                       Psychology Assessments
                     </button>
                     <button
@@ -653,9 +640,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setStudentTab('settings');
                         setProfileMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-2 whitespace-nowrap"
+                      className="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04] whitespace-nowrap"
                     >
-                      <Settings className="w-3.5 h-3.5 shrink-0" />
                       Profile & Accounts
                     </button>
                     <div className="my-1 border-t border-zinc-200 dark:border-zinc-800" />
