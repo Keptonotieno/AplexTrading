@@ -16,7 +16,6 @@ export const CommunityView: React.FC = () => {
   const {
     firebaseUser,
     studentProfile,
-    privateInfo,
     leaderboardEntries,
     announcements,
     systemSettings,
@@ -47,9 +46,6 @@ export const CommunityView: React.FC = () => {
         preferredInstruments: studentProfile.preferredInstruments,
         brokerName: studentProfile.brokerName,
         publicLeaderboardOptIn: !optedIn,
-        phone: privateInfo?.phone,
-        country: privateInfo?.country || 'Global',
-        email: privateInfo?.email || firebaseUser.email || 'trader@example.com',
         completedLessonIds: studentProfile.completedLessonIds,
       });
     } catch (err: unknown) {

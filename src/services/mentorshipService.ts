@@ -17,6 +17,7 @@ import { auth, db, handleFirestoreError, isAllowedAdminEmail, OperationType } fr
 import { cleanPayload, generateSafeId, sanitizeSafeHttpUrl, truncateStr, tsNow } from '../lib/firestore-helpers';
 import {
   calculateRealizedTradeMetrics,
+  computeChallengeProgress,
   computePortfolioMetrics,
   DEFAULT_RISK_POLICY,
   DEFAULT_SYSTEM_SETTINGS,
@@ -136,33 +137,20 @@ export async function syncAuthenticatedUserProfile(user: User): Promise<void> {
       }
     }
 
-    if (safeEmail) {
-      if (!privateSnap.exists()) {
+    if (safeEmail && privateSnap.exists()) {
+      const existingPrivate = privateSnap.data() as Partial<PrivateUserInfo>;
+      if (existingPrivate.email !== safeEmail && existingPrivate.country) {
         batch.set(
           privateRef,
           cleanPayload({
             uid: user.uid,
             email: safeEmail,
-            country: 'Global',
+            phone: existingPrivate.phone ? truncateStr(existingPrivate.phone, 32) : undefined,
+            country: truncateStr(existingPrivate.country, 80),
             updatedAt: tsNow(),
           })
         );
         hasWrites = true;
-      } else {
-        const existingPrivate = privateSnap.data() as Partial<PrivateUserInfo>;
-        if (existingPrivate.email !== safeEmail) {
-          batch.set(
-            privateRef,
-            cleanPayload({
-              uid: user.uid,
-              email: safeEmail,
-              phone: existingPrivate.phone ? truncateStr(existingPrivate.phone, 32) : undefined,
-              country: truncateStr(existingPrivate.country, 80) || 'Global',
-              updatedAt: tsNow(),
-            })
-          );
-          hasWrites = true;
-        }
       }
     }
 
@@ -247,11 +235,20 @@ export async function completeStudentOnboarding(params: {
     batch.set(userRef, userDoc);
   }
 
+  const resolvedEmail = truncateStr(params.email || auth.currentUser.email || undefined, 254);
+  if (!resolvedEmail) {
+    throw new Error('A verified email address is required to complete onboarding.');
+  }
+  const resolvedCountry = truncateStr(params.country, 80);
+  if (!resolvedCountry) {
+    throw new Error('Country of residence is required to complete onboarding.');
+  }
+
   const privateDoc: Record<string, unknown> = cleanPayload({
     uid: params.uid,
-    email: truncateStr(params.email, 254) || 'trader@example.com',
+    email: resolvedEmail,
     phone: truncateStr(params.phone, 32),
-    country: truncateStr(params.country, 80) || 'Global',
+    country: resolvedCountry,
     updatedAt: tsNow(),
   });
 
@@ -378,8 +375,8 @@ export async function updateStudentProfile(params: {
   brokerName?: string;
   publicLeaderboardOptIn: boolean;
   phone?: string;
-  country: string;
-  email: string;
+  country?: string;
+  email?: string;
   completedLessonIds?: string[];
 }) {
   const batch = writeBatch(db);
@@ -407,16 +404,20 @@ export async function updateStudentProfile(params: {
   }
   batch.update(doc(db, 'studentProfiles', params.uid), profileUpdate);
 
-  batch.set(
-    doc(db, 'users', params.uid, 'private', 'info'),
-    cleanPayload({
-      uid: params.uid,
-      email: truncateStr(params.email || auth.currentUser?.email || 'trader@example.com', 254) || 'trader@example.com',
-      phone: truncateStr(params.phone, 32),
-      country: truncateStr(params.country, 80) || 'Global',
-      updatedAt: tsNow(),
-    })
-  );
+  const resolvedCountry = truncateStr(params.country, 80);
+  const resolvedEmail = truncateStr(params.email || auth.currentUser?.email || undefined, 254);
+  if (resolvedCountry && resolvedEmail) {
+    batch.set(
+      doc(db, 'users', params.uid, 'private', 'info'),
+      cleanPayload({
+        uid: params.uid,
+        email: resolvedEmail,
+        phone: truncateStr(params.phone, 32),
+        country: resolvedCountry,
+        updatedAt: tsNow(),
+      })
+    );
+  }
 
   queueAuditLogInBatch(batch, {
     actorId: auth.currentUser?.uid || params.uid,
@@ -686,16 +687,40 @@ export async function saveTradeRecord(params: {
     customContractScale: account.customContractScale,
   });
 
-  const violationsTriggered: string[] = [];
-  let breachedDailyLossPct = 0;
+  interface TriggeredViolation {
+    ruleMsg: string;
+    thresholdValue: number;
+    actualValue: number;
+    severity: 'warning' | 'breach';
+  }
+  const triggeredViolations: TriggeredViolation[] = [];
+
   if (form.status !== 'draft') {
     if (form.plannedRiskPercent > riskPolicy.maxRiskPerTradePercent) {
-      violationsTriggered.push(
-        `Risk per trade (${form.plannedRiskPercent}%) exceeded programme limit (${riskPolicy.maxRiskPerTradePercent}%)`
-      );
+      triggeredViolations.push({
+        ruleMsg: `Risk per trade (${form.plannedRiskPercent}%) exceeded programme limit (${riskPolicy.maxRiskPerTradePercent}%)`,
+        thresholdValue: riskPolicy.maxRiskPerTradePercent,
+        actualValue: form.plannedRiskPercent,
+        severity: 'breach',
+      });
     }
 
-    // Check daily realized loss including this trade if closed today
+    if (form.status === 'open') {
+      const otherOpenRisk = allUserTrades
+        .filter((t) => t.id !== tradeId && t.accountId === account.id && t.status === 'open')
+        .reduce((sum, t) => sum + (t.plannedRiskPercent || 0), 0);
+      const totalOpenExposure = round2(otherOpenRisk + form.plannedRiskPercent);
+      if (totalOpenExposure > riskPolicy.maxOpenExposurePercent) {
+        triggeredViolations.push({
+          ruleMsg: `Open risk exposure (${totalOpenExposure}%) exceeded limit (${riskPolicy.maxOpenExposurePercent}%)`,
+          thresholdValue: riskPolicy.maxOpenExposurePercent,
+          actualValue: totalOpenExposure,
+          severity: 'breach',
+        });
+      }
+    }
+
+    // Check daily realized loss, consecutive loss streak, and account drawdown when closed with loss
     if (form.status === 'closed' && realized.netPnl !== undefined && realized.netPnl < 0) {
       const targetDay = (form.closedAt || form.openedAt).slice(0, 10);
       const priorDayLoss = allUserTrades
@@ -710,16 +735,66 @@ export async function saveTradeRecord(params: {
       if (totalDayNet < 0 && form.accountBalanceAtEntry > 0) {
         const dayLossPct = round2((Math.abs(totalDayNet) / form.accountBalanceAtEntry) * 100);
         if (dayLossPct > riskPolicy.maxDailyLossPercent) {
-          breachedDailyLossPct = dayLossPct;
-          violationsTriggered.push(
-            `Daily loss (${dayLossPct}%) exceeded programme threshold (${riskPolicy.maxDailyLossPercent}%)`
-          );
+          triggeredViolations.push({
+            ruleMsg: `Daily loss (${dayLossPct}%) exceeded programme threshold (${riskPolicy.maxDailyLossPercent}%)`,
+            thresholdValue: riskPolicy.maxDailyLossPercent,
+            actualValue: dayLossPct,
+            severity: 'breach',
+          });
         }
+      }
+
+      const closedAccountTrades = [
+        ...allUserTrades
+          .filter((t) => t.id !== tradeId && t.accountId === account.id && t.status === 'closed')
+          .map((t) => ({
+            time: new Date(t.closedAt || t.openedAt).getTime(),
+            netPnl: t.netPnl ?? 0,
+          })),
+        {
+          time: new Date(form.closedAt || form.openedAt).getTime(),
+          netPnl: realized.netPnl,
+        },
+      ].sort((a, b) => a.time - b.time);
+
+      let consecutiveLosses = 0;
+      for (let i = closedAccountTrades.length - 1; i >= 0; i--) {
+        if (closedAccountTrades[i].netPnl < -0.005) consecutiveLosses++;
+        else if (closedAccountTrades[i].netPnl > 0.005) break;
+      }
+      if (consecutiveLosses >= riskPolicy.maxConsecutiveLosses) {
+        triggeredViolations.push({
+          ruleMsg: `Consecutive losses (${consecutiveLosses}) reached programme cap (${riskPolicy.maxConsecutiveLosses})`,
+          thresholdValue: riskPolicy.maxConsecutiveLosses,
+          actualValue: consecutiveLosses,
+          severity: 'warning',
+        });
+      }
+
+      let peak = account.initialBalance > 0 ? account.initialBalance : form.accountBalanceAtEntry;
+      let equity = peak;
+      let maxDdPct = 0;
+      for (const ct of closedAccountTrades) {
+        equity += ct.netPnl;
+        if (equity > peak) peak = equity;
+        if (peak > 0) {
+          const ddPct = round2(Math.max(0, ((peak - equity) / peak) * 100));
+          if (ddPct > maxDdPct) maxDdPct = ddPct;
+        }
+      }
+      if (maxDdPct > riskPolicy.maxDrawdownPercent) {
+        triggeredViolations.push({
+          ruleMsg: `Account drawdown (${maxDdPct}%) exceeded maximum limit (${riskPolicy.maxDrawdownPercent}%)`,
+          thresholdValue: riskPolicy.maxDrawdownPercent,
+          actualValue: maxDdPct,
+          severity: 'breach',
+        });
       }
     }
   }
 
-  const riskViolation = violationsTriggered.length > 0;
+  const violationsTriggered = triggeredViolations.map((v) => v.ruleMsg);
+  const riskViolation = triggeredViolations.length > 0;
   const batch = writeBatch(db);
 
   const payload = cleanPayload({
@@ -779,7 +854,7 @@ export async function saveTradeRecord(params: {
         previousStatus: existingTrade.status,
         newStatus: form.status,
         previousNetPnl: existingTrade.netPnl,
-        newNetPnl: realized.netPnl,
+        newNetPnl: form.status === 'closed' ? realized.netPnl : undefined,
         createdAt: tsNow(),
       })
     );
@@ -792,7 +867,10 @@ export async function saveTradeRecord(params: {
       changes: {
         status: { before: existingTrade.status, after: form.status },
         lotSize: { before: existingTrade.lotSize, after: form.lotSize },
-        netPnl: { before: existingTrade.netPnl, after: realized.netPnl },
+        netPnl: {
+          before: existingTrade.netPnl,
+          after: form.status === 'closed' ? realized.netPnl : undefined,
+        },
       },
     });
   } else {
@@ -820,47 +898,141 @@ export async function saveTradeRecord(params: {
     );
   }
 
-  // Log any risk violations + notify student
-  for (const ruleMsg of violationsTriggered) {
-    const vId = generateSafeId('viol');
-    const isPerTrade = ruleMsg.includes('Risk per trade');
-    batch.set(
-      doc(db, 'riskViolations', vId),
-      cleanPayload({
-        id: vId,
-        userId,
-        tradeId,
-        policyRule: truncateStr(ruleMsg, 120) || 'Risk Policy Breach',
-        thresholdValue: isPerTrade ? riskPolicy.maxRiskPerTradePercent : riskPolicy.maxDailyLossPercent,
-        actualValue: isPerTrade ? form.plannedRiskPercent : breachedDailyLossPct,
-        severity: 'breach',
-        acknowledged: false,
-        createdAt: tsNow(),
-      })
-    );
+  // Log any newly triggered risk violations + notify student (avoid duplicate alerts on minor edits)
+  const shouldLogViolations = !isEdit || !existingTrade?.riskViolation || existingTrade.status !== form.status;
+  if (shouldLogViolations) {
+    for (const v of triggeredViolations) {
+      const vId = generateSafeId('viol');
+      batch.set(
+        doc(db, 'riskViolations', vId),
+        cleanPayload({
+          id: vId,
+          userId,
+          tradeId,
+          policyRule: truncateStr(v.ruleMsg, 120) || 'Risk Policy Breach',
+          thresholdValue: v.thresholdValue,
+          actualValue: v.actualValue,
+          severity: v.severity,
+          acknowledged: false,
+          createdAt: tsNow(),
+        })
+      );
 
-    const nId = generateSafeId('notif');
-    batch.set(
-      doc(db, 'notifications', nId),
-      cleanPayload({
-        id: nId,
-        recipientId: userId,
-        type: 'risk_violation',
-        title: 'Risk Rule Threshold Exceeded',
-        message: truncateStr(ruleMsg, 600) || 'A risk threshold was exceeded.',
-        linkTab: 'risk',
-        read: false,
-        createdAt: tsNow(),
-      })
-    );
+      const nId = generateSafeId('notif');
+      batch.set(
+        doc(db, 'notifications', nId),
+        cleanPayload({
+          id: nId,
+          recipientId: userId,
+          type: 'risk_violation',
+          title: v.severity === 'breach' ? 'Risk Rule Threshold Exceeded' : 'Risk Discipline Warning',
+          message: truncateStr(v.ruleMsg, 600) || 'A risk threshold was exceeded.',
+          linkTab: 'risk',
+          read: false,
+          createdAt: tsNow(),
+        })
+      );
+    }
   }
 
   try {
     await batch.commit();
+
+    // Best-effort sync of enrolled challenge participant snapshot if linked to a cycle
+    const cyclesToSync = Array.from(
+      new Set([form.challengeCycleId, existingTrade?.challengeCycleId].filter((c): c is string => Boolean(c)))
+    );
+    if (cyclesToSync.length > 0) {
+      const updatedTradeSnapshot: TradeRecord = {
+        ...(existingTrade || ({} as TradeRecord)),
+        id: tradeId,
+        userId,
+        accountId: account.id,
+        challengeCycleId: truncateStr(form.challengeCycleId, 128),
+        instrument: form.instrument.toUpperCase().slice(0, 20),
+        direction: form.direction,
+        entryPrice: form.entryPrice,
+        stopLoss: form.stopLoss,
+        takeProfit: form.takeProfit,
+        exitPrice: form.exitPrice,
+        lotSize: form.lotSize,
+        accountBalanceAtEntry: form.accountBalanceAtEntry,
+        plannedRiskPercent: form.plannedRiskPercent,
+        plannedRiskAmount: realized.plannedRiskAmount,
+        riskRewardRatio: riskRewardRatio && riskRewardRatio > 0 ? riskRewardRatio : undefined,
+        grossPnl: form.status === 'closed' ? realized.grossPnl : undefined,
+        commission: form.commission ?? 0,
+        swap: form.swap ?? 0,
+        netPnl: form.status === 'closed' ? realized.netPnl : undefined,
+        rMultiple: form.status === 'closed' ? realized.rMultiple : undefined,
+        session: form.session,
+        strategy: truncateStr(form.strategy, 80) || 'Supply and Demand',
+        status: form.status,
+        openedAt: form.openedAt.slice(0, 40),
+        closedAt: form.closedAt ? form.closedAt.slice(0, 40) : undefined,
+        planFollowed: form.planFollowed,
+        riskViolation,
+        editCount: existingTrade ? existingTrade.editCount + 1 : 0,
+      };
+      const nextTrades = [
+        ...allUserTrades.filter((t) => t.id !== tradeId),
+        updatedTradeSnapshot,
+      ];
+      await Promise.all(
+        cyclesToSync.map((cid) =>
+          syncChallengeParticipantProgress({
+            cycleId: cid,
+            userId,
+            account,
+            trades: nextTrades,
+            riskPolicy,
+          }).catch(() => undefined)
+        )
+      );
+    }
+
     return { tradeId, violationsTriggered };
   } catch (err) {
     handleFirestoreError(err, isEdit ? OperationType.UPDATE : OperationType.CREATE, `trades/${tradeId}`);
   }
+}
+
+export async function syncChallengeParticipantProgress(params: {
+  cycleId: string;
+  userId: string;
+  account: TradingAccount;
+  trades: TradeRecord[];
+  riskPolicy: RiskPolicy;
+}): Promise<void> {
+  const participantId = `${params.cycleId}_${params.userId}`.slice(0, 120);
+  const [cycleSnap, partSnap] = await Promise.all([
+    getDoc(doc(db, 'challengeCycles', params.cycleId)),
+    getDoc(doc(db, 'challengeParticipants', participantId)),
+  ]);
+  if (!cycleSnap.exists() || !partSnap.exists()) return;
+
+  const cycle = cycleSnap.data() as ChallengeCycle;
+  const participant = partSnap.data() as ChallengeParticipant;
+  const report = computeChallengeProgress({
+    cycle,
+    participation: participant,
+    account: params.account,
+    trades: params.trades,
+    riskPolicy: params.riskPolicy,
+  });
+
+  await updateDoc(
+    doc(db, 'challengeParticipants', participantId),
+    cleanPayload({
+      currentBalance: report.currentBalance,
+      netPnl: report.netPnl,
+      growthPercent: report.growthPercent,
+      tradesCount: report.tradesCount,
+      winsCount: report.winsCount,
+      maxDrawdownPercent: report.cycleMaxDrawdownPercent,
+      updatedAt: tsNow(),
+    })
+  );
 }
 
 export async function deleteDraftTrade(tradeId: string) {
@@ -1232,11 +1404,19 @@ export async function adminUpdateUserRole(params: {
   });
 
   if (params.newRole === 'mentor') {
+    let resolvedTargetEmail = truncateStr(params.targetEmail, 254);
+    if (!resolvedTargetEmail) {
+      const targetPrivate = await fetchPrivateUserInfo(params.targetUser.uid).catch(() => null);
+      resolvedTargetEmail = truncateStr(targetPrivate?.email, 254);
+    }
+    if (!resolvedTargetEmail) {
+      throw new Error('Cannot promote user without a verified email address on record.');
+    }
     batch.set(
       doc(db, 'admins', params.targetUser.uid),
       cleanPayload({
         uid: params.targetUser.uid,
-        email: truncateStr(params.targetEmail, 254) || 'mentor@example.com',
+        email: resolvedTargetEmail,
         displayName: truncateStr(params.targetUser.displayName, 120) || 'Mentor Admin',
         grantedBy: params.actorId,
         createdAt: tsNow(),
@@ -1408,6 +1588,66 @@ export async function adminSaveChallengeCycle(params: {
     return id;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `challengeCycles/${id}`);
+  }
+}
+
+export async function adminEvaluateChallengeParticipant(params: {
+  participant: ChallengeParticipant;
+  status: ChallengeParticipant['status'];
+  mentorEvaluation: string;
+  closingBalance?: number;
+  mentorId: string;
+}) {
+  const batch = writeBatch(db);
+  const evaluationText = truncateStr(params.mentorEvaluation, 1500);
+  const updatePayload: Record<string, unknown> = {
+    status: params.status,
+    updatedAt: tsNow(),
+  };
+  if (evaluationText) {
+    updatePayload.mentorEvaluation = evaluationText;
+  }
+  if (params.status === 'completed') {
+    updatePayload.closingBalance = round2(
+      params.closingBalance ?? params.participant.currentBalance
+    );
+  }
+
+  batch.update(doc(db, 'challengeParticipants', params.participant.id), updatePayload);
+
+  const notifId = generateSafeId('notif');
+  batch.set(
+    doc(db, 'notifications', notifId),
+    cleanPayload({
+      id: notifId,
+      recipientId: params.participant.userId,
+      type: 'challenge',
+      title: 'Challenge Evaluation Updated',
+      message:
+        evaluationText ||
+        `Your challenge participation status has been marked as ${params.status}.`,
+      linkTab: 'challenges',
+      read: false,
+      createdAt: tsNow(),
+    })
+  );
+
+  queueAuditLogInBatch(batch, {
+    actorId: params.mentorId,
+    action: 'challenge_participant_evaluated',
+    targetType: 'challengeParticipant',
+    targetId: params.participant.id,
+    details: `Evaluated ${params.participant.studentName} in cycle ${params.participant.cycleId} (status: ${params.status})`,
+  });
+
+  try {
+    await batch.commit();
+  } catch (err) {
+    handleFirestoreError(
+      err,
+      OperationType.UPDATE,
+      `challengeParticipants/${params.participant.id}`
+    );
   }
 }
 
@@ -1682,7 +1922,10 @@ export async function saveDailyTradingSummary(params: {
   const isEdit = Boolean(existingSummary);
   const id = existingSummary ? existingSummary.id : generateSafeId('dsum');
 
-  const safePair = truncateStr(pair.trim().toUpperCase(), 20) || 'EURUSD';
+  const safePair = truncateStr(pair.trim().toUpperCase(), 20);
+  if (!safePair) {
+    throw new Error('Trading pair is required.');
+  }
   const safeNotes = truncateStr(notes.trim(), 2000) || '';
   const safeDate = summaryDate.trim().slice(0, 10);
   const safePnl = round2(pnl);

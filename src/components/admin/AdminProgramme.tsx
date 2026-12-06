@@ -1,10 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Edit3, Plus, Trash2, Users } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { exportPerformanceReportPdf } from '../../lib/exporters';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
-import { computePortfolioMetrics } from '../../lib/forexCalculations';
 import {
+  computeChallengeProgress,
+  computePortfolioMetrics,
+  formatCurrency,
+  formatPlainCurrency,
+} from '../../lib/forexCalculations';
+import {
+  adminEvaluateChallengeParticipant,
   adminPublishAnnouncement,
   adminReviewAssignment,
   adminSaveChallengeCycle,
@@ -12,10 +18,23 @@ import {
   adminSaveMentorReport,
   adminSaveSystemSettings,
 } from '../../services/mentorshipService';
-import type { AnnouncementItem, ChallengeCycle, LearningMaterial } from '../../types/domain';
+import type {
+  AnnouncementItem,
+  ChallengeCycle,
+  ChallengeParticipant,
+  LearningMaterial,
+  QuizQuestion,
+} from '../../types/domain';
 
 export const AdminChallengesView: React.FC = () => {
-  const { firebaseUser, challengeCycles, adminAllParticipants, riskPolicy } = useMentorship();
+  const {
+    firebaseUser,
+    challengeCycles,
+    adminAllParticipants,
+    adminAllTrades,
+    adminAllAccounts,
+    riskPolicy,
+  } = useMentorship();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -26,11 +45,64 @@ export const AdminChallengesView: React.FC = () => {
   const [maxRisk, setMaxRisk] = useState(String(riskPolicy.maxRiskPerTradePercent));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [evalNotice, setEvalNotice] = useState<string | null>(null);
+  const [expandedCycleId, setExpandedCycleId] = useState<string | null>(null);
+  const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
+  const [evalDrafts, setEvalDrafts] = useState<
+    Record<string, { status: ChallengeParticipant['status']; mentorEvaluation: string }>
+  >({});
 
   useEffect(() => {
     setMaxDd(String(riskPolicy.maxDrawdownPercent));
     setMaxRisk(String(riskPolicy.maxRiskPerTradePercent));
   }, [riskPolicy]);
+
+  const getEvalDraft = (participant: ChallengeParticipant) =>
+    evalDrafts[participant.id] ?? {
+      status: participant.status,
+      mentorEvaluation: participant.mentorEvaluation || '',
+    };
+
+  const updateEvalDraft = (
+    participant: ChallengeParticipant,
+    patch: Partial<{ status: ChallengeParticipant['status']; mentorEvaluation: string }>
+  ) => {
+    setEvalDrafts((prev) => {
+      const current = prev[participant.id] ?? {
+        status: participant.status,
+        mentorEvaluation: participant.mentorEvaluation || '',
+      };
+      return {
+        ...prev,
+        [participant.id]: { ...current, ...patch },
+      };
+    });
+  };
+
+  const handleEvaluateParticipant = async (
+    participant: ChallengeParticipant,
+    liveCurrentBalance: number
+  ) => {
+    if (!firebaseUser) return;
+    const draft = getEvalDraft(participant);
+    setEvaluatingId(participant.id);
+    setError(null);
+    setEvalNotice(null);
+    try {
+      await adminEvaluateChallengeParticipant({
+        participant,
+        status: draft.status,
+        mentorEvaluation: draft.mentorEvaluation.trim(),
+        closingBalance: draft.status === 'completed' ? liveCurrentBalance : undefined,
+        mentorId: firebaseUser.uid,
+      });
+      setEvalNotice(`Saved evaluation for ${participant.studentName}.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to save participant evaluation.');
+    } finally {
+      setEvaluatingId(null);
+    }
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +121,7 @@ export const AdminChallengesView: React.FC = () => {
     }
     setSaving(true);
     setError(null);
+    setEvalNotice(null);
     try {
       const end = new Date(startParsed.getTime() + durationDays * 86400000)
         .toISOString()
@@ -134,9 +207,15 @@ export const AdminChallengesView: React.FC = () => {
           Challenge Cycle Manager
         </h1>
         <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
-          Launch recurring 30-day cycles, extend to 60 days, and preserve historical student records
+          Launch recurring 30-day cycles, inspect live participant progress, and issue mentor evaluations
         </p>
       </div>
+
+      {evalNotice && (
+        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-600 dark:text-emerald-400">
+          {evalNotice}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
@@ -257,6 +336,7 @@ export const AdminChallengesView: React.FC = () => {
         <div className="lg:col-span-7 space-y-3.5">
           {challengeCycles.map((cyc) => {
             const participants = adminAllParticipants.filter((p) => p.cycleId === cyc.id);
+            const isExpanded = expandedCycleId === cyc.id;
             return (
               <div
                 key={cyc.id}
@@ -271,7 +351,20 @@ export const AdminChallengesView: React.FC = () => {
                       {cyc.startDate} → {cyc.endDate} ({cyc.durationDays}d) · {participants.length} Participants
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedCycleId(isExpanded ? null : cyc.id)}
+                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#1A1F29] font-medium whitespace-nowrap transition-colors"
+                    >
+                      <Users className="w-3.5 h-3.5 shrink-0" />
+                      Participants ({participants.length})
+                      {isExpanded ? (
+                        <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                    </button>
                     {cyc.durationDays < 60 && cyc.status === 'active' && (
                       <button
                         type="button"
@@ -299,6 +392,138 @@ export const AdminChallengesView: React.FC = () => {
                   <div>Max DD: {cyc.maxDrawdownPercent}%</div>
                   <div>Risk/Trade: {cyc.maxRiskPerTradePercent}%</div>
                 </div>
+
+                {isExpanded && (
+                  <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3.5 space-y-3">
+                    {participants.length === 0 ? (
+                      <p className="text-zinc-500 dark:text-zinc-400 py-2">
+                        No students have enrolled in this challenge cycle yet.
+                      </p>
+                    ) : (
+                      participants.map((p) => {
+                        const account = adminAllAccounts.find((a) => a.id === p.accountId);
+                        const currency = account?.currency || 'USD';
+                        const studentTrades = adminAllTrades.filter((t) => t.userId === p.userId);
+                        const liveReport = computeChallengeProgress({
+                          cycle: cyc,
+                          participation: p,
+                          account,
+                          trades: studentTrades,
+                          riskPolicy,
+                        });
+                        const draft = getEvalDraft(p);
+                        const stateTone =
+                          liveReport.challengeState === 'Passed'
+                            ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                            : liveReport.challengeState === 'Breached'
+                            ? 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/20'
+                            : liveReport.challengeState === 'At Risk'
+                            ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
+                            : 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20';
+
+                        return (
+                          <div
+                            key={p.id}
+                            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0B0D10] p-4 space-y-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+                                  {p.studentName}
+                                  {account && (
+                                    <span className="font-normal text-zinc-500 dark:text-zinc-400 ml-1.5">
+                                      ({account.name} · {currency})
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                                  Open {formatPlainCurrency(liveReport.openingBalance, currency)} → Live{' '}
+                                  {formatPlainCurrency(liveReport.currentBalance, currency)} ·{' '}
+                                  {liveReport.tradesCount} closed ({liveReport.winRate}% WR)
+                                </div>
+                              </div>
+                              <span
+                                className={`px-2 py-0.5 rounded border text-[11px] font-medium whitespace-nowrap ${stateTone}`}
+                              >
+                                {liveReport.challengeState}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-300 border-y border-zinc-200/80 dark:border-zinc-800 py-2">
+                              <div>
+                                Net P/L:{' '}
+                                <span
+                                  className={
+                                    liveReport.netPnl >= 0
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : 'text-red-600 dark:text-red-400 font-semibold'
+                                  }
+                                >
+                                  {formatCurrency(liveReport.netPnl, currency)}
+                                </span>
+                              </div>
+                              <div>
+                                Growth: {liveReport.growthPercent >= 0 ? '+' : ''}
+                                {liveReport.growthPercent}%
+                              </div>
+                              <div>Max DD: {liveReport.cycleMaxDrawdownPercent}%</div>
+                              <div>Violations: {liveReport.ruleViolationsCount}</div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                              <div className="sm:col-span-4">
+                                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                                  Participation Status
+                                </label>
+                                <select
+                                  value={draft.status}
+                                  onChange={(e) =>
+                                    updateEvalDraft(p, {
+                                      status: e.target.value as ChallengeParticipant['status'],
+                                    })
+                                  }
+                                  className="w-full h-9 px-2.5 rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                                >
+                                  <option value="active">Active</option>
+                                  <option value="completed">Completed</option>
+                                  <option value="withdrawn">Withdrawn</option>
+                                </select>
+                              </div>
+                              <div className="sm:col-span-8">
+                                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                                  Mentor Evaluation Notes
+                                </label>
+                                <textarea
+                                  rows={2}
+                                  maxLength={1500}
+                                  value={draft.mentorEvaluation}
+                                  onChange={(e) =>
+                                    updateEvalDraft(p, { mentorEvaluation: e.target.value })
+                                  }
+                                  placeholder="Write mentor feedback on risk discipline, consistency, and cycle outcome..."
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                disabled={evaluatingId === p.id}
+                                onClick={() =>
+                                  handleEvaluateParticipant(p, liveReport.currentBalance)
+                                }
+                                className="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
+                              >
+                                {evaluatingId === p.id ? 'Saving...' : 'Save Evaluation'}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -311,6 +536,7 @@ export const AdminChallengesView: React.FC = () => {
 export const AdminLearningCmsView: React.FC = () => {
   const { firebaseUser, learningMaterials, adminAllAssignments } = useMentorship();
 
+  const [editingMaterial, setEditingMaterial] = useState<LearningMaterial | null>(null);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [type, setType] = useState<LearningMaterial['type']>('lesson');
@@ -319,10 +545,146 @@ export const AdminLearningCmsView: React.FC = () => {
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
+  const [published, setPublished] = useState(true);
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [feedbackMap, setFeedbackMap] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [cmsError, setCmsError] = useState<string | null>(null);
   const [cmsNotice, setCmsNotice] = useState<string | null>(null);
+
+  const resetForm = () => {
+    setEditingMaterial(null);
+    setTitle('');
+    setCategory('');
+    setType('lesson');
+    setDifficulty('foundation');
+    setDuration('');
+    setSummary('');
+    setContent('');
+    setVideoUrl('');
+    setPublished(true);
+    setQuizQuestions([]);
+  };
+
+  const startEdit = (mat: LearningMaterial) => {
+    setEditingMaterial(mat);
+    setTitle(mat.title);
+    setCategory(mat.category);
+    setType(mat.type);
+    setDifficulty(mat.difficulty);
+    setDuration(String(mat.durationMinutes));
+    setSummary(mat.summary);
+    setContent(mat.content || '');
+    setVideoUrl(mat.videoUrl || '');
+    setPublished(mat.published);
+    setQuizQuestions(
+      mat.quizQuestions?.length
+        ? mat.quizQuestions.map((q) => ({
+            question: q.question,
+            options: [...q.options],
+            correctIndex: q.correctIndex,
+          }))
+        : []
+    );
+    setCmsError(null);
+    setCmsNotice(null);
+  };
+
+  const addQuizQuestion = () => {
+    if (quizQuestions.length >= 20) return;
+    setQuizQuestions((prev) => [
+      ...prev,
+      { question: '', options: ['', ''], correctIndex: 0 },
+    ]);
+  };
+
+  const removeQuizQuestion = (qIdx: number) => {
+    setQuizQuestions((prev) => prev.filter((_, i) => i !== qIdx));
+  };
+
+  const updateQuestionText = (qIdx: number, question: string) => {
+    setQuizQuestions((prev) =>
+      prev.map((q, i) => (i === qIdx ? { ...q, question } : q))
+    );
+  };
+
+  const addQuizOption = (qIdx: number) => {
+    setQuizQuestions((prev) =>
+      prev.map((q, i) =>
+        i === qIdx && q.options.length < 4
+          ? { ...q, options: [...q.options, ''] }
+          : q
+      )
+    );
+  };
+
+  const removeQuizOption = (qIdx: number, oIdx: number) => {
+    setQuizQuestions((prev) =>
+      prev.map((q, i) => {
+        if (i !== qIdx || q.options.length <= 2) return q;
+        const nextOptions = q.options.filter((_, idx) => idx !== oIdx);
+        let nextCorrect = q.correctIndex;
+        if (nextCorrect === oIdx) nextCorrect = 0;
+        else if (nextCorrect > oIdx) nextCorrect -= 1;
+        return {
+          ...q,
+          options: nextOptions,
+          correctIndex: Math.min(nextCorrect, nextOptions.length - 1),
+        };
+      })
+    );
+  };
+
+  const updateQuizOption = (qIdx: number, oIdx: number, value: string) => {
+    setQuizQuestions((prev) =>
+      prev.map((q, i) =>
+        i === qIdx
+          ? {
+              ...q,
+              options: q.options.map((opt, idx) => (idx === oIdx ? value : opt)),
+            }
+          : q
+      )
+    );
+  };
+
+  const setQuizCorrectIndex = (qIdx: number, oIdx: number) => {
+    setQuizQuestions((prev) =>
+      prev.map((q, i) => (i === qIdx ? { ...q, correctIndex: oIdx } : q))
+    );
+  };
+
+  const handleTogglePublished = async (mat: LearningMaterial) => {
+    if (!firebaseUser) return;
+    setTogglingId(mat.id);
+    setCmsError(null);
+    setCmsNotice(null);
+    try {
+      await adminSaveLearningMaterial({
+        existing: mat,
+        title: mat.title,
+        category: mat.category,
+        type: mat.type,
+        durationMinutes: mat.durationMinutes,
+        difficulty: mat.difficulty,
+        summary: mat.summary,
+        content: mat.content,
+        videoUrl: mat.videoUrl,
+        quizQuestions: mat.quizQuestions,
+        published: !mat.published,
+        orderIndex: mat.orderIndex,
+        actorId: firebaseUser.uid,
+      });
+      setCmsNotice(
+        `"${mat.title}" is now ${!mat.published ? 'published to students' : 'saved as draft'}.`
+      );
+    } catch (err: unknown) {
+      setCmsError(err instanceof Error ? err.message : 'Unable to update publication status.');
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -345,11 +707,40 @@ export const AdminLearningCmsView: React.FC = () => {
         return;
       }
     }
+
+    let sanitizedQuizQuestions: QuizQuestion[] | undefined;
+    if (type === 'quiz') {
+      if (quizQuestions.length === 0) {
+        setCmsError('Add at least one quiz question before publishing a Quiz module.');
+        return;
+      }
+      sanitizedQuizQuestions = [];
+      for (let i = 0; i < quizQuestions.length; i++) {
+        const q = quizQuestions[i];
+        const qText = q.question.trim();
+        const opts = q.options.map((o) => o.trim()).filter(Boolean);
+        if (!qText || opts.length < 2) {
+          setCmsError(`Question ${i + 1} needs a question prompt and at least 2 answer options.`);
+          return;
+        }
+        if (q.options.some((o) => !o.trim())) {
+          setCmsError(`Fill in all answer options on Question ${i + 1} or remove empty options.`);
+          return;
+        }
+        sanitizedQuizQuestions.push({
+          question: qText,
+          options: opts,
+          correctIndex: Math.max(0, Math.min(q.correctIndex, opts.length - 1)),
+        });
+      }
+    }
+
     setSaving(true);
     setCmsError(null);
     setCmsNotice(null);
     try {
       await adminSaveLearningMaterial({
+        existing: editingMaterial ?? undefined,
         title: title.trim(),
         category: category.trim(),
         type,
@@ -358,19 +749,16 @@ export const AdminLearningCmsView: React.FC = () => {
         summary: summary.trim(),
         content: content.trim() || undefined,
         videoUrl: trimmedVideoUrl || undefined,
-        published: true,
-        orderIndex: learningMaterials.length + 1,
+        quizQuestions: sanitizedQuizQuestions,
+        published,
+        orderIndex: editingMaterial ? editingMaterial.orderIndex : learningMaterials.length + 1,
         actorId: firebaseUser.uid,
       });
-      setTitle('');
-      setCategory('');
-      setDuration('');
-      setSummary('');
-      setContent('');
-      setVideoUrl('');
-      setCmsNotice('Learning module published.');
+      const actionLabel = editingMaterial ? 'updated' : published ? 'published' : 'saved as draft';
+      resetForm();
+      setCmsNotice(`Learning module ${actionLabel}.`);
     } catch (err: unknown) {
-      setCmsError(err instanceof Error ? err.message : 'Unable to publish learning module.');
+      setCmsError(err instanceof Error ? err.message : 'Unable to save learning module.');
     } finally {
       setSaving(false);
     }
@@ -383,7 +771,7 @@ export const AdminLearningCmsView: React.FC = () => {
           Learning Centre Management
         </h1>
         <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
-          Publish lessons, video briefings, quizzes, and review student exercise submissions
+          Publish lessons, video briefings, interactive quizzes, and review student exercise submissions
         </p>
       </div>
 
@@ -392,9 +780,20 @@ export const AdminLearningCmsView: React.FC = () => {
           onSubmit={handlePublish}
           className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            Publish Learning Material
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              {editingMaterial ? 'Edit Learning Material' : 'Publish Learning Material'}
+            </h2>
+            {editingMaterial && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-medium whitespace-nowrap"
+              >
+                Cancel Edit
+              </button>
+            )}
+          </div>
           {cmsError && (
             <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
               {cmsError}
@@ -438,7 +837,13 @@ export const AdminLearningCmsView: React.FC = () => {
               </label>
               <select
                 value={type}
-                onChange={(e) => setType(e.target.value as LearningMaterial['type'])}
+                onChange={(e) => {
+                  const nextType = e.target.value as LearningMaterial['type'];
+                  setType(nextType);
+                  if (nextType === 'quiz' && quizQuestions.length === 0) {
+                    setQuizQuestions([{ question: '', options: ['', ''], correctIndex: 0 }]);
+                  }
+                }}
                 className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="lesson">Lesson</option>
@@ -513,40 +918,195 @@ export const AdminLearningCmsView: React.FC = () => {
               className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
+
+          {type === 'quiz' && (
+            <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+                    Quiz Questions ({quizQuestions.length}/20)
+                  </div>
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Select the radio button next to each correct answer
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={quizQuestions.length >= 20}
+                  onClick={addQuizQuestion}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#1A1F29] disabled:opacity-50 font-medium whitespace-nowrap transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
+                  Add Question
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {quizQuestions.map((q, qIdx) => (
+                  <div
+                    key={qIdx}
+                    className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0B0D10] p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-200">
+                        Question {qIdx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeQuizQuestion(qIdx)}
+                        className="inline-flex items-center gap-1 text-[11px] text-red-600 dark:text-red-400 hover:underline"
+                      >
+                        <Trash2 className="w-3 h-3 shrink-0" />
+                        Remove
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={q.question}
+                      onChange={(e) => updateQuestionText(qIdx, e.target.value)}
+                      placeholder="Enter quiz question..."
+                      className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    />
+                    <div className="space-y-2">
+                      {q.options.map((opt, oIdx) => (
+                        <div key={oIdx} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name={`builder_q_${qIdx}`}
+                            checked={q.correctIndex === oIdx}
+                            onChange={() => setQuizCorrectIndex(qIdx, oIdx)}
+                            title="Mark as correct option"
+                            className="text-blue-600 shrink-0"
+                          />
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) => updateQuizOption(qIdx, oIdx, e.target.value)}
+                            placeholder={`Option ${oIdx + 1}`}
+                            className="flex-1 h-8 px-2.5 rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                          />
+                          {q.options.length > 2 && (
+                            <button
+                              type="button"
+                              onClick={() => removeQuizOption(qIdx, oIdx)}
+                              aria-label={`Remove option ${oIdx + 1}`}
+                              className="p-1 text-zinc-400 hover:text-red-500 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      {q.options.length < 4 && (
+                        <button
+                          type="button"
+                          onClick={() => addQuizOption(qIdx)}
+                          className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                          + Add Option
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <label className="flex items-center gap-2 cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={published}
+              onChange={(e) => setPublished(e.target.checked)}
+              className="rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
+            />
+            <span className="text-zinc-700 dark:text-zinc-300 font-medium">
+              Publish immediately (visible in Student Learning Centre)
+            </span>
+          </label>
+
           <button
             type="submit"
             disabled={saving}
             className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium whitespace-nowrap transition-colors"
           >
-            {saving ? 'Publishing...' : 'Publish Module'}
+            {saving
+              ? 'Saving...'
+              : editingMaterial
+              ? 'Save Module Changes'
+              : published
+              ? 'Publish Module'
+              : 'Save Draft Module'}
           </button>
         </form>
 
         <div className="lg:col-span-7 space-y-5">
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              Published Curriculum ({learningMaterials.length})
+              Curriculum Modules ({learningMaterials.length})
             </h2>
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
-              {learningMaterials.map((m) => (
-                <div key={m.id} className="py-2.5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">{m.title}</span>
-                    <span className="text-zinc-500 dark:text-zinc-400 ml-2 capitalize">
-                      ({m.type} · {m.category})
-                    </span>
+            {learningMaterials.length === 0 ? (
+              <p className="text-zinc-500">No curriculum modules created yet.</p>
+            ) : (
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                {learningMaterials.map((m) => (
+                  <div
+                    key={m.id}
+                    className="py-3 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                          {m.title}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                            m.published
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                          }`}
+                        >
+                          {m.published ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
+                      <div className="text-zinc-500 dark:text-zinc-400 mt-0.5 capitalize">
+                        {m.type} · {m.category} · {m.durationMinutes}m
+                        {m.type === 'quiz' && m.quizQuestions?.length
+                          ? ` · ${m.quizQuestions.length} Qs`
+                          : ''}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(m)}
+                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#1A1F29] font-medium whitespace-nowrap transition-colors"
+                      >
+                        <Edit3 className="w-3 h-3 shrink-0" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={togglingId === m.id}
+                        onClick={() => handleTogglePublished(m)}
+                        className="h-7 px-2.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#1F242D] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#272D38] disabled:opacity-50 font-medium whitespace-nowrap transition-colors"
+                      >
+                        {togglingId === m.id
+                          ? '...'
+                          : m.published
+                          ? 'Unpublish'
+                          : 'Publish'}
+                      </button>
+                    </div>
                   </div>
-                  <span className="font-mono tabular-nums text-zinc-400 whitespace-nowrap shrink-0">
-                    {m.durationMinutes}m
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              Student Exercise Submissions ({adminAllAssignments.length})
+              Student Exercise & Quiz Submissions ({adminAllAssignments.length})
             </h2>
             {adminAllAssignments.length === 0 ? (
               <p className="text-zinc-500">No submissions received yet.</p>
@@ -554,17 +1114,35 @@ export const AdminLearningCmsView: React.FC = () => {
               <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
                 {adminAllAssignments.map((sub) => (
                   <div key={sub.id} className="py-3 space-y-2">
-                    <div className="flex justify-between gap-2 font-semibold">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                       <span className="text-zinc-900 dark:text-zinc-100">
                         {sub.studentName} · {sub.materialTitle}
                       </span>
-                      <span className="capitalize text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0">
-                        {sub.status}
-                      </span>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        {sub.quizScore !== undefined && (
+                          <span className="font-mono tabular-nums px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px]">
+                            Score: {sub.quizScore}%
+                          </span>
+                        )}
+                        <span
+                          className={`capitalize whitespace-nowrap ${
+                            sub.status === 'reviewed'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-blue-600 dark:text-blue-400'
+                          }`}
+                        >
+                          {sub.status}
+                        </span>
+                      </div>
                     </div>
                     {sub.responseText && (
                       <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
                         {sub.responseText}
+                      </p>
+                    )}
+                    {sub.mentorFeedback && (
+                      <p className="text-emerald-600 dark:text-emerald-400 text-[11px]">
+                        Mentor Feedback: {sub.mentorFeedback}
                       </p>
                     )}
                     {sub.status === 'submitted' && firebaseUser && (

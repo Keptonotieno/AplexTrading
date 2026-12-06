@@ -103,7 +103,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setEmotionTag(existingTrade.emotionTag || '');
       setMistakeTags(existingTrade.mistakeTags || []);
       setPartialCloseNotes(existingTrade.partialCloseNotes || '');
-      setMarketCondition(existingTrade.marketCondition || 'Trending');
+      setMarketCondition(existingTrade.marketCondition || '');
       setEntryPrice(String(existingTrade.entryPrice));
       setStopLoss(String(existingTrade.stopLoss));
       setTakeProfit(existingTrade.takeProfit ? String(existingTrade.takeProfit) : '');

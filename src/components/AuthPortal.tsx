@@ -26,7 +26,9 @@ import { formatFirebaseAuthError, verifyAdminSession } from '../lib/authHelpers'
 import { extractFriendlyErrorMessage, sanitizeSafeHttpUrl } from '../lib/firestore-helpers';
 import {
   ACCOUNT_TYPE_SPECS,
+  DEFAULT_RISK_POLICY,
   ENROLLMENT_AMOUNT_PRESETS,
+  ENROLLMENT_MIN_AMOUNT,
   formatAccountTypeLabel,
   getMinimumInitialBalance,
   INSTRUMENT_SPECS,
@@ -308,6 +310,10 @@ export const AuthPortal: React.FC = () => {
       setError('Full name is required.');
       return;
     }
+    if (!country.trim()) {
+      setError('Country of residence is required.');
+      return;
+    }
     const minRequired = getMinimumInitialBalance(initialAccountType);
     const parsedInitialBalance = Number(initialBalance);
     if (!Number.isFinite(parsedInitialBalance) || parsedInitialBalance < minRequired) {
@@ -340,7 +346,7 @@ export const AuthPortal: React.FC = () => {
         email: firebaseUser.email || email,
         fullName: fullName.trim(),
         phone: phone.trim() || undefined,
-        country: country.trim() || 'Global',
+        country: country.trim(),
         experienceLevel,
         preferredInstruments,
         brokerName: brokerName.trim() || undefined,
@@ -884,7 +890,7 @@ export const AuthPortal: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">
               <div>
                 <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
-                  15+
+                  {Object.keys(INSTRUMENT_SPECS).length}
                 </div>
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                   FX, Metals &amp; Index specs
@@ -892,15 +898,15 @@ export const AuthPortal: React.FC = () => {
               </div>
               <div>
                 <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
-                  $10–$1,000+
+                  ${ENROLLMENT_MIN_AMOUNT}+ (${getMinimumInitialBalance('custom')} Custom)
                 </div>
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Standard, Cent ($1 Custom)
+                  Standard, Cent &amp; Custom
                 </div>
               </div>
               <div>
                 <div className="text-base font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
-                  1% · 2% · 6%
+                  {DEFAULT_RISK_POLICY.maxRiskPerTradePercent}% · {DEFAULT_RISK_POLICY.maxDailyLossPercent}% · {DEFAULT_RISK_POLICY.maxDrawdownPercent}%
                 </div>
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                   Risk · Daily · Max DD rules
@@ -1106,7 +1112,7 @@ export const AuthPortal: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={mode === 'admin' ? 'keptonotieno@gmail.com' : 'student@domain.com'}
+                    placeholder={mode === 'admin' ? 'Enter administrator email' : 'Enter your email address'}
                     className={fieldClass}
                   />
                 </div>
@@ -1203,7 +1209,7 @@ export const AuthPortal: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@domain.com"
+                    placeholder="Enter your email address"
                     className={fieldClass}
                   />
                 </div>
@@ -1263,7 +1269,7 @@ export const AuthPortal: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@domain.com"
+                    placeholder="Enter your email address"
                     className={fieldClass}
                   />
                 </div>

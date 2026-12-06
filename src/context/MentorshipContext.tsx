@@ -389,10 +389,16 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
   // Bootstrap admin defaults when verified admin signs in, and auto-enter Admin Console on verified admin sign-in
   useEffect(() => {
-    if (authReady && firebaseUser && firebaseUser.emailVerified && isAllowedAdminEmail(firebaseUser.email)) {
+    if (
+      authReady &&
+      firebaseUser &&
+      firebaseUser.emailVerified &&
+      firebaseUser.email &&
+      isAllowedAdminEmail(firebaseUser.email)
+    ) {
       ensureAdminDefaults(
         firebaseUser.uid,
-        firebaseUser.email || 'keptonotieno@gmail.com',
+        firebaseUser.email,
         firebaseUser.displayName || 'Lead Mentor'
       ).catch(() => {});
     }

@@ -1,170 +1,250 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { DEFAULT_RISK_POLICY, DEFAULT_SYSTEM_SETTINGS } from '../lib/forexCalculations';
+import {
+  ACCOUNT_TYPE_SPECS,
+  DEFAULT_RISK_POLICY,
+  DEFAULT_SYSTEM_SETTINGS,
+  ENROLLMENT_AMOUNT_PRESETS,
+  ENROLLMENT_MIN_AMOUNT,
+  getAccountContractScale,
+  getMinimumInitialBalance,
+  getPipValuePerLot,
+  INSTRUMENT_SPECS,
+  round2,
+  SETUP_GRADE_OPTIONS,
+  STRATEGY_OPTIONS,
+  TIMEFRAME_OPTIONS,
+  type InstrumentSpec,
+} from '../lib/forexCalculations';
+import type { TradingAccount } from '../types/domain';
 
-export type HeroPreviewInstrument = 'EURUSD' | 'XAUUSD' | 'NAS100';
+const SUPPORTED_CURRENCIES: TradingAccount['currency'][] = [
+  'USD',
+  'EUR',
+  'GBP',
+  'JPY',
+  'AUD',
+  'CAD',
+  'CHF',
+];
 
-interface HeroInstrumentScenario {
-  symbol: HeroPreviewInstrument;
-  label: string;
-  session: string;
-  direction: 'LONG' | 'SHORT';
-  entry: string;
-  stopLoss: string;
-  stopDistance: string;
-  standardLots: string;
-  centLots: string;
-  riskPercent: string;
-  realizedR: string;
-  netPnlUsd: string;
-  winRate: string;
-  profitFactor: string;
-  maxDrawdownUsed: string;
-  equityPoints: number[];
-}
-
-const HERO_SCENARIOS: Record<HeroPreviewInstrument, HeroInstrumentScenario> = {
-  EURUSD: {
-    symbol: 'EURUSD',
-    label: 'EUR/USD',
-    session: 'London Open · M15 Structure',
-    direction: 'LONG',
-    entry: '1.08420',
-    stopLoss: '1.08170',
-    stopDistance: '25.0 pips',
-    standardLots: '0.40 lots',
-    centLots: '4.00 micro',
-    riskPercent: '1.00%',
-    realizedR: '+2.84R',
-    netPnlUsd: '+$284.00',
-    winRate: '62.5%',
-    profitFactor: '2.41',
-    maxDrawdownUsed: '1.4%',
-    equityPoints: [100, 101.8, 100.9, 103.4, 105.1, 104.2, 107.6, 110.2, 112.8],
-  },
-  XAUUSD: {
-    symbol: 'XAUUSD',
-    label: 'XAU/USD',
-    session: 'NY Overlap · Liquidity Sweep',
-    direction: 'SHORT',
-    entry: '2,648.50',
-    stopLoss: '2,654.50',
-    stopDistance: '60.0 pips',
-    standardLots: '0.17 lots',
-    centLots: '1.70 micro',
-    riskPercent: '1.00%',
-    realizedR: '+3.15R',
-    netPnlUsd: '+$315.00',
-    winRate: '58.0%',
-    profitFactor: '2.68',
-    maxDrawdownUsed: '1.9%',
-    equityPoints: [100, 99.1, 102.0, 101.2, 104.8, 108.1, 107.3, 111.0, 114.6],
-  },
-  NAS100: {
-    symbol: 'NAS100',
-    label: 'NAS100',
-    session: 'NY Cash Open · Order Block',
-    direction: 'LONG',
-    entry: '20,415.0',
-    stopLoss: '20,375.0',
-    stopDistance: '40.0 pts',
-    standardLots: '0.25 lots',
-    centLots: '2.50 micro',
-    riskPercent: '1.00%',
-    realizedR: '+2.40R',
-    netPnlUsd: '+$240.00',
-    winRate: '60.0%',
-    profitFactor: '2.24',
-    maxDrawdownUsed: '1.6%',
-    equityPoints: [100, 101.2, 103.5, 102.7, 104.9, 106.8, 106.1, 109.4, 111.9],
-  },
-};
-
-function buildSparklinePaths(points: number[], width: number, height: number, padX = 6, padY = 10) {
-  const min = Math.min(...points) - 1.2;
-  const max = Math.max(...points) + 1.0;
-  const range = max - min || 1;
-  const innerW = width - padX * 2;
-  const innerH = height - padY * 2;
-
-  const coords = points.map((val, idx) => {
-    const x = padX + (idx / Math.max(points.length - 1, 1)) * innerW;
-    const y = padY + innerH - ((val - min) / range) * innerH;
-    return { x, y };
-  });
-
-  const line = coords
-    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
-    .join(' ');
-  const area = `${line} L ${coords[coords.length - 1].x.toFixed(1)} ${(height - 2).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(height - 2).toFixed(1)} Z`;
-
-  return { line, area, last: coords[coords.length - 1] };
-}
+const HERO_INSTRUMENT_KEYS = ['EURUSD', 'XAUUSD', 'NAS100', 'GBPJPY'] as const;
 
 export const HeroTelemetryDisplay: React.FC = () => {
-  const [selectedPair, setSelectedPair] = useState<HeroPreviewInstrument>('EURUSD');
-  const scenario = HERO_SCENARIOS[selectedPair];
+  const [selectedSymbol, setSelectedSymbol] = useState<string>('EURUSD');
+  const [accountTier, setAccountTier] = useState<'standard' | 'cent'>('standard');
+  const [balanceInput, setBalanceInput] = useState<string>('1000');
+  const [riskInput, setRiskInput] = useState<string>(
+    String(DEFAULT_RISK_POLICY.maxRiskPerTradePercent)
+  );
+  const [stopPipsInput, setStopPipsInput] = useState<string>('25');
+  const [targetRInput, setTargetRInput] = useState<string>('2');
 
-  const chart = useMemo(() => buildSparklinePaths(scenario.equityPoints, 480, 116), [scenario]);
+  const spec: InstrumentSpec =
+    INSTRUMENT_SPECS[selectedSymbol] ?? INSTRUMENT_SPECS.EURUSD;
+
+  const parsedBalance = Math.max(0, Number(balanceInput) || 0);
+  const parsedRisk = Math.max(0, Math.min(25, Number(riskInput) || 0));
+  const parsedStopPips = Math.max(0.1, Number(stopPipsInput) || 0);
+  const parsedTargetR = Math.max(0.5, Math.min(20, Number(targetRInput) || 0));
+
+  const calculation = useMemo(() => {
+    const scale = getAccountContractScale(accountTier);
+    const pipValuePerLot =
+      getPipValuePerLot(spec.symbol, undefined, accountTier) ??
+      spec.defaultPipValuePerLotUSD * scale;
+    const riskAmount = round2(parsedBalance * (parsedRisk / 100));
+    const rawLots =
+      parsedStopPips > 0 && pipValuePerLot > 0
+        ? riskAmount / (parsedStopPips * pipValuePerLot)
+        : 0;
+    const lots = Math.max(0, Math.floor(rawLots * 100) / 100);
+    const actualRisk = round2(lots * parsedStopPips * pipValuePerLot);
+    const targetReward = round2(actualRisk * parsedTargetR);
+    const contractUnits = Math.round(spec.contractSize * scale);
+    const dailyLossBudget = round2(
+      parsedBalance * (DEFAULT_RISK_POLICY.maxDailyLossPercent / 100)
+    );
+    const withinPolicy =
+      parsedRisk > 0 && parsedRisk <= DEFAULT_RISK_POLICY.maxRiskPerTradePercent;
+
+    return {
+      scale,
+      pipValuePerLot,
+      riskAmount,
+      lots,
+      actualRisk,
+      targetReward,
+      contractUnits,
+      dailyLossBudget,
+      withinPolicy,
+    };
+  }, [spec, accountTier, parsedBalance, parsedRisk, parsedStopPips, parsedTargetR]);
+
+  const riskShareWidth = Math.min(
+    100,
+    Math.round((1 / (1 + Math.max(parsedTargetR, 0.5))) * 100)
+  );
+  const rewardShareWidth = 100 - riskShareWidth;
 
   return (
     <div className="bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.03),0_10px_28px_-12px_rgba(0,0,0,0.06)] dark:shadow-none overflow-hidden">
-      {/* Top Instrument Selector Bar */}
+      {/* Top Instrument & Tier Selector Bar */}
       <div className="px-4 sm:px-5 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
-            Execution Preview
+            Live Position Sizer
           </span>
           <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700 hidden sm:inline">
             ·
           </span>
-          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate hidden sm:inline">
-            {scenario.session}
+          <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate hidden sm:inline">
+            {spec.label} ({spec.category})
           </span>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Preview instrument"
-          className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800"
-        >
-          {(['EURUSD', 'XAUUSD', 'NAS100'] as HeroPreviewInstrument[]).map((pair) => {
-            const active = selectedPair === pair;
-            return (
+        <div className="flex items-center gap-2 flex-wrap">
+          <div
+            role="tablist"
+            aria-label="Calculator instrument"
+            className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800"
+          >
+            {HERO_INSTRUMENT_KEYS.map((sym) => {
+              const active = selectedSymbol === sym;
+              return (
+                <button
+                  key={sym}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedSymbol(sym)}
+                  className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-md transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    active
+                      ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  {sym}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800">
+            {(['standard', 'cent'] as const).map((tier) => (
               <button
-                key={pair}
+                key={tier}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedPair(pair)}
-                className={`px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                  active
+                onClick={() => setAccountTier(tier)}
+                className={`px-2 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap capitalize ${
+                  accountTier === tier
                     ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
-                {HERO_SCENARIOS[pair].label}
+                {tier}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Curve + Headline Telemetry */}
-      <div className="px-4 sm:px-5 pt-4 pb-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-2">
+      {/* Live Interactive Inputs + Calculated Output */}
+      <div className="px-4 sm:px-5 pt-4 pb-4 space-y-4">
+        {/* Editable Calculator Controls */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label
+              htmlFor="hero-balance"
+              className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+            >
+              Balance ($)
+            </label>
+            <input
+              id="hero-balance"
+              type="number"
+              min="1"
+              step="10"
+              value={balanceInput}
+              onChange={(e) => setBalanceInput(e.target.value)}
+              className="w-full h-9 px-2.5 text-xs font-mono tabular-nums font-semibold rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="hero-risk"
+              className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+            >
+              Risk (%)
+            </label>
+            <input
+              id="hero-risk"
+              type="number"
+              min="0.1"
+              max="25"
+              step="0.1"
+              value={riskInput}
+              onChange={(e) => setRiskInput(e.target.value)}
+              className="w-full h-9 px-2.5 text-xs font-mono tabular-nums font-semibold rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="hero-stop"
+              className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+            >
+              Stop ({spec.category === 'Indices' ? 'pts' : 'pips'})
+            </label>
+            <input
+              id="hero-stop"
+              type="number"
+              min="1"
+              step="1"
+              value={stopPipsInput}
+              onChange={(e) => setStopPipsInput(e.target.value)}
+              className="w-full h-9 px-2.5 text-xs font-mono tabular-nums font-semibold rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="hero-rr"
+              className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+            >
+              Target (R:R)
+            </label>
+            <input
+              id="hero-rr"
+              type="number"
+              min="0.5"
+              max="20"
+              step="0.5"
+              value={targetRInput}
+              onChange={(e) => setTargetRInput(e.target.value)}
+              className="w-full h-9 px-2.5 text-xs font-mono tabular-nums font-semibold rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        {/* Computed Volume & Risk/Reward Projection */}
+        <div className="flex flex-wrap items-baseline justify-between gap-4 pt-1">
           <div>
             <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-              Sample 30-Day Account Curve ($1,000 Base · {scenario.riskPercent} Fixed Risk)
+              Calculated Position Size ({ACCOUNT_TYPE_SPECS[accountTier].shortLabel})
             </div>
-            <div className="mt-0.5 flex items-baseline gap-2.5">
+            <div className="mt-0.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-xl sm:text-[22px] font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
-                {scenario.equityPoints[scenario.equityPoints.length - 1]
-                  ? `+${(scenario.equityPoints[scenario.equityPoints.length - 1] - 100).toFixed(1)}%`
-                  : '+12.8%'}
+                {calculation.lots.toFixed(2)} {accountTier === 'cent' ? 'micro lots' : 'lots'}
               </span>
-              <span className="text-xs font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
-                {scenario.realizedR} Last Setup
+              <span
+                className={`text-xs font-mono tabular-nums font-semibold ${
+                  calculation.withinPolicy
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-red-600 dark:text-red-400'
+                }`}
+              >
+                {calculation.withinPolicy
+                  ? `Within ${DEFAULT_RISK_POLICY.maxRiskPerTradePercent.toFixed(1)}% Rule`
+                  : `Exceeds ${DEFAULT_RISK_POLICY.maxRiskPerTradePercent.toFixed(1)}% Max Risk`}
               </span>
             </div>
           </div>
@@ -172,110 +252,71 @@ export const HeroTelemetryDisplay: React.FC = () => {
           <div className="flex items-center gap-4 text-right font-mono tabular-nums">
             <div>
               <div className="text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                Profit Factor
+                Risk (-1R)
               </div>
-              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                {scenario.profitFactor}
+              <div className="text-xs font-semibold text-red-600 dark:text-red-400">
+                -${calculation.actualRisk.toFixed(2)}
               </div>
             </div>
             <div className="h-6 w-px bg-zinc-200 dark:bg-zinc-800" />
             <div>
               <div className="text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                Max DD Used
+                Target (+{parsedTargetR}R)
               </div>
-              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                {scenario.maxDrawdownUsed} <span className="text-zinc-400 dark:text-zinc-500">/ 6.0%</span>
+              <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                +${calculation.targetReward.toFixed(2)}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Precision SVG Curve */}
-        <div className="relative w-full h-[106px]">
-          <svg
-            viewBox="0 0 480 116"
-            className="w-full h-full overflow-visible"
-            role="img"
-            aria-label={`Illustrative ${scenario.label} disciplined equity trajectory`}
-          >
-            <defs>
-              <linearGradient id="heroCurveFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2563EB" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-            {/* Subtle horizontal reference guides */}
-            <line
-              x1="6"
-              y1="28"
-              x2="474"
-              y2="28"
-              className="stroke-zinc-200/70 dark:stroke-zinc-800"
-              strokeDasharray="3 4"
-              strokeWidth="1"
+        {/* Geometric Risk-to-Reward Allocation Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+            <span>Stop Loss (-1.0R · -${calculation.actualRisk.toFixed(2)})</span>
+            <span>Entry (0.0R)</span>
+            <span>Take Profit (+{parsedTargetR.toFixed(1)}R · +${calculation.targetReward.toFixed(2)})</span>
+          </div>
+          <div className="h-2.5 w-full rounded-sm overflow-hidden flex border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 dark:bg-[#0B0D10]">
+            <div
+              className="h-full bg-red-500/80 transition-all duration-200"
+              style={{ width: `${riskShareWidth}%` }}
             />
-            <line
-              x1="6"
-              y1="66"
-              x2="474"
-              y2="66"
-              className="stroke-zinc-200/70 dark:stroke-zinc-800"
-              strokeDasharray="3 4"
-              strokeWidth="1"
+            <div className="w-0.5 h-full bg-zinc-900 dark:bg-white shrink-0" />
+            <div
+              className="h-full bg-emerald-500/85 transition-all duration-200"
+              style={{ width: `${rewardShareWidth}%` }}
             />
-            <line
-              x1="6"
-              y1="102"
-              x2="474"
-              y2="102"
-              className="stroke-red-500/35 dark:stroke-red-500/40"
-              strokeDasharray="4 4"
-              strokeWidth="1"
-            />
-            <path d={chart.area} fill="url(#heroCurveFill)" />
-            <path
-              d={chart.line}
-              fill="none"
-              stroke="#2563EB"
-              strokeWidth="2.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle
-              cx={chart.last.x}
-              cy={chart.last.y}
-              r="4"
-              className="fill-blue-600 stroke-white dark:stroke-[#13161B]"
-              strokeWidth="2"
-            />
-          </svg>
+          </div>
         </div>
       </div>
 
-      {/* Hairline Separated Execution Specs */}
+      {/* Hairline Separated Contract Specs */}
       <div className="grid grid-cols-3 border-t border-zinc-200/80 dark:border-zinc-800 divide-x divide-zinc-200/80 dark:divide-zinc-800 bg-[#F8F9FB]/70 dark:bg-[#0B0D10]/70">
         <div className="px-3.5 sm:px-4 py-2.5">
           <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Entry / Stop
+            Pip Size / Value
           </div>
           <div className="mt-0.5 text-xs font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-            {scenario.entry} <span className="text-zinc-400">·</span> {scenario.stopDistance}
+            {spec.pipSize} <span className="text-zinc-400">·</span> $
+            {calculation.pipValuePerLot.toFixed(2)}/pip
           </div>
         </div>
         <div className="px-3.5 sm:px-4 py-2.5">
           <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Position Scale
+            Contract Scale
           </div>
           <div className="mt-0.5 text-xs font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-            {scenario.standardLots} <span className="text-zinc-400">/</span> {scenario.centLots}
+            {calculation.contractUnits.toLocaleString()} <span className="text-zinc-400">/</span>{' '}
+            {calculation.scale}x
           </div>
         </div>
         <div className="px-3.5 sm:px-4 py-2.5">
           <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            {scenario.direction} Result
+            Daily Loss Limit
           </div>
-          <div className="mt-0.5 text-xs font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 truncate">
-            {scenario.realizedR} ({scenario.netPnlUsd})
+          <div className="mt-0.5 text-xs font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+            {DEFAULT_RISK_POLICY.maxDailyLossPercent.toFixed(1)}% (${calculation.dailyLossBudget.toFixed(2)})
           </div>
         </div>
       </div>
@@ -290,91 +331,83 @@ interface WorkbenchProps {
 
 type WorkbenchTab = 'ledger' | 'guardrails' | 'evaluation';
 
-interface SampleTradeRow {
-  pair: string;
-  direction: 'LONG' | 'SHORT';
-  timeframe: string;
-  strategy: string;
-  entryExit: string;
-  pips: string;
-  standardLot: number;
-  riskPct: string;
-  rMultiple: string;
-  pnlBase1000: number;
-  grade: 'A+' | 'A' | 'B';
-  positive: boolean;
-}
-
-const SAMPLE_TRADES: SampleTradeRow[] = [
-  {
-    pair: 'XAU/USD',
-    direction: 'SHORT',
-    timeframe: 'M15',
-    strategy: 'Liquidity Sweep',
-    entryExit: '2,654.20 → 2,636.80',
-    pips: '174.0',
-    standardLot: 0.17,
-    riskPct: '0.95%',
-    rMultiple: '+2.90R',
-    pnlBase1000: 275.5,
-    grade: 'A+',
-    positive: true,
-  },
-  {
-    pair: 'EUR/USD',
-    direction: 'LONG',
-    timeframe: 'H1',
-    strategy: 'Order Block',
-    entryExit: '1.08180 → 1.08690',
-    pips: '51.0',
-    standardLot: 0.4,
-    riskPct: '1.00%',
-    rMultiple: '+2.12R',
-    pnlBase1000: 212.0,
-    grade: 'A',
-    positive: true,
-  },
-  {
-    pair: 'GBP/JPY',
-    direction: 'SHORT',
-    timeframe: 'M30',
-    strategy: 'Market Structure Shift',
-    entryExit: '192.450 → 192.810',
-    pips: '-36.0',
-    standardLot: 0.35,
-    riskPct: '0.90%',
-    rMultiple: '-1.00R',
-    pnlBase1000: -90.0,
-    grade: 'B',
-    positive: false,
-  },
-  {
-    pair: 'NAS100',
-    direction: 'LONG',
-    timeframe: 'M15',
-    strategy: 'Fair Value Gap',
-    entryExit: '20,380.0 → 20,484.0',
-    pips: '104.0',
-    standardLot: 0.25,
-    riskPct: '1.00%',
-    rMultiple: '+2.60R',
-    pnlBase1000: 260.0,
-    grade: 'A+',
-    positive: true,
-  },
-];
-
 export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
   onSelectRegister,
   onSelectSignIn,
 }) => {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('ledger');
   const [accountTier, setAccountTier] = useState<'standard' | 'cent'>('standard');
-  const [sampleCapital, setSampleCapital] = useState<100 | 500 | 1000>(1000);
-  const [simulateBreach, setSimulateBreach] = useState(false);
+  const [workbenchCapital, setWorkbenchCapital] = useState<number>(1000);
+  const [workbenchStopPips, setWorkbenchStopPips] = useState<number>(25);
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
 
-  const scaleFactor = sampleCapital / 1000;
-  const lotLabelMultiplier = accountTier === 'cent' ? 10 : 1;
+  // Interactive Guardrail Evaluator inputs
+  const [checkRiskPct, setCheckRiskPct] = useState<number>(
+    DEFAULT_RISK_POLICY.maxRiskPerTradePercent
+  );
+  const [checkDailyLossPct, setCheckDailyLossPct] = useState<number>(0);
+  const [checkDrawdownPct, setCheckDrawdownPct] = useState<number>(0);
+  const [checkOpenExposurePct, setCheckOpenExposurePct] = useState<number>(
+    DEFAULT_RISK_POLICY.maxRiskPerTradePercent
+  );
+  const [checkLossStreak, setCheckLossStreak] = useState<number>(0);
+
+  const instrumentList = useMemo(() => {
+    const all = Object.values(INSTRUMENT_SPECS);
+    if (categoryFilter === 'ALL') return all;
+    return all.filter((item) => item.category === categoryFilter);
+  }, [categoryFilter]);
+
+  const categories = useMemo(
+    () => ['ALL', ...Array.from(new Set(Object.values(INSTRUMENT_SPECS).map((i) => i.category)))],
+    []
+  );
+
+  const scale = getAccountContractScale(accountTier);
+  const riskBudgetUsd = round2(
+    Math.max(1, workbenchCapital) * (DEFAULT_RISK_POLICY.maxRiskPerTradePercent / 100)
+  );
+
+  const guardrailEvaluations = useMemo(() => {
+    return [
+      {
+        rule: 'Max Risk Per Trade',
+        current: checkRiskPct,
+        limit: DEFAULT_RISK_POLICY.maxRiskPerTradePercent,
+        unit: '%',
+        breached: checkRiskPct > DEFAULT_RISK_POLICY.maxRiskPerTradePercent,
+        breachMessage: `Exceeds ${DEFAULT_RISK_POLICY.maxRiskPerTradePercent.toFixed(1)}% policy limit — reduce lot size before entry.`,
+      },
+      {
+        rule: 'Daily Loss Buffer',
+        current: checkDailyLossPct,
+        limit: DEFAULT_RISK_POLICY.maxDailyLossPercent,
+        unit: '%',
+        breached: checkDailyLossPct > DEFAULT_RISK_POLICY.maxDailyLossPercent,
+        breachMessage: `Daily loss limit of ${DEFAULT_RISK_POLICY.maxDailyLossPercent.toFixed(1)}% exceeded — cease session execution.`,
+      },
+      {
+        rule: 'Max Account Drawdown',
+        current: checkDrawdownPct,
+        limit: DEFAULT_RISK_POLICY.maxDrawdownPercent,
+        unit: '%',
+        breached: checkDrawdownPct > DEFAULT_RISK_POLICY.maxDrawdownPercent,
+        breachMessage: `Peak-to-valley drawdown exceeded ${DEFAULT_RISK_POLICY.maxDrawdownPercent.toFixed(1)}% programme cap.`,
+      },
+      {
+        rule: 'Max Open Exposure',
+        current: checkOpenExposurePct,
+        limit: DEFAULT_RISK_POLICY.maxOpenExposurePercent,
+        unit: '%',
+        breached: checkOpenExposurePct > DEFAULT_RISK_POLICY.maxOpenExposurePercent,
+        breachMessage: `Combined open risk exceeds ${DEFAULT_RISK_POLICY.maxOpenExposurePercent.toFixed(1)}% cap.`,
+      },
+    ];
+  }, [checkRiskPct, checkDailyLossPct, checkDrawdownPct, checkOpenExposurePct]);
+
+  const streakBreached = checkLossStreak >= DEFAULT_RISK_POLICY.maxConsecutiveLosses;
+  const activeViolationsCount =
+    guardrailEvaluations.filter((g) => g.breached).length + (streakBreached ? 1 : 0);
 
   const scoringFactors = [
     {
@@ -404,40 +437,8 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
     },
   ];
 
-  const guardrails = [
-    {
-      rule: 'Max Risk Per Trade',
-      limit: `${DEFAULT_RISK_POLICY.maxRiskPerTradePercent.toFixed(1)}%`,
-      normalUsed: 0.9,
-      normalMax: DEFAULT_RISK_POLICY.maxRiskPerTradePercent,
-      breachUsed: 2.4,
-      breachLabel: 'Oversized lot flagged before scaling',
-    },
-    {
-      rule: 'Daily Loss Buffer',
-      limit: `${DEFAULT_RISK_POLICY.maxDailyLossPercent.toFixed(1)}%`,
-      normalUsed: 0.5,
-      normalMax: DEFAULT_RISK_POLICY.maxDailyLossPercent,
-      breachUsed: 2.2,
-      breachLabel: 'Daily loss threshold reached · Cool-off alert',
-    },
-    {
-      rule: 'Max Account Drawdown',
-      limit: `${DEFAULT_RISK_POLICY.maxDrawdownPercent.toFixed(1)}%`,
-      normalUsed: 1.4,
-      normalMax: DEFAULT_RISK_POLICY.maxDrawdownPercent,
-      breachUsed: 4.8,
-      breachLabel: 'Drawdown buffer narrowed to 1.2%',
-    },
-    {
-      rule: 'Max Open Exposure',
-      limit: `${DEFAULT_RISK_POLICY.maxOpenExposurePercent.toFixed(1)}%`,
-      normalUsed: 1.0,
-      normalMax: DEFAULT_RISK_POLICY.maxOpenExposurePercent,
-      breachUsed: 3.5,
-      breachLabel: 'Correlated open positions exceed 3.0% cap',
-    },
-  ];
+  const totalInstrumentsCount = Object.keys(INSTRUMENT_SPECS).length;
+  const customMinAmount = getMinimumInitialBalance('custom');
 
   return (
     <div className="space-y-16 sm:space-y-20 pt-8 pb-4">
@@ -447,20 +448,20 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-tight text-zinc-600 dark:text-zinc-400">
               <span className="w-5 h-px bg-blue-600 dark:bg-blue-500" aria-hidden="true" />
-              <span>Interactive Workspace Preview</span>
+              <span>Interactive Tools &amp; Policy Rules</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-zinc-900 dark:text-zinc-100 [text-wrap:balance]">
-              Built around the numbers that keep trading accounts alive.
+              Built around exact broker math and enforceable risk rules.
             </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Inspect how your executions, contract scaling, risk violations, and 30-day evaluation scores are organized from your first $10 entry onward.
+              Test live contract scaling across all {totalInstrumentsCount} supported instruments, verify your planned risk against programme thresholds, and inspect the {DEFAULT_SYSTEM_SETTINGS.challengeDefaultDays}-day evaluation rubric.
             </p>
           </div>
 
           {/* 3-Tab Switcher */}
           <div
             role="tablist"
-            aria-label="Platform capabilities preview"
+            aria-label="Platform tools preview"
             className="inline-grid grid-cols-3 gap-1 p-1 rounded-xl bg-zinc-200/70 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 self-start lg:self-auto"
           >
             <button
@@ -474,7 +475,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              01 · Trade Ledger
+              01 · Contract Matrix
             </button>
             <button
               type="button"
@@ -487,7 +488,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              02 · Risk Guardrails
+              02 · Risk Validator
             </button>
             <button
               type="button"
@@ -500,7 +501,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              03 · 30-Day Scoring
+              03 · Scoring Rubric
             </button>
           </div>
         </div>
@@ -509,15 +510,9 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
         <div className="bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none">
           {activeTab === 'ledger' && (
             <div>
-              {/* Interactive Simulator Toolbar */}
+              {/* Interactive Matrix Toolbar */}
               <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    Interactive Position Scale Preview
-                  </span>
-                  <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700 hidden sm:inline">
-                    ·
-                  </span>
                   <div className="inline-flex items-center gap-1 rounded-lg bg-zinc-200/70 dark:bg-[#13161B] p-0.5 border border-zinc-200 dark:border-zinc-800">
                     <button
                       type="button"
@@ -542,108 +537,122 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                       Cent (1k/lot · 0.01x)
                     </button>
                   </div>
+
+                  <div className="flex flex-wrap items-center gap-1">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategoryFilter(cat)}
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors whitespace-nowrap ${
+                          categoryFilter === cat
+                            ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100'
+                            : 'bg-white dark:bg-[#13161B] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                        }`}
+                      >
+                        {cat === 'ALL' ? `All (${totalInstrumentsCount})` : cat}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                    Sample Capital:
-                  </span>
-                  {([100, 500, 1000] as const).map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setSampleCapital(amt)}
-                      className={`px-2.5 py-1 text-[11px] font-mono tabular-nums font-semibold rounded-md border transition-colors ${
-                        sampleCapital === amt
-                          ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100'
-                          : 'bg-white dark:bg-[#13161B] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
-                      }`}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                      Capital:
+                    </span>
+                    {ENROLLMENT_AMOUNT_PRESETS.filter((p) => p === 10 || p === 100 || p === 500 || p === 1000).map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setWorkbenchCapital(amt)}
+                        className={`px-2 py-1 text-[11px] font-mono tabular-nums font-semibold rounded-md border transition-colors ${
+                          workbenchCapital === amt
+                            ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100'
+                            : 'bg-white dark:bg-[#13161B] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                        }`}
+                      >
+                        ${amt.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <label
+                      htmlFor="matrix-stop-pips"
+                      className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
                     >
-                      ${amt.toLocaleString()}
-                    </button>
-                  ))}
+                      Stop Pips:
+                    </label>
+                    <input
+                      id="matrix-stop-pips"
+                      type="number"
+                      min="1"
+                      max="1000"
+                      value={workbenchStopPips}
+                      onChange={(e) => setWorkbenchStopPips(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-16 h-7 px-2 text-[11px] font-mono tabular-nums font-semibold rounded-md bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100"
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Clean Execution Table */}
-              <div className="overflow-x-auto">
+              {/* Real Instrument Specifications & Calculated Sizing Table */}
+              <div className="overflow-x-auto max-h-[380px] overflow-y-auto">
                 <table className="w-full text-left border-collapse">
-                  <thead>
+                  <thead className="sticky top-0 bg-white dark:bg-[#13161B] z-10">
                     <tr className="border-b border-zinc-200/80 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       <th className="py-3 px-5">Instrument</th>
-                      <th className="py-3 px-4">Setup &amp; TF</th>
-                      <th className="py-3 px-4">Entry → Exit</th>
-                      <th className="py-3 px-4 text-right">Distance</th>
+                      <th className="py-3 px-4">Category</th>
+                      <th className="py-3 px-4 text-right">Pip Size</th>
+                      <th className="py-3 px-4 text-right">Units / Lot</th>
+                      <th className="py-3 px-4 text-right">Pip Value</th>
                       <th className="py-3 px-4 text-right">
-                        {accountTier === 'cent' ? 'Cent Size' : 'Lot Size'}
+                        {accountTier === 'cent' ? 'Cent Size' : 'Lot Size'} ({DEFAULT_RISK_POLICY.maxRiskPerTradePercent}% Risk)
                       </th>
-                      <th className="py-3 px-4 text-right">Risk</th>
-                      <th className="py-3 px-4 text-right">R-Multiple</th>
-                      <th className="py-3 px-5 text-right">Net P&amp;L</th>
+                      <th className="py-3 px-5 text-right">Risk Budget</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-xs">
-                    {SAMPLE_TRADES.map((row) => {
-                      const scaledLot = (row.standardLot * scaleFactor * lotLabelMultiplier).toFixed(2);
-                      const scaledPnl = row.pnlBase1000 * scaleFactor;
+                    {instrumentList.map((item) => {
+                      const pipValue =
+                        getPipValuePerLot(item.symbol, undefined, accountTier) ??
+                        item.defaultPipValuePerLotUSD * scale;
+                      const calcLots =
+                        workbenchStopPips > 0 && pipValue > 0
+                          ? riskBudgetUsd / (workbenchStopPips * pipValue)
+                          : 0;
+                      const unitsPerLot = Math.round(item.contractSize * scale);
                       return (
                         <tr
-                          key={row.pair}
+                          key={item.symbol}
                           className="hover:bg-zinc-50/80 dark:hover:bg-white/[0.02] transition-colors"
                         >
-                          <td className="py-3.5 px-5 whitespace-nowrap">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                                {row.pair}
-                              </span>
-                              <span
-                                className={`text-[10px] font-mono font-semibold uppercase ${
-                                  row.direction === 'LONG'
-                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-red-600 dark:text-red-400'
-                                }`}
-                              >
-                                {row.direction}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap text-zinc-600 dark:text-zinc-400">
-                            <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                              {row.strategy}
-                            </span>{' '}
-                            <span className="font-mono text-zinc-400 dark:text-zinc-500">
-                              · {row.timeframe} · {row.grade}
+                          <td className="py-3 px-5 whitespace-nowrap">
+                            <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                              {item.symbol}
+                            </span>
+                            <span className="text-zinc-500 dark:text-zinc-400 ml-2">
+                              {item.label}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 font-mono tabular-nums text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
-                            {row.entryExit}
+                          <td className="py-3 px-4 whitespace-nowrap text-zinc-600 dark:text-zinc-400">
+                            {item.category}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                            {row.pips}
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
+                            {item.pipSize}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
-                            {scaledLot} {accountTier === 'cent' ? 'micro' : 'lots'}
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                            {unitsPerLot.toLocaleString()}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                            {row.riskPct}
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
+                            ${pipValue.toFixed(2)}/pip
                           </td>
-                          <td
-                            className={`py-3.5 px-4 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
-                              row.positive
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-red-600 dark:text-red-400'
-                            }`}
-                          >
-                            {row.rMultiple}
+                          <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                            {calcLots.toFixed(2)} {accountTier === 'cent' ? 'micro' : 'lots'}
                           </td>
-                          <td
-                            className={`py-3.5 px-5 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
-                              row.positive
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-red-600 dark:text-red-400'
-                            }`}
-                          >
-                            {scaledPnl >= 0 ? `+$${scaledPnl.toFixed(2)}` : `-$${Math.abs(scaledPnl).toFixed(2)}`}
+                          <td className="py-3 px-5 text-right font-mono tabular-nums font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                            ${riskBudgetUsd.toFixed(2)}
                           </td>
                         </tr>
                       );
@@ -655,10 +664,10 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               {/* Bottom Summary Strip */}
               <div className="px-5 py-3 border-t border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                 <span>
-                  Contract scaling, pip values, and R-multiples calculate automatically when you log a closed or open position.
+                  Contract scaling, pip values, and R-multiples calculate live from real instrument specifications inside your journal.
                 </span>
                 <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
-                  4 Sample Trades · Net +6.62R ({`+$${(657.5 * scaleFactor).toFixed(2)}`})
+                  {instrumentList.length} Instruments · {DEFAULT_RISK_POLICY.maxRiskPerTradePercent.toFixed(1)}% Risk = ${riskBudgetUsd.toFixed(2)} @ {workbenchStopPips} pips
                 </span>
               </div>
             </div>
@@ -669,77 +678,78 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    Automated Risk Policy Enforcement
+                    Live Programme Risk Policy Validator
                   </span>
                   <span className="hidden sm:inline text-zinc-400 dark:text-zinc-600 mx-2">·</span>
                   <span className="block sm:inline text-xs text-zinc-500 dark:text-zinc-400">
-                    Real-time violation checks before bad habits wipe out weeks of progress
+                    Adjust your session inputs below to verify compliance against active mentorship risk limits
                   </span>
                 </div>
 
-                <div className="inline-flex items-center gap-1 rounded-lg bg-zinc-200/70 dark:bg-[#13161B] p-0.5 border border-zinc-200 dark:border-zinc-800">
-                  <button
-                    type="button"
-                    onClick={() => setSimulateBreach(false)}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
-                      !simulateBreach
-                        ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-400'
-                    }`}
-                  >
-                    Disciplined Session
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSimulateBreach(true)}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
-                      simulateBreach
-                        ? 'bg-white dark:bg-[#1F242D] text-red-600 dark:text-red-400 shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-400'
-                    }`}
-                  >
-                    Simulate Rule Breach
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckRiskPct(DEFAULT_RISK_POLICY.maxRiskPerTradePercent);
+                    setCheckDailyLossPct(0);
+                    setCheckDrawdownPct(0);
+                    setCheckOpenExposurePct(DEFAULT_RISK_POLICY.maxRiskPerTradePercent);
+                    setCheckLossStreak(0);
+                  }}
+                  className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 transition-colors whitespace-nowrap"
+                >
+                  Reset to Compliant Defaults
+                </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-zinc-800">
                 <div className="p-5 sm:p-6 space-y-5">
-                  {guardrails.map((item) => {
-                    const current = simulateBreach ? item.breachUsed : item.normalUsed;
-                    const ratio = Math.min((current / item.normalMax) * 100, 100);
-                    const breached = current > item.normalMax || (simulateBreach && ratio >= 80);
+                  {guardrailEvaluations.map((item, idx) => {
+                    const ratio = Math.min((item.current / item.limit) * 100, 100);
+                    const onChangeVal = (val: number) => {
+                      const clean = Math.max(0, Number.isFinite(val) ? val : 0);
+                      if (idx === 0) setCheckRiskPct(clean);
+                      else if (idx === 1) setCheckDailyLossPct(clean);
+                      else if (idx === 2) setCheckDrawdownPct(clean);
+                      else setCheckOpenExposurePct(clean);
+                    };
 
                     return (
                       <div key={item.rule} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center justify-between gap-3 text-xs">
                           <span className="font-medium text-zinc-800 dark:text-zinc-200">
                             {item.rule}
                           </span>
-                          <span className="font-mono tabular-nums font-semibold">
-                            <span
-                              className={
-                                breached
-                                  ? 'text-red-600 dark:text-red-400'
-                                  : 'text-zinc-900 dark:text-zinc-100'
-                              }
-                            >
-                              {current.toFixed(1)}%
+                          <div className="flex items-center gap-2 font-mono tabular-nums font-semibold">
+                            <input
+                              type="number"
+                              min="0"
+                              max={item.limit * 3}
+                              step="0.1"
+                              aria-label={item.rule}
+                              value={item.current}
+                              onChange={(e) => onChangeVal(Number(e.target.value))}
+                              className={`w-16 h-7 px-2 text-right rounded border bg-zinc-50 dark:bg-[#0B0D10] text-xs ${
+                                item.breached
+                                  ? 'border-red-400 text-red-600 dark:text-red-400'
+                                  : 'border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
+                              }`}
+                            />
+                            <span className="text-zinc-400 dark:text-zinc-500">
+                              / {item.limit.toFixed(1)}% max
                             </span>
-                            <span className="text-zinc-400 dark:text-zinc-500"> / {item.limit} max</span>
-                          </span>
+                          </div>
                         </div>
                         <div className="h-2 rounded-sm bg-zinc-100 dark:bg-[#0B0D10] overflow-hidden border border-zinc-200/70 dark:border-zinc-800">
                           <div
-                            className={`h-full transition-all duration-300 ${
-                              breached ? 'bg-red-500' : 'bg-blue-600'
+                            className={`h-full transition-all duration-200 ${
+                              item.breached ? 'bg-red-500' : 'bg-blue-600'
                             }`}
                             style={{ width: `${ratio}%` }}
                           />
                         </div>
-                        {simulateBreach && (
+                        {item.breached && (
                           <div className="text-[11px] text-red-600 dark:text-red-400">
-                            {item.breachLabel}
+                            {item.breachMessage}
                           </div>
                         )}
                       </div>
@@ -750,35 +760,63 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 <div className="p-5 sm:p-6 flex flex-col justify-between space-y-5 bg-[#F8F9FB]/50 dark:bg-[#0B0D10]/40">
                   <div className="space-y-3">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      Automated Diagnostic Verdict
+                      Automated Policy Check
                     </div>
-                    <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                      {simulateBreach
-                        ? 'Violation Detected · Risk Thresholds Exceeded'
-                        : 'All Guardrails Compliant · Capital Protected'}
+                    <h3
+                      className={`text-base font-semibold ${
+                        activeViolationsCount > 0
+                          ? 'text-red-600 dark:text-red-400'
+                          : 'text-zinc-900 dark:text-zinc-100'
+                      }`}
+                    >
+                      {activeViolationsCount > 0
+                        ? `${activeViolationsCount} Risk ${activeViolationsCount === 1 ? 'Threshold' : 'Thresholds'} Exceeded`
+                        : 'All Guardrails Compliant · Ready to Log'}
                     </h3>
                     <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                      {simulateBreach
-                        ? 'When a logged trade exceeds the 1.0% risk limit, pushes daily losses past 2.0%, or triggers 3 consecutive losses, the system records a structured violation and alerts both trader and mentor.'
-                        : 'Stay under 1.0% per position, respect the 2.0% daily stop, and cap open correlated exposure at 3.0% so one bad session never compromises your account.'}
+                      {activeViolationsCount > 0
+                        ? `When logged trades exceed ${DEFAULT_RISK_POLICY.maxRiskPerTradePercent}% risk per trade, ${DEFAULT_RISK_POLICY.maxDailyLossPercent}% daily loss, ${DEFAULT_RISK_POLICY.maxDrawdownPercent}% total drawdown, or ${DEFAULT_RISK_POLICY.maxConsecutiveLosses} consecutive losses, the system automatically records a violation alert for student and mentor review.`
+                        : `Keeping risk at or below ${DEFAULT_RISK_POLICY.maxRiskPerTradePercent}% per trade, daily drawdown within ${DEFAULT_RISK_POLICY.maxDailyLossPercent}%, and total drawdown under ${DEFAULT_RISK_POLICY.maxDrawdownPercent}% preserves capital across losing streaks.`}
                     </p>
                   </div>
 
                   <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        Consecutive Loss Cap
-                      </div>
-                      <div className="mt-0.5 font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
-                        {simulateBreach ? '3 / 3 Streak Triggered' : `1 / ${DEFAULT_RISK_POLICY.maxConsecutiveLosses} Allowed`}
-                      </div>
+                      <label
+                        htmlFor="check-loss-streak"
+                        className="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1"
+                      >
+                        Consecutive Losses (Max {DEFAULT_RISK_POLICY.maxConsecutiveLosses})
+                      </label>
+                      <input
+                        id="check-loss-streak"
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="1"
+                        value={checkLossStreak}
+                        onChange={(e) => setCheckLossStreak(Math.max(0, Number(e.target.value) || 0))}
+                        className={`w-20 h-7 px-2 font-mono tabular-nums font-semibold rounded border bg-white dark:bg-[#13161B] ${
+                          streakBreached
+                            ? 'border-red-400 text-red-600 dark:text-red-400'
+                            : 'border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
+                        }`}
+                      />
                     </div>
                     <div>
                       <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        Daily Discipline Check-In
+                        Streak Status
                       </div>
-                      <div className="mt-0.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                        {simulateBreach ? 'Revenge-Trade Risk Flagged' : 'Calm · Rule-Adherent'}
+                      <div
+                        className={`mt-1.5 font-mono font-semibold ${
+                          streakBreached
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
+                        {streakBreached
+                          ? `Pause Triggered (${checkLossStreak}/${DEFAULT_RISK_POLICY.maxConsecutiveLosses})`
+                          : `${checkLossStreak} / ${DEFAULT_RISK_POLICY.maxConsecutiveLosses} Allowed`}
                       </div>
                     </div>
                   </div>
@@ -824,7 +862,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               <div className="lg:col-span-5 p-5 sm:p-6 bg-[#F8F9FB]/60 dark:bg-[#0B0D10]/50 flex flex-col justify-between space-y-5">
                 <div className="space-y-4">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    30-Day Mentor Review Cycle
+                    {DEFAULT_SYSTEM_SETTINGS.challengeDefaultDays}-Day Mentor Review Cycle
                   </div>
 
                   <div className="space-y-3 text-xs">
@@ -853,7 +891,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                   onClick={onSelectRegister}
                   className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
                 >
-                  <span>Start Your First 30-Day Cycle</span>
+                  <span>Start Your First {DEFAULT_SYSTEM_SETTINGS.challengeDefaultDays}-Day Cycle</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -882,31 +920,37 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 01
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                Enroll From $10 Across Standard, Cent &amp; Custom Tiers
+                Enroll From ${ENROLLMENT_MIN_AMOUNT} Across Standard, Cent &amp; Custom Tiers
               </h3>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Start with $10 to $1,000+ in Standard, Cent, Demo, Prop Challenge, or Funded accounts—or configure a Custom tier from $1 with 1x, 0.1x, 0.01x, or exact contract multipliers across 7 base currencies.
+                Configure Standard, Cent, Practice, Live, Prop Challenge, or Funded accounts from ${ENROLLMENT_MIN_AMOUNT}—or build a Custom tier from ${customMinAmount} with exact contract multipliers across {SUPPORTED_CURRENCIES.length} base currencies.
               </p>
             </div>
 
             <div className="grid grid-cols-3 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 gap-4 text-xs">
               <div>
                 <div className="font-mono tabular-nums font-bold text-zinc-900 dark:text-zinc-100">
-                  100,000 / lot
+                  {(100000 * ACCOUNT_TYPE_SPECS.standard.contractScale).toLocaleString()} / lot
                 </div>
-                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">Standard Scale (1x)</div>
+                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Standard Scale ({ACCOUNT_TYPE_SPECS.standard.contractScale}x)
+                </div>
               </div>
               <div>
                 <div className="font-mono tabular-nums font-bold text-zinc-900 dark:text-zinc-100">
-                  1,000 / lot
+                  {(100000 * ACCOUNT_TYPE_SPECS.cent.contractScale).toLocaleString()} / lot
                 </div>
-                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">Cent / Micro (0.01x)</div>
+                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Cent / Micro ({ACCOUNT_TYPE_SPECS.cent.contractScale}x)
+                </div>
               </div>
               <div>
                 <div className="font-mono tabular-nums font-bold text-zinc-900 dark:text-zinc-100">
-                  7 Currencies
+                  {SUPPORTED_CURRENCIES.length} Currencies
                 </div>
-                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">USD · EUR · GBP · JPY+</div>
+                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  {SUPPORTED_CURRENCIES.slice(0, 4).join(' · ')}+
+                </div>
               </div>
             </div>
           </div>
@@ -920,7 +964,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 Non-Custodial &amp; Broker-Independent
               </h3>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Zero MT4/MT5 investor passwords, zero broker API keys, and zero external account sync risks. All trade data is encrypted and isolated per authenticated trader profile.
+                Zero MT4/MT5 investor passwords, zero broker API keys, and zero external account sync risks. Every trade record is isolated per verified Firebase account.
               </p>
             </div>
 
@@ -939,12 +983,12 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 Chart Evidence &amp; Setup Tagging
               </h3>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Attach execution screenshots, timeframes from M5 to W1, setup grades (A+ to C), and structured mistake diagnostics like FOMO, moved stop-loss, or overtrading.
+                Attach execution screenshots, timeframes from {TIMEFRAME_OPTIONS[0]} to {TIMEFRAME_OPTIONS[TIMEFRAME_OPTIONS.length - 1]}, setup grades ({SETUP_GRADE_OPTIONS[0]} to {SETUP_GRADE_OPTIONS[SETUP_GRADE_OPTIONS.length - 1]}), and structured mistake diagnostics.
               </p>
             </div>
 
             <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              Order Blocks · Liquidity Sweeps · Market Structure
+              {STRATEGY_OPTIONS.slice(2, 5).join(' · ')}
             </div>
           </div>
 
@@ -957,7 +1001,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 Daily P&amp;L Summaries, Audit Trail &amp; Psychology Correlation
               </h3>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Log daily session P&amp;L, currency pairs, and trade notes directly from your dashboard while tracking emotional state and rule compliance alongside your equity curve—with an immutable edit audit log for accountability.
+                Log daily session P&amp;L, currency pairs, monthly targets, and trade notes directly from your dashboard while tracking emotional state and rule compliance alongside an immutable edit audit log.
               </p>
             </div>
 
@@ -967,8 +1011,8 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">Direct dashboard entry</div>
               </div>
               <div>
-                <div className="font-semibold text-zinc-900 dark:text-zinc-100">Audit History</div>
-                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">Tamper-evident edits</div>
+                <div className="font-semibold text-zinc-900 dark:text-zinc-100">CSV &amp; PDF Backup</div>
+                <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">Offline journal exports</div>
               </div>
               <div>
                 <div className="font-semibold text-zinc-900 dark:text-zinc-100">Mentor Critique</div>
@@ -988,7 +1032,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 Step 01
               </div>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Configure Your Account ($10+)
+                Configure Your Account (${ENROLLMENT_MIN_AMOUNT}+)
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 Register with email or Google, verify your email, and initialize your Standard, Cent, Prop Challenge, or Custom account scale.
@@ -1015,7 +1059,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                 Verify Edge &amp; Receive Feedback
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Review expectancy, win rate by session, and mentor notes across 30-day cycles to build repeatable institutional consistency.
+                Review expectancy, win rate by session, and mentor notes across {DEFAULT_SYSTEM_SETTINGS.challengeDefaultDays}-day cycles to build repeatable consistency.
               </p>
             </div>
           </div>
@@ -1024,10 +1068,10 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           <div className="px-6 py-5 border-t border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Ready to measure every trade with institutional precision?
+                Ready to measure every trade with strict risk discipline?
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Open your student workspace in under two minutes with zero broker credentials required.
+                Create your verified workspace with zero broker credentials required.
               </p>
             </div>
 

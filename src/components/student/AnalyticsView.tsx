@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -101,6 +101,19 @@ export const AnalyticsView: React.FC = () => {
   const [txDate, setTxDate] = useState(() => getLocalDateStr());
   const [txError, setTxError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (tradingAccounts.length === 0) {
+      if (txAccountId !== '') setTxAccountId('');
+      return;
+    }
+    const stillExists = tradingAccounts.some((a) => a.id === txAccountId);
+    if (!stillExists) {
+      setTxAccountId(activeAccount?.id || tradingAccounts[0].id);
+    } else if (activeAccount?.id && !txAccountId) {
+      setTxAccountId(activeAccount.id);
+    }
+  }, [tradingAccounts, activeAccount?.id, txAccountId]);
 
   // Interactive Monthly Calendar state
   const [calendarMonth, setCalendarMonth] = useState(() => {

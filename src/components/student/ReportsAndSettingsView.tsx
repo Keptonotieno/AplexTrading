@@ -106,6 +106,10 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser || !studentProfile) return;
+    if (!country.trim()) {
+      setError('Country of residence is required.');
+      return;
+    }
     setSaving(true);
     setNotice(null);
     setError(null);
@@ -114,11 +118,11 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
         uid: firebaseUser.uid,
         fullName: fullName.trim() || studentProfile.fullName,
         experienceLevel,
-        preferredInstruments: preferredInstruments.length > 0 ? preferredInstruments : ['EURUSD'],
+        preferredInstruments,
         brokerName: brokerName.trim() || undefined,
         publicLeaderboardOptIn,
         phone: phone.trim() || undefined,
-        country: country.trim() || 'Global',
+        country: country.trim(),
         email: privateInfo?.email || firebaseUser.email || '',
         completedLessonIds: studentProfile.completedLessonIds,
       });

@@ -283,6 +283,32 @@ export const AppShell: React.FC<AppShellProps> = ({
           </button>
         </div>
 
+        {/* Mobile Active Account Switcher */}
+        {(workspaceMode === 'student' || !isVerifiedAdmin) && tradingAccounts.length > 0 && (
+          <div className="md:hidden px-1 space-y-1">
+            <label
+              htmlFor="mobile-active-account"
+              className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+            >
+              Active Trading Account
+            </label>
+            <select
+              id="mobile-active-account"
+              aria-label="Active trading account on mobile"
+              value={activeAccountId}
+              onChange={(e) => setActiveAccountId(e.target.value)}
+              className="w-full h-9 px-2.5 text-xs font-medium rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500"
+            >
+              <option value="all">All Accounts ({tradingAccounts.length})</option>
+              {tradingAccounts.map((acc) => (
+                <option key={acc.id} value={acc.id}>
+                  {acc.name} · {formatAccountTypeLabel(acc.accountType, acc.customTypeLabel)} ({formatPlainCurrency(acc.currentBalance, acc.currency)})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         {/* Navigation Links */}
         <nav className="space-y-0.5">
           {workspaceMode === 'student' || !isVerifiedAdmin

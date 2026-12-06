@@ -12,7 +12,6 @@ export const LearningCentreView: React.FC = () => {
   const {
     firebaseUser,
     studentProfile,
-    privateInfo,
     learningMaterials,
     myAssignments,
   } = useMentorship();
@@ -45,9 +44,6 @@ export const LearningCentreView: React.FC = () => {
         preferredInstruments: studentProfile.preferredInstruments,
         brokerName: studentProfile.brokerName,
         publicLeaderboardOptIn: studentProfile.publicLeaderboardOptIn,
-        phone: privateInfo?.phone,
-        country: privateInfo?.country || 'Global',
-        email: privateInfo?.email || firebaseUser.email || 'trader@example.com',
         completedLessonIds: [...completedIds, materialId],
       });
       setNotice('Lesson marked as completed.');
