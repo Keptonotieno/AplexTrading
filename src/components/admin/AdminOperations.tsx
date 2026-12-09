@@ -369,6 +369,7 @@ export const AdminStudentsView: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const inspectedUidRef = React.useRef<string | null>(null);
 
   const filtered = useMemo(() => {
     return adminProfiles.filter((p) => {
@@ -400,9 +401,15 @@ export const AdminStudentsView: React.FC = () => {
   ]);
 
   const inspectStudent = async (uid: string) => {
+    inspectedUidRef.current = uid;
     setSelectedUid(uid);
+    setPrivateContact(null);
+    setActionError(null);
+    setActionSuccess(null);
     const info = await fetchPrivateUserInfo(uid).catch(() => null);
-    setPrivateContact(info);
+    if (inspectedUidRef.current === uid) {
+      setPrivateContact(info);
+    }
   };
 
   const selectedUserRecord = adminUsers.find((u) => u.uid === selectedUid) || null;

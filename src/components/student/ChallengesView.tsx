@@ -581,7 +581,9 @@ export const ChallengesView: React.FC = () => {
                         {enrollingId === cycle.id
                           ? 'Joining Cycle...'
                           : `Join This Challenge (${formatPlainCurrency(
-                              Number.isFinite(Number(enrollmentAmount)) ? Number(enrollmentAmount) : 10,
+                              enrollmentAmount.trim() !== '' && Number.isFinite(Number(enrollmentAmount))
+                                ? Number(enrollmentAmount)
+                                : ENROLLMENT_MIN_AMOUNT,
                               selectedAccountCurrency
                             )})`}
                       </button>

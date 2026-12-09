@@ -346,26 +346,149 @@ export function getInstrumentSpec(symbol: string): InstrumentSpec | null {
   return INSTRUMENT_SPECS[normalized] ?? null;
 }
 
+export const SUPPORTED_ACCOUNT_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF'] as const;
+export const LEVERAGE_PRESETS = [10, 20, 30, 50, 100, 200, 500] as const;
+
+export type ConversionRateSource =
+  | 'same_currency'
+  | 'pair_price'
+  | 'live_fx'
+  | 'manual_override'
+  | 'legacy_estimate'
+  | 'unavailable';
+
+export interface ConversionRateResolution {
+  rate: number | null;
+  source: ConversionRateSource;
+  label: string;
+}
+
+export function roundPipValue(val: number): number {
+  if (val < 1) {
+    return Math.round((val + Number.EPSILON) * 10000) / 10000;
+  }
+  return round2(val);
+}
+
+export function computeQuoteToAccountRate(params: {
+  instrument: string;
+  accountCurrency?: string;
+  entryPrice?: number;
+  fxRates?: Partial<Record<string, number>> | null;
+  manualRateOverride?: number;
+  allowLegacyUsdEstimate?: boolean;
+}): ConversionRateResolution {
+  const spec = getInstrumentSpec(params.instrument);
+  const accountCurrency = (params.accountCurrency || 'USD').toUpperCase();
+  if (!spec) {
+    return {
+      rate: null,
+      source: 'unavailable',
+      label: 'Unknown instrument',
+    };
+  }
+
+  const quoteCurrency = spec.quoteCurrency.toUpperCase();
+  const baseCurrency = spec.baseCurrency.toUpperCase();
+
+  if (
+    typeof params.manualRateOverride === 'number' &&
+    Number.isFinite(params.manualRateOverride) &&
+    params.manualRateOverride > 0
+  ) {
+    return {
+      rate: params.manualRateOverride,
+      source: 'manual_override',
+      label: `${quoteCurrency} → ${accountCurrency} = ${params.manualRateOverride.toFixed(6)} (Custom)`,
+    };
+  }
+
+  if (quoteCurrency === accountCurrency) {
+    return {
+      rate: 1,
+      source: 'same_currency',
+      label: `${quoteCurrency} → ${accountCurrency} = 1.0000`,
+    };
+  }
+
+  // Exact direct inversion when base currency equals the account currency and entry price is known
+  if (
+    typeof params.entryPrice === 'number' &&
+    Number.isFinite(params.entryPrice) &&
+    params.entryPrice > 0 &&
+    baseCurrency === accountCurrency
+  ) {
+    const inverted = 1 / params.entryPrice;
+    return {
+      rate: inverted,
+      source: 'pair_price',
+      label: `${quoteCurrency} → ${accountCurrency} = ${inverted.toFixed(6)} (Entry Price)`,
+    };
+  }
+
+  const rates = params.fxRates;
+  if (rates) {
+    const quotePerUsd = quoteCurrency === 'USD' ? 1 : Number(rates[quoteCurrency]);
+    const accountPerUsd = accountCurrency === 'USD' ? 1 : Number(rates[accountCurrency]);
+    if (
+      Number.isFinite(quotePerUsd) &&
+      quotePerUsd > 0 &&
+      Number.isFinite(accountPerUsd) &&
+      accountPerUsd > 0
+    ) {
+      const rate = accountPerUsd / quotePerUsd;
+      return {
+        rate,
+        source: 'live_fx',
+        label: `${quoteCurrency} → ${accountCurrency} = ${rate.toFixed(6)}`,
+      };
+    }
+  }
+
+  if (params.allowLegacyUsdEstimate && accountCurrency === 'USD') {
+    const estimatedUsdPip = spec.defaultPipValuePerLotUSD;
+    const quotePip = spec.contractSize * spec.pipSize;
+    if (quotePip > 0 && estimatedUsdPip > 0) {
+      const impliedRate = estimatedUsdPip / quotePip;
+      return {
+        rate: impliedRate,
+        source: 'legacy_estimate',
+        label: `${quoteCurrency} → USD ≈ ${impliedRate.toFixed(6)}`,
+      };
+    }
+  }
+
+  return {
+    rate: null,
+    source: 'unavailable',
+    label: `${quoteCurrency} → ${accountCurrency} rate required`,
+  };
+}
+
 export function getPipValuePerLot(
   symbol: string,
   entryPrice?: number,
   accountType?: TradingAccount['accountType'],
-  customContractScale?: number
+  customContractScale?: number,
+  accountCurrency = 'USD',
+  fxRates?: Partial<Record<string, number>> | null,
+  manualRateOverride?: number
 ): number | null {
   const spec = getInstrumentSpec(symbol);
   if (!spec) return null;
 
   const scale = getAccountContractScale(accountType, customContractScale);
+  const conv = computeQuoteToAccountRate({
+    instrument: symbol,
+    accountCurrency,
+    entryPrice,
+    fxRates,
+    manualRateOverride,
+    allowLegacyUsdEstimate: accountCurrency.toUpperCase() === 'USD' && !fxRates && !manualRateOverride,
+  });
 
-  if (spec.quoteCurrency === 'USD') {
-    return spec.contractSize * spec.pipSize * scale;
-  }
-
-  if (spec.baseCurrency === 'USD' && entryPrice && entryPrice > 0) {
-    return ((spec.contractSize * spec.pipSize) / entryPrice) * scale;
-  }
-
-  return spec.defaultPipValuePerLotUSD * scale;
+  if (!conv.rate) return null;
+  return spec.contractSize * spec.pipSize * scale * conv.rate;
 }
 
 export interface PositionCalculationInput {
@@ -375,18 +498,35 @@ export interface PositionCalculationInput {
   riskPercent: number;
   entryPrice: number;
   stopLoss: number;
+  stopLossMode?: 'price' | 'pips';
+  stopLossPips?: number;
   takeProfit?: number;
+  takeProfitPips?: number;
   lotSizeOverride?: number;
+  accountCurrency?: string;
   accountType?: TradingAccount['accountType'];
   customContractScale?: number;
+  fxRates?: Partial<Record<string, number>> | null;
+  quoteToAccountRateOverride?: number;
+  requireLiveConversion?: boolean;
+  leverage?: number;
+  maxMarginUtilizationPercent?: number;
 }
 
 export interface PositionCalculationResult {
   valid: boolean;
   incompleteReason?: string;
+  accountCurrency: string;
   stopLossPips: number | null;
   takeProfitPips: number | null;
   pipValuePerLot: number | null;
+  pipValuePerStandardLot: number | null;
+  pipValuePerMiniLot: number | null;
+  pipValuePerMicroLot: number | null;
+  pipValueForRecommendedLot: number | null;
+  quoteToAccountRate: number | null;
+  conversionRateSource: ConversionRateSource;
+  conversionPairLabel: string;
   plannedRiskAmount: number | null;
   recommendedLotSize: number | null;
   recommendedUnits: number | null;
@@ -394,157 +534,251 @@ export interface PositionCalculationResult {
   actualRiskPercent: number | null;
   riskRewardRatio: number | null;
   projectedRewardAmount: number | null;
+  belowMinLotThreshold: boolean;
+  notionalValueInAccount: number | null;
+  requiredMargin: number | null;
+  freeMarginRemaining: number | null;
+  marginUtilizationPercent: number | null;
+  effectiveLeverage: number | null;
+  maxLotSizeByLeverage: number | null;
+  leverageCappedLotSize: number | null;
+  exceedsLeverageLimit: boolean;
+  marginUnavailableReason?: string;
 }
 
 export function calculatePositionSizing(input: PositionCalculationInput): PositionCalculationResult {
+  const accountCurrency = (input.accountCurrency || 'USD').toUpperCase();
+  const stopLossMode = input.stopLossMode === 'pips' ? 'pips' : 'price';
   const spec = getInstrumentSpec(input.instrument);
+
+  const emptyMarginFields = {
+    belowMinLotThreshold: false,
+    notionalValueInAccount: null,
+    requiredMargin: null,
+    freeMarginRemaining: null,
+    marginUtilizationPercent: null,
+    effectiveLeverage: null,
+    maxLotSizeByLeverage: null,
+    leverageCappedLotSize: null,
+    exceedsLeverageLimit: false,
+  };
+
   if (!spec) {
     return {
       valid: false,
       incompleteReason: `Contract specification unavailable for ${input.instrument || 'selected instrument'}.`,
+      accountCurrency,
       stopLossPips: null,
       takeProfitPips: null,
       pipValuePerLot: null,
-      plannedRiskAmount: input.accountBalance > 0 && input.riskPercent >= 0
-        ? round2(input.accountBalance * (input.riskPercent / 100))
-        : null,
+      pipValuePerStandardLot: null,
+      pipValuePerMiniLot: null,
+      pipValuePerMicroLot: null,
+      pipValueForRecommendedLot: null,
+      quoteToAccountRate: null,
+      conversionRateSource: 'unavailable',
+      conversionPairLabel: 'Unavailable',
+      plannedRiskAmount:
+        input.accountBalance > 0 && input.riskPercent >= 0
+          ? round2(input.accountBalance * (input.riskPercent / 100))
+          : null,
       recommendedLotSize: null,
       recommendedUnits: null,
       actualRiskAmount: null,
       actualRiskPercent: null,
       riskRewardRatio: null,
       projectedRewardAmount: null,
-    };
-  }
-
-  if (!(input.accountBalance > 0) || !(input.entryPrice > 0) || !(input.stopLoss > 0)) {
-    return {
-      valid: false,
-      incompleteReason: 'Enter positive account balance, entry price, and stop-loss price.',
-      stopLossPips: null,
-      takeProfitPips: null,
-      pipValuePerLot: getPipValuePerLot(
-        input.instrument,
-        input.entryPrice,
-        input.accountType,
-        input.customContractScale
-      ),
-      plannedRiskAmount: null,
-      recommendedLotSize: null,
-      recommendedUnits: null,
-      actualRiskAmount: null,
-      actualRiskPercent: null,
-      riskRewardRatio: null,
-      projectedRewardAmount: null,
-    };
-  }
-
-  // Validate SL direction
-  if (input.direction === 'BUY' && input.stopLoss >= input.entryPrice) {
-    return {
-      valid: false,
-      incompleteReason: 'For BUY positions, stop-loss must be below entry price.',
-      stopLossPips: null,
-      takeProfitPips: null,
-      pipValuePerLot: getPipValuePerLot(
-        input.instrument,
-        input.entryPrice,
-        input.accountType,
-        input.customContractScale
-      ),
-      plannedRiskAmount: round2(input.accountBalance * (input.riskPercent / 100)),
-      recommendedLotSize: null,
-      recommendedUnits: null,
-      actualRiskAmount: null,
-      actualRiskPercent: null,
-      riskRewardRatio: null,
-      projectedRewardAmount: null,
-    };
-  }
-  if (input.direction === 'SELL' && input.stopLoss <= input.entryPrice) {
-    return {
-      valid: false,
-      incompleteReason: 'For SELL positions, stop-loss must be above entry price.',
-      stopLossPips: null,
-      takeProfitPips: null,
-      pipValuePerLot: getPipValuePerLot(
-        input.instrument,
-        input.entryPrice,
-        input.accountType,
-        input.customContractScale
-      ),
-      plannedRiskAmount: round2(input.accountBalance * (input.riskPercent / 100)),
-      recommendedLotSize: null,
-      recommendedUnits: null,
-      actualRiskAmount: null,
-      actualRiskPercent: null,
-      riskRewardRatio: null,
-      projectedRewardAmount: null,
+      ...emptyMarginFields,
     };
   }
 
   const contractScale = getAccountContractScale(input.accountType, input.customContractScale);
-  const slDistance = Math.abs(input.entryPrice - input.stopLoss);
-  const stopLossPips = round2(slDistance / spec.pipSize);
-  const pipValuePerLot = getPipValuePerLot(
-    input.instrument,
-    input.entryPrice,
-    input.accountType,
-    input.customContractScale
-  );
+  const conv = computeQuoteToAccountRate({
+    instrument: input.instrument,
+    accountCurrency,
+    entryPrice: input.entryPrice > 0 ? input.entryPrice : undefined,
+    fxRates: input.fxRates,
+    manualRateOverride: input.quoteToAccountRateOverride,
+    allowLegacyUsdEstimate: !input.requireLiveConversion && !input.accountCurrency && !input.fxRates,
+  });
 
-  if (!pipValuePerLot || stopLossPips <= 0) {
-    return {
-      valid: false,
-      incompleteReason: 'Unable to derive non-zero stop distance or pip value.',
-      stopLossPips: null,
-      takeProfitPips: null,
-      pipValuePerLot,
-      plannedRiskAmount: null,
-      recommendedLotSize: null,
-      recommendedUnits: null,
-      actualRiskAmount: null,
-      actualRiskPercent: null,
-      riskRewardRatio: null,
-      projectedRewardAmount: null,
-    };
+  const rawPipValuePerLot = conv.rate ? spec.contractSize * spec.pipSize * contractScale * conv.rate : null;
+  const displayPipValue = rawPipValuePerLot !== null ? roundPipValue(rawPipValuePerLot) : null;
+  const pipValuePerStandardLot = displayPipValue;
+  const pipValuePerMiniLot = rawPipValuePerLot !== null ? roundPipValue(rawPipValuePerLot * 0.1) : null;
+  const pipValuePerMicroLot = rawPipValuePerLot !== null ? roundPipValue(rawPipValuePerLot * 0.01) : null;
+
+  const baseErrorResult = (reason: string): PositionCalculationResult => ({
+    valid: false,
+    incompleteReason: reason,
+    accountCurrency,
+    stopLossPips: null,
+    takeProfitPips: null,
+    pipValuePerLot: displayPipValue,
+    pipValuePerStandardLot,
+    pipValuePerMiniLot,
+    pipValuePerMicroLot,
+    pipValueForRecommendedLot: null,
+    quoteToAccountRate: conv.rate ? Math.round((conv.rate + Number.EPSILON) * 1_000_000) / 1_000_000 : null,
+    conversionRateSource: conv.source,
+    conversionPairLabel: conv.label,
+    plannedRiskAmount:
+      input.accountBalance > 0 && input.riskPercent >= 0
+        ? round2(input.accountBalance * (input.riskPercent / 100))
+        : null,
+    recommendedLotSize: null,
+    recommendedUnits: null,
+    actualRiskAmount: null,
+    actualRiskPercent: null,
+    riskRewardRatio: null,
+    projectedRewardAmount: null,
+    ...emptyMarginFields,
+  });
+
+  if (!(input.accountBalance > 0)) {
+    return baseErrorResult('Enter a positive account balance.');
   }
 
-  const plannedRiskAmount = round2(input.accountBalance * (input.riskPercent / 100));
-  const rawLots = plannedRiskAmount / (stopLossPips * pipValuePerLot);
-  const recommendedLotSize = Math.max(0.01, Math.floor(rawLots * 100) / 100);
-  const recommendedUnits = Math.round(recommendedLotSize * spec.contractSize * contractScale);
-
-  const effectiveLots = input.lotSizeOverride && input.lotSizeOverride > 0 ? input.lotSizeOverride : recommendedLotSize;
-  const actualRiskAmount = round2(effectiveLots * stopLossPips * pipValuePerLot);
-  const actualRiskPercent = round2((actualRiskAmount / input.accountBalance) * 100);
-
+  let stopLossPips = 0;
   let takeProfitPips: number | null = null;
   let riskRewardRatio: number | null = null;
-  let projectedRewardAmount: number | null = null;
 
-  if (input.takeProfit && input.takeProfit > 0) {
-    const validTp =
-      (input.direction === 'BUY' && input.takeProfit > input.entryPrice) ||
-      (input.direction === 'SELL' && input.takeProfit < input.entryPrice);
-    if (validTp) {
-      const tpDistance = Math.abs(input.takeProfit - input.entryPrice);
-      takeProfitPips = round2(tpDistance / spec.pipSize);
-      riskRewardRatio = round2(tpDistance / slDistance);
-      projectedRewardAmount = round2(effectiveLots * takeProfitPips * pipValuePerLot);
+  if (stopLossMode === 'pips') {
+    if (!(input.stopLossPips && input.stopLossPips > 0)) {
+      return baseErrorResult('Enter a positive stop-loss distance in pips.');
+    }
+    stopLossPips = round2(input.stopLossPips);
+    if (input.takeProfitPips && input.takeProfitPips > 0) {
+      takeProfitPips = round2(input.takeProfitPips);
+      riskRewardRatio = round2(takeProfitPips / stopLossPips);
+    }
+  } else {
+    if (!(input.entryPrice > 0) || !(input.stopLoss > 0)) {
+      return baseErrorResult('Enter positive account balance, entry price, and stop-loss price.');
+    }
+    if (input.direction === 'BUY' && input.stopLoss >= input.entryPrice) {
+      return baseErrorResult('For BUY positions, stop-loss must be below entry price.');
+    }
+    if (input.direction === 'SELL' && input.stopLoss <= input.entryPrice) {
+      return baseErrorResult('For SELL positions, stop-loss must be above entry price.');
+    }
+
+    const slDistance = Math.abs(input.entryPrice - input.stopLoss);
+    stopLossPips = round2(slDistance / spec.pipSize);
+    if (stopLossPips <= 0) {
+      return baseErrorResult('Unable to derive non-zero stop distance.');
+    }
+
+    if (input.takeProfit && input.takeProfit > 0) {
+      const validTp =
+        (input.direction === 'BUY' && input.takeProfit > input.entryPrice) ||
+        (input.direction === 'SELL' && input.takeProfit < input.entryPrice);
+      if (validTp) {
+        const tpDistance = Math.abs(input.takeProfit - input.entryPrice);
+        takeProfitPips = round2(tpDistance / spec.pipSize);
+        riskRewardRatio = round2(tpDistance / slDistance);
+      }
     }
   }
 
-  const displayPipValue =
-    pipValuePerLot < 1
-      ? Math.round((pipValuePerLot + Number.EPSILON) * 10000) / 10000
-      : round2(pipValuePerLot);
+  if (!rawPipValuePerLot || !conv.rate) {
+    return baseErrorResult(
+      `Currency conversion rate (${spec.quoteCurrency} → ${accountCurrency}) is unavailable. Refresh live FX rates or enter a custom rate.`
+    );
+  }
+
+  const plannedRiskAmount = round2(input.accountBalance * (input.riskPercent / 100));
+  const rawLots = plannedRiskAmount / (stopLossPips * rawPipValuePerLot);
+  const belowMinLotThreshold = rawLots > 0 && rawLots < 0.01;
+  const recommendedLotSize = Math.max(0.01, Math.floor(rawLots * 100) / 100);
+  const recommendedUnits = Math.round(recommendedLotSize * spec.contractSize * contractScale);
+
+  const effectiveLots =
+    input.lotSizeOverride && input.lotSizeOverride > 0 ? input.lotSizeOverride : recommendedLotSize;
+  const actualRiskAmount = round2(effectiveLots * stopLossPips * rawPipValuePerLot);
+  const actualRiskPercent = round2((actualRiskAmount / input.accountBalance) * 100);
+  const pipValueForRecommendedLot = roundPipValue(effectiveLots * rawPipValuePerLot);
+
+  const projectedRewardAmount =
+    takeProfitPips !== null ? round2(effectiveLots * takeProfitPips * rawPipValuePerLot) : null;
+
+  // Leverage & Margin Computation
+  const leverage =
+    typeof input.leverage === 'number' && Number.isFinite(input.leverage) && input.leverage >= 1
+      ? input.leverage
+      : null;
+  const maxMarginCapPct =
+    typeof input.maxMarginUtilizationPercent === 'number' &&
+    Number.isFinite(input.maxMarginUtilizationPercent) &&
+    input.maxMarginUtilizationPercent > 0
+      ? Math.min(100, input.maxMarginUtilizationPercent)
+      : 100;
+
+  let notionalPerLotInAccount: number | null = null;
+  let marginUnavailableReason: string | undefined;
+  const unitsPerLot = spec.contractSize * contractScale;
+
+  if (input.entryPrice > 0) {
+    notionalPerLotInAccount = unitsPerLot * input.entryPrice * conv.rate;
+  } else if (spec.baseCurrency.toUpperCase() === accountCurrency) {
+    notionalPerLotInAccount = unitsPerLot;
+  } else if (input.fxRates) {
+    const baseCode = spec.baseCurrency.toUpperCase();
+    const basePerUsd = baseCode === 'USD' ? 1 : Number(input.fxRates[baseCode]);
+    const accountPerUsd = accountCurrency === 'USD' ? 1 : Number(input.fxRates[accountCurrency]);
+    if (
+      Number.isFinite(basePerUsd) &&
+      basePerUsd > 0 &&
+      Number.isFinite(accountPerUsd) &&
+      accountPerUsd > 0
+    ) {
+      notionalPerLotInAccount = unitsPerLot * (accountPerUsd / basePerUsd);
+    } else {
+      marginUnavailableReason = `Enter a reference entry price to compute margin for ${spec.symbol}.`;
+    }
+  } else {
+    marginUnavailableReason = 'Enter an entry price or load live FX rates to compute required margin.';
+  }
+
+  let notionalValueInAccount: number | null = null;
+  let requiredMargin: number | null = null;
+  let freeMarginRemaining: number | null = null;
+  let marginUtilizationPercent: number | null = null;
+  let effectiveLeverage: number | null = null;
+  let maxLotSizeByLeverage: number | null = null;
+  let leverageCappedLotSize: number | null = null;
+  let exceedsLeverageLimit = false;
+
+  if (notionalPerLotInAccount !== null && notionalPerLotInAccount > 0) {
+    notionalValueInAccount = round2(effectiveLots * notionalPerLotInAccount);
+    effectiveLeverage = round2(notionalValueInAccount / input.accountBalance);
+
+    if (leverage !== null) {
+      const marginPerLot = notionalPerLotInAccount / leverage;
+      requiredMargin = round2(effectiveLots * marginPerLot);
+      freeMarginRemaining = round2(input.accountBalance - requiredMargin);
+      marginUtilizationPercent = round2((requiredMargin / input.accountBalance) * 100);
+      const maxMarginAllowed = input.accountBalance * (maxMarginCapPct / 100);
+      maxLotSizeByLeverage = Math.max(0, Math.floor((maxMarginAllowed / marginPerLot) * 100) / 100);
+      leverageCappedLotSize = round2(Math.min(effectiveLots, maxLotSizeByLeverage));
+      exceedsLeverageLimit =
+        effectiveLots > maxLotSizeByLeverage || marginUtilizationPercent > maxMarginCapPct;
+    }
+  }
 
   return {
     valid: true,
+    accountCurrency,
     stopLossPips,
     takeProfitPips,
     pipValuePerLot: displayPipValue,
+    pipValuePerStandardLot,
+    pipValuePerMiniLot,
+    pipValuePerMicroLot,
+    pipValueForRecommendedLot,
+    quoteToAccountRate: Math.round((conv.rate + Number.EPSILON) * 1_000_000) / 1_000_000,
+    conversionRateSource: conv.source,
+    conversionPairLabel: conv.label,
     plannedRiskAmount,
     recommendedLotSize,
     recommendedUnits,
@@ -552,6 +786,16 @@ export function calculatePositionSizing(input: PositionCalculationInput): Positi
     actualRiskPercent,
     riskRewardRatio,
     projectedRewardAmount,
+    belowMinLotThreshold,
+    notionalValueInAccount,
+    requiredMargin,
+    freeMarginRemaining,
+    marginUtilizationPercent,
+    effectiveLeverage,
+    maxLotSizeByLeverage,
+    leverageCappedLotSize,
+    exceedsLeverageLimit,
+    marginUnavailableReason,
   };
 }
 
@@ -1422,6 +1666,25 @@ export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
+export function getCurrencySymbol(currency = 'USD'): string {
+  switch (currency.toUpperCase()) {
+    case 'EUR':
+      return '€';
+    case 'GBP':
+      return '£';
+    case 'JPY':
+      return '¥';
+    case 'AUD':
+      return 'A$';
+    case 'CAD':
+      return 'C$';
+    case 'CHF':
+      return 'CHF ';
+    default:
+      return '$';
+  }
+}
+
 export function formatCurrency(val: number | undefined | null, currency = 'USD'): string {
   if (val === undefined || val === null || !Number.isFinite(val)) return '—';
   const sign = val > 0 ? '+' : val < 0 ? '-' : '';
@@ -1429,8 +1692,7 @@ export function formatCurrency(val: number | undefined | null, currency = 'USD')
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const symbol = currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
-  return `${sign}${symbol}${abs}`;
+  return `${sign}${getCurrencySymbol(currency)}${abs}`;
 }
 
 export function formatPlainCurrency(val: number | undefined | null, currency = 'USD'): string {
@@ -1439,8 +1701,7 @@ export function formatPlainCurrency(val: number | undefined | null, currency = '
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const symbol = currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
-  return `${val < 0 ? '-' : ''}${symbol}${abs}`;
+  return `${val < 0 ? '-' : ''}${getCurrencySymbol(currency)}${abs}`;
 }
 
 export interface SetupEdgeSummary {

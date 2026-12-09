@@ -12,6 +12,7 @@ import {
   exportTradingJournalPdf,
 } from '../../lib/exporters';
 import { auth } from '../../lib/firebase';
+import { formatFirebaseAuthError } from '../../lib/authHelpers';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import { formatCurrency, INSTRUMENT_SPECS } from '../../lib/forexCalculations';
 import { updateStudentProfile } from '../../services/mentorshipService';
@@ -50,6 +51,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
     Boolean(studentProfile?.publicLeaderboardOptIn)
   );
   const [saving, setSaving] = useState(false);
+  const [sendingReset, setSendingReset] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -135,14 +137,18 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
   };
 
   const handlePasswordRecovery = async () => {
-    if (!firebaseUser?.email) return;
+    if (!firebaseUser?.email || sendingReset) return;
+    setSendingReset(true);
     setError(null);
     setNotice(null);
     try {
       await sendPasswordResetEmail(auth, firebaseUser.email);
       setNotice(`Password reset link sent to ${firebaseUser.email}.`);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to send password reset email.');
+      const formatted = formatFirebaseAuthError(err, 'reset');
+      setError(formatted.message || 'Unable to send password reset email.');
+    } finally {
+      setSendingReset(false);
     }
   };
 
@@ -684,10 +690,12 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
 
               <button
                 type="button"
+                disabled={sendingReset || !firebaseUser?.email}
                 onClick={handlePasswordRecovery}
-                className="w-full h-9 inline-flex items-center justify-center px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] font-medium whitespace-nowrap transition-colors"
+                className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-60 font-medium whitespace-nowrap transition-colors"
               >
-                Send Password Reset Email
+                {sendingReset && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+                {sendingReset ? 'Sending Reset Email...' : 'Send Password Reset Email'}
               </button>
             </div>
           </div>

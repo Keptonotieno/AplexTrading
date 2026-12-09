@@ -401,7 +401,7 @@ service cloud.firestore {
         && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500
         && isOptString(data, 'content', 8000)
         && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 500 && data.videoUrl.matches('^https?://.*')))
-        && (!( 'quizQuestions' in data ) || (data.quizQuestions is list && data.quizQuestions.size() <= 20))
+        && (!('quizQuestions' in data) || (data.quizQuestions is list && data.quizQuestions.size() <= 20 && (data.quizQuestions.size() == 0 || data.quizQuestions[0] is map)))
         && data.published is bool
         && data.orderIndex is number
         && data.createdBy is string && data.createdBy.size() <= 128

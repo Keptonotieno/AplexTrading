@@ -289,6 +289,130 @@ async function startServer() {
     res.json({ authorized: true, uid: req.user.uid, email: req.user.email });
   });
 
+  const FX_CACHE_TTL_MS = 5 * 60_000;
+  const FX_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'] as const;
+  interface CachedFxRates {
+    base: 'USD';
+    rates: Record<string, number>;
+    provider: string;
+    asOfDate: string;
+    fetchedAt: string;
+    expiresAt: number;
+  }
+  let fxRatesCache: CachedFxRates | null = null;
+
+  function validateFxRateMap(rawRates: Record<string, unknown>): Record<string, number> | null {
+    const normalized: Record<string, number> = { USD: 1 };
+    for (const ccy of FX_CURRENCIES) {
+      if (ccy === 'USD') continue;
+      const val = Number(rawRates[ccy]);
+      if (!Number.isFinite(val) || val <= 0 || val > 100_000) {
+        return null;
+      }
+      normalized[ccy] = val;
+    }
+    return normalized;
+  }
+
+  async function fetchLiveFxRates(): Promise<Omit<CachedFxRates, 'expiresAt'>> {
+    const targetList = FX_CURRENCIES.filter((c) => c !== 'USD').join(',');
+    const providers: Array<() => Promise<Omit<CachedFxRates, 'expiresAt'>>> = [
+      async () => {
+        const resp = await fetch(
+          `https://api.frankfurter.app/latest?from=USD&to=${encodeURIComponent(targetList)}`,
+          { signal: AbortSignal.timeout(6000) }
+        );
+        if (!resp.ok) throw new Error(`Frankfurter HTTP ${resp.status}`);
+        const payload = (await resp.json()) as {
+          date?: string;
+          rates?: Record<string, unknown>;
+        };
+        if (!payload.rates) throw new Error('Frankfurter returned empty rates');
+        const validated = validateFxRateMap(payload.rates);
+        if (!validated) throw new Error('Frankfurter returned incomplete currency rates');
+        return {
+          base: 'USD',
+          rates: validated,
+          provider: 'Frankfurter (ECB)',
+          asOfDate: typeof payload.date === 'string' ? payload.date : new Date().toISOString().slice(0, 10),
+          fetchedAt: new Date().toISOString(),
+        };
+      },
+      async () => {
+        const resp = await fetch('https://open.er-api.com/v6/latest/USD', {
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!resp.ok) throw new Error(`ExchangeRate-API HTTP ${resp.status}`);
+        const payload = (await resp.json()) as {
+          result?: string;
+          time_last_update_utc?: string;
+          rates?: Record<string, unknown>;
+        };
+        if (payload.result !== 'success' || !payload.rates) {
+          throw new Error('ExchangeRate-API did not succeed');
+        }
+        const validated = validateFxRateMap(payload.rates);
+        if (!validated) throw new Error('ExchangeRate-API returned incomplete currency rates');
+        const parsedDate = payload.time_last_update_utc
+          ? new Date(payload.time_last_update_utc)
+          : new Date();
+        return {
+          base: 'USD',
+          rates: validated,
+          provider: 'ExchangeRate-API',
+          asOfDate: Number.isNaN(parsedDate.getTime())
+            ? new Date().toISOString().slice(0, 10)
+            : parsedDate.toISOString().slice(0, 10),
+          fetchedAt: new Date().toISOString(),
+        };
+      },
+    ];
+
+    let lastError: unknown = null;
+    for (const attempt of providers) {
+      try {
+        return await attempt();
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('All live FX providers failed.');
+  }
+
+  // Live currency conversion rates endpoint (no hardcoded fallback rates)
+  app.get('/api/fx/rates', rateLimit(60, 60_000), verifyFirebaseToken, async (req: AuthedRequest, res) => {
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const now = Date.now();
+    if (!forceRefresh && fxRatesCache && fxRatesCache.expiresAt > now) {
+      res.json({
+        base: fxRatesCache.base,
+        rates: fxRatesCache.rates,
+        provider: fxRatesCache.provider,
+        asOfDate: fxRatesCache.asOfDate,
+        fetchedAt: fxRatesCache.fetchedAt,
+        cached: true,
+      });
+      return;
+    }
+
+    try {
+      const fresh = await fetchLiveFxRates();
+      fxRatesCache = {
+        ...fresh,
+        expiresAt: now + FX_CACHE_TTL_MS,
+      };
+      res.json({
+        ...fresh,
+        cached: false,
+      });
+    } catch (err) {
+      console.error('[FXRates] Live feed error:', err);
+      res.status(503).json({
+        error: 'Live currency conversion feed is currently unavailable. Enter a custom conversion rate or retry.',
+      });
+    }
+  });
+
   // Server-side position sizing & risk calculation endpoint
   app.post('/api/calculations/position-size', rateLimit(60, 60_000), verifyFirebaseToken, (req: AuthedRequest, res) => {
     const body = req.body || {};
@@ -296,17 +420,58 @@ async function startServer() {
     const direction = body.direction === 'SELL' ? 'SELL' : 'BUY';
     const accountBalance = Number(body.accountBalance);
     const riskPercent = Number(body.riskPercent);
-    const entryPrice = Number(body.entryPrice);
-    const stopLoss = Number(body.stopLoss);
+    const stopLossMode = body.stopLossMode === 'pips' ? 'pips' : 'price';
+    const entryPrice = body.entryPrice !== undefined ? Number(body.entryPrice) : 0;
+    const stopLoss = body.stopLoss !== undefined ? Number(body.stopLoss) : 0;
+    const stopLossPips = body.stopLossPips !== undefined ? Number(body.stopLossPips) : undefined;
     const takeProfit = body.takeProfit !== undefined ? Number(body.takeProfit) : undefined;
+    const takeProfitPips = body.takeProfitPips !== undefined ? Number(body.takeProfitPips) : undefined;
     const lotSizeOverride = body.lotSizeOverride !== undefined ? Number(body.lotSizeOverride) : undefined;
 
+    const accountCurrency =
+      typeof body.accountCurrency === 'string' && body.accountCurrency.trim()
+        ? body.accountCurrency.trim().toUpperCase().slice(0, 6)
+        : undefined;
     const accountType = typeof body.accountType === 'string' ? body.accountType : undefined;
     const rawScale = body.customContractScale !== undefined ? Number(body.customContractScale) : undefined;
     const customContractScale =
       rawScale !== undefined && Number.isFinite(rawScale) && rawScale > 0 && rawScale <= 100
         ? rawScale
         : undefined;
+    const rawLeverage = body.leverage !== undefined ? Number(body.leverage) : undefined;
+    const leverage =
+      rawLeverage !== undefined && Number.isFinite(rawLeverage) && rawLeverage >= 1 && rawLeverage <= 5000
+        ? rawLeverage
+        : undefined;
+    const rawMaxMargin =
+      body.maxMarginUtilizationPercent !== undefined ? Number(body.maxMarginUtilizationPercent) : undefined;
+    const maxMarginUtilizationPercent =
+      rawMaxMargin !== undefined && Number.isFinite(rawMaxMargin) && rawMaxMargin > 0 && rawMaxMargin <= 100
+        ? rawMaxMargin
+        : undefined;
+    const rawRateOverride =
+      body.quoteToAccountRateOverride !== undefined ? Number(body.quoteToAccountRateOverride) : undefined;
+    const quoteToAccountRateOverride =
+      rawRateOverride !== undefined && Number.isFinite(rawRateOverride) && rawRateOverride > 0
+        ? rawRateOverride
+        : undefined;
+
+    const fxRates =
+      body.fxRates && typeof body.fxRates === 'object' && !Array.isArray(body.fxRates)
+        ? (body.fxRates as Record<string, number>)
+        : undefined;
+
+    const validPriceInputs =
+      stopLossMode === 'price' &&
+      Number.isFinite(entryPrice) &&
+      entryPrice > 0 &&
+      Number.isFinite(stopLoss) &&
+      stopLoss > 0;
+    const validPipInputs =
+      stopLossMode === 'pips' &&
+      stopLossPips !== undefined &&
+      Number.isFinite(stopLossPips) &&
+      stopLossPips > 0;
 
     if (
       !instrument ||
@@ -317,10 +482,7 @@ async function startServer() {
       !Number.isFinite(riskPercent) ||
       riskPercent < 0 ||
       riskPercent > 100 ||
-      !Number.isFinite(entryPrice) ||
-      entryPrice <= 0 ||
-      !Number.isFinite(stopLoss) ||
-      stopLoss <= 0
+      (!validPriceInputs && !validPipInputs)
     ) {
       res.status(400).json({ error: 'Invalid calculation inputs.' });
       return;
@@ -331,12 +493,20 @@ async function startServer() {
       direction,
       accountBalance,
       riskPercent,
-      entryPrice,
-      stopLoss,
+      entryPrice: Number.isFinite(entryPrice) ? entryPrice : 0,
+      stopLoss: Number.isFinite(stopLoss) ? stopLoss : 0,
+      stopLossMode,
+      stopLossPips,
       takeProfit,
+      takeProfitPips,
       lotSizeOverride,
+      accountCurrency,
       accountType: accountType as never,
       customContractScale,
+      fxRates,
+      quoteToAccountRateOverride,
+      leverage,
+      maxMarginUtilizationPercent,
     });
     res.json(result);
   });

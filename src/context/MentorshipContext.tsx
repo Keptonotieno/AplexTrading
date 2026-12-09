@@ -3,6 +3,7 @@ import { getRedirectResult, onIdTokenChanged, signOut, type User } from 'firebas
 import {
   collection,
   doc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -21,6 +22,7 @@ import {
   computePortfolioMetrics,
   DEFAULT_RISK_POLICY,
   DEFAULT_SYSTEM_SETTINGS,
+  round2,
   type PortfolioMetrics,
 } from '../lib/forexCalculations';
 import {
@@ -28,7 +30,7 @@ import {
   syncAuthenticatedUserProfile,
   syncLeaderboardEntry,
 } from '../services/mentorshipService';
-import { toIsoString } from '../lib/firestore-helpers';
+import { toIsoString, truncateStr } from '../lib/firestore-helpers';
 import type {
   AccountTransaction,
   AnnouncementItem,
@@ -195,6 +197,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const [learningMaterials, setLearningMaterials] = useState<LearningMaterial[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardChecked, setLeaderboardChecked] = useState(false);
 
   // Admin state
   const [adminUsers, setAdminUsers] = useState<UserAccount[]>([]);
@@ -215,6 +218,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   const [adminAuditLogs, setAdminAuditLogs] = useState<AuditLog[]>([]);
   const autoRoutedAdminUidRef = useRef<string | null>(null);
   const syncedProfileUidRef = useRef<string | null>(null);
+  const lastLeaderboardSigRef = useRef<string | null>(null);
 
   // Complete any pending signInWithRedirect fallback cleanly and check admin portal claim
   useEffect(() => {
@@ -297,14 +301,20 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
         setWorkspaceModeState('student');
         autoRoutedAdminUidRef.current = null;
         syncedProfileUidRef.current = null;
+        lastLeaderboardSigRef.current = null;
+        setLeaderboardChecked(false);
         setUserAccountChecked(true);
         setStudentProfileChecked(true);
         setLoadingData(false);
       } else if (!user.emailVerified) {
+        lastLeaderboardSigRef.current = null;
+        setLeaderboardChecked(false);
         setUserAccountChecked(false);
         setStudentProfileChecked(false);
         setLoadingData(false);
       } else {
+        lastLeaderboardSigRef.current = null;
+        setLeaderboardChecked(false);
         setUserAccountChecked(false);
         setStudentProfileChecked(false);
         setLoadingData(true);
@@ -477,7 +487,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'tradingAccounts'), where('userId', '==', uid)),
+        query(collection(db, 'tradingAccounts'), where('userId', '==', uid), limit(50)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as TradingAccount);
           setTradingAccounts(list);
@@ -493,7 +503,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'accountTransactions'), where('userId', '==', uid)),
+        query(collection(db, 'accountTransactions'), where('userId', '==', uid), limit(500)),
         (snap) => setTransactions(snap.docs.map((d) => d.data() as AccountTransaction)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'accountTransactions')
       )
@@ -501,7 +511,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'trades'), where('userId', '==', uid)),
+        query(collection(db, 'trades'), where('userId', '==', uid), limit(1000)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as TradeRecord);
           list.sort((a, b) => new Date(b.openedAt).getTime() - new Date(a.openedAt).getTime());
@@ -513,7 +523,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'tradeEditLogs'), where('userId', '==', uid)),
+        query(collection(db, 'tradeEditLogs'), where('userId', '==', uid), limit(500)),
         (snap) => setTradeEditLogs(snap.docs.map((d) => d.data() as TradeEditLog)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradeEditLogs')
       )
@@ -521,7 +531,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'tradeScreenshots'), where('userId', '==', uid)),
+        query(collection(db, 'tradeScreenshots'), where('userId', '==', uid), limit(500)),
         (snap) => setScreenshots(snap.docs.map((d) => d.data() as TradeScreenshot)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradeScreenshots')
       )
@@ -529,7 +539,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'tradeReviews'), where('studentId', '==', uid)),
+        query(collection(db, 'tradeReviews'), where('studentId', '==', uid), limit(500)),
         (snap) => setTradeReviews(snap.docs.map((d) => d.data() as TradeReview)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradeReviews')
       )
@@ -537,7 +547,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'riskViolations'), where('userId', '==', uid)),
+        query(collection(db, 'riskViolations'), where('userId', '==', uid), limit(500)),
         (snap) => setRiskViolations(snap.docs.map((d) => d.data() as RiskViolation)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'riskViolations')
       )
@@ -545,7 +555,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'psychologyAssessments'), where('userId', '==', uid)),
+        query(collection(db, 'psychologyAssessments'), where('userId', '==', uid), limit(500)),
         (snap) => setPsychologyAssessments(snap.docs.map((d) => d.data() as PsychologyAssessment)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'psychologyAssessments')
       )
@@ -553,7 +563,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'challengeParticipants'), where('userId', '==', uid)),
+        query(collection(db, 'challengeParticipants'), where('userId', '==', uid), limit(100)),
         (snap) => setMyChallenges(snap.docs.map((d) => d.data() as ChallengeParticipant)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'challengeParticipants')
       )
@@ -561,7 +571,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'mentorReviews'), where('studentId', '==', uid)),
+        query(collection(db, 'mentorReviews'), where('studentId', '==', uid), limit(200)),
         (snap) => setMyMentorReviews(snap.docs.map((d) => d.data() as MentorReview)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'mentorReviews')
       )
@@ -569,7 +579,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'assignments'), where('userId', '==', uid)),
+        query(collection(db, 'assignments'), where('userId', '==', uid), limit(200)),
         (snap) => setMyAssignments(snap.docs.map((d) => d.data() as AssignmentSubmission)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'assignments')
       )
@@ -577,7 +587,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'dailySummaries'), where('userId', '==', uid)),
+        query(collection(db, 'dailySummaries'), where('userId', '==', uid), limit(500)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as DailyTradingSummary);
           list.sort((a, b) => {
@@ -593,7 +603,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'monthlyGoals'), where('userId', '==', uid)),
+        query(collection(db, 'monthlyGoals'), where('userId', '==', uid), limit(100)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as MonthlyGoal);
           list.sort((a, b) => {
@@ -609,7 +619,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'notifications'), where('recipientId', '==', uid)),
+        query(collection(db, 'notifications'), where('recipientId', '==', uid), limit(200)),
         (snap) => setNotifications(snap.docs.map((d) => d.data() as NotificationItem)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'notifications')
       )
@@ -638,7 +648,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        query(collection(db, 'challengeCycles'), orderBy('startDate', 'desc')),
+        query(collection(db, 'challengeCycles'), orderBy('startDate', 'desc'), limit(50)),
         (snap) => setChallengeCycles(snap.docs.map((d) => d.data() as ChallengeCycle)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'challengeCycles')
       )
@@ -647,8 +657,8 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
     unsubs.push(
       onSnapshot(
         isVerifiedAdmin
-          ? collection(db, 'learningMaterials')
-          : query(collection(db, 'learningMaterials'), where('published', '==', true)),
+          ? query(collection(db, 'learningMaterials'), limit(200))
+          : query(collection(db, 'learningMaterials'), where('published', '==', true), limit(200)),
         (snap) => {
           const mats = snap.docs.map((d) => d.data() as LearningMaterial);
           mats.sort((a, b) => a.orderIndex - b.orderIndex);
@@ -660,7 +670,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        collection(db, 'announcements'),
+        query(collection(db, 'announcements'), limit(100)),
         (snap) => setAnnouncements(snap.docs.map((d) => d.data() as AnnouncementItem)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'announcements')
       )
@@ -669,14 +679,19 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
     unsubs.push(
       onSnapshot(
         isVerifiedAdmin
-          ? collection(db, 'leaderboardEntries')
-          : query(collection(db, 'leaderboardEntries'), where('optedIn', '==', true)),
-        (snap) => setLeaderboardEntries(snap.docs.map((d) => d.data() as LeaderboardEntry)),
+          ? query(collection(db, 'leaderboardEntries'), limit(300))
+          : query(collection(db, 'leaderboardEntries'), where('optedIn', '==', true), limit(300)),
+        (snap) => {
+          setLeaderboardEntries(snap.docs.map((d) => d.data() as LeaderboardEntry));
+          setLeaderboardChecked(true);
+        },
         (err) => handleFirestoreError(err, OperationType.LIST, 'leaderboardEntries')
       )
     );
 
     return () => {
+      setLeaderboardChecked(false);
+      lastLeaderboardSigRef.current = null;
       unsubs.forEach((u) => u());
     };
   }, [authReady, firebaseUser?.uid, firebaseUser?.emailVerified, isVerifiedAdmin, authRevision]);
@@ -707,21 +722,21 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
 
     unsubs.push(
       onSnapshot(
-        collection(db, 'users'),
+        query(collection(db, 'users'), limit(500)),
         (snap) => setAdminUsers(snap.docs.map((d) => d.data() as UserAccount)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'users')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'studentProfiles'),
+        query(collection(db, 'studentProfiles'), limit(500)),
         (snap) => setAdminProfiles(snap.docs.map((d) => d.data() as StudentProfile)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'studentProfiles')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'trades'),
+        query(collection(db, 'trades'), limit(1500)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as TradeRecord);
           list.sort((a, b) => new Date(b.openedAt).getTime() - new Date(a.openedAt).getTime());
@@ -732,77 +747,77 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'tradeEditLogs'),
+        query(collection(db, 'tradeEditLogs'), limit(1000)),
         (snap) => setAdminAllTradeEditLogs(snap.docs.map((d) => d.data() as TradeEditLog)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradeEditLogs')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'tradingAccounts'),
+        query(collection(db, 'tradingAccounts'), limit(500)),
         (snap) => setAdminAllAccounts(snap.docs.map((d) => d.data() as TradingAccount)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradingAccounts')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'accountTransactions'),
+        query(collection(db, 'accountTransactions'), limit(1000)),
         (snap) => setAdminAllTransactions(snap.docs.map((d) => d.data() as AccountTransaction)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'accountTransactions')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'tradeScreenshots'),
+        query(collection(db, 'tradeScreenshots'), limit(1000)),
         (snap) => setAdminAllScreenshots(snap.docs.map((d) => d.data() as TradeScreenshot)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradeScreenshots')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'tradeReviews'),
+        query(collection(db, 'tradeReviews'), limit(1000)),
         (snap) => setAdminAllTradeReviews(snap.docs.map((d) => d.data() as TradeReview)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'tradeReviews')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'riskViolations'),
+        query(collection(db, 'riskViolations'), limit(1000)),
         (snap) => setAdminAllViolations(snap.docs.map((d) => d.data() as RiskViolation)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'riskViolations')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'psychologyAssessments'),
+        query(collection(db, 'psychologyAssessments'), limit(1000)),
         (snap) => setAdminAllPsychology(snap.docs.map((d) => d.data() as PsychologyAssessment)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'psychologyAssessments')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'challengeParticipants'),
+        query(collection(db, 'challengeParticipants'), limit(500)),
         (snap) => setAdminAllParticipants(snap.docs.map((d) => d.data() as ChallengeParticipant)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'challengeParticipants')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'assignments'),
+        query(collection(db, 'assignments'), limit(500)),
         (snap) => setAdminAllAssignments(snap.docs.map((d) => d.data() as AssignmentSubmission)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'assignments')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'mentorReviews'),
+        query(collection(db, 'mentorReviews'), limit(500)),
         (snap) => setAdminAllMentorReviews(snap.docs.map((d) => d.data() as MentorReview)),
         (err) => handleFirestoreError(err, OperationType.LIST, 'mentorReviews')
       )
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'dailySummaries'),
+        query(collection(db, 'dailySummaries'), limit(1000)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as DailyTradingSummary);
           list.sort((a, b) => b.summaryDate.localeCompare(a.summaryDate));
@@ -813,7 +828,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'monthlyGoals'),
+        query(collection(db, 'monthlyGoals'), limit(500)),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as MonthlyGoal);
           list.sort((a, b) => b.monthKey.localeCompare(a.monthKey));
@@ -824,7 +839,7 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
     );
     unsubs.push(
       onSnapshot(
-        collection(db, 'auditLogs'),
+        query(collection(db, 'auditLogs'), limit(500)),
         (snap) => {
           const logs = snap.docs.map((d) => d.data() as AuditLog);
           logs.sort((a, b) => toIsoString(b.createdAt).localeCompare(toIsoString(a.createdAt)));
@@ -899,23 +914,82 @@ export function MentorshipProvider({ children }: { children: React.ReactNode }) 
   );
 
   useEffect(() => {
-    if (!firebaseUser || !firebaseUser.emailVerified || !studentProfile) return;
+    if (!firebaseUser || !firebaseUser.emailVerified || !studentProfile || !leaderboardChecked) return;
     if (userAccount?.status === 'suspended' || studentProfile.status === 'suspended') return;
+
+    const existing = leaderboardEntries.find((e) => e.userId === firebaseUser.uid);
+    const optedIn = Boolean(studentProfile.publicLeaderboardOptIn);
+
+    if (!optedIn) {
+      if (!existing || existing.optedIn === false) {
+        lastLeaderboardSigRef.current = null;
+        return;
+      }
+    }
+
+    const normalizedAlias = truncateStr(studentProfile.fullName, 80) || 'Trader';
+    const normalizedDelta = round2(globalMetrics.avgRMultiple ?? 0);
+    const sigPayload = {
+      userId: firebaseUser.uid,
+      displayAlias: normalizedAlias,
+      growthPercent: globalMetrics.accountGrowthPercent,
+      winRate: globalMetrics.winRate,
+      consistencyScore: globalMetrics.scores.consistency,
+      riskScore: globalMetrics.scores.riskManagement,
+      disciplineScore: globalMetrics.scores.discipline,
+      overallScore: globalMetrics.scores.overall,
+      improvementDelta: normalizedDelta,
+      eligibleTradesCount: globalMetrics.closedTradesCount,
+      optedIn,
+    };
+    const sig = JSON.stringify(sigPayload);
+
+    if (
+      existing &&
+      existing.optedIn === optedIn &&
+      existing.displayAlias === normalizedAlias &&
+      existing.growthPercent === sigPayload.growthPercent &&
+      existing.winRate === sigPayload.winRate &&
+      existing.consistencyScore === sigPayload.consistencyScore &&
+      existing.riskScore === sigPayload.riskScore &&
+      existing.disciplineScore === sigPayload.disciplineScore &&
+      existing.overallScore === sigPayload.overallScore &&
+      existing.improvementDelta === sigPayload.improvementDelta &&
+      existing.eligibleTradesCount === sigPayload.eligibleTradesCount
+    ) {
+      lastLeaderboardSigRef.current = sig;
+      return;
+    }
+
+    if (lastLeaderboardSigRef.current === sig) return;
+    lastLeaderboardSigRef.current = sig;
+
     syncLeaderboardEntry({
       userId: firebaseUser.uid,
       displayAlias: studentProfile.fullName,
-      optedIn: studentProfile.publicLeaderboardOptIn,
+      optedIn,
       metrics: globalMetrics,
-    }).catch(() => {});
+    }).catch(() => {
+      if (lastLeaderboardSigRef.current === sig) {
+        lastLeaderboardSigRef.current = null;
+      }
+    });
   }, [
     firebaseUser,
+    leaderboardChecked,
+    leaderboardEntries,
     userAccount?.status,
     studentProfile?.fullName,
     studentProfile?.status,
     studentProfile?.publicLeaderboardOptIn,
-    globalMetrics.closedTradesCount,
-    globalMetrics.netPnl,
+    globalMetrics.accountGrowthPercent,
+    globalMetrics.winRate,
+    globalMetrics.scores.consistency,
+    globalMetrics.scores.riskManagement,
+    globalMetrics.scores.discipline,
     globalMetrics.scores.overall,
+    globalMetrics.avgRMultiple,
+    globalMetrics.closedTradesCount,
   ]);
 
   const unreadNotificationsCount = useMemo(
