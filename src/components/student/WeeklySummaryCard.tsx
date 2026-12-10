@@ -135,7 +135,7 @@ export const WeeklySummaryCard: React.FC<Props> = ({ onNavigate }) => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <div
             role="group"
             aria-label="Quick week filter"
@@ -411,7 +411,7 @@ export const WeeklySummaryCard: React.FC<Props> = ({ onNavigate }) => {
                 )}
               </button>
             </div>
-            <pre className="text-xs font-mono tabular-nums text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-white/[0.03] rounded-lg p-3.5 whitespace-pre-wrap leading-relaxed">
+            <pre className="text-xs font-mono tabular-nums text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-white/[0.03] rounded-lg p-3.5 whitespace-pre-wrap break-words overflow-x-auto leading-relaxed">
               {formattedBriefText}
             </pre>
             {summary.bestTradePnl !== null && (

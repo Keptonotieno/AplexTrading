@@ -220,7 +220,7 @@ export const AdminChallengesView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handleCreate}
-          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4 text-xs"
         >
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Create New Challenge Cycle
@@ -255,8 +255,8 @@ export const AdminChallengesView: React.FC = () => {
               className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3.5">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Start Date
               </label>
@@ -265,24 +265,24 @@ export const AdminChallengesView: React.FC = () => {
                 required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Duration (Days)
               </label>
               <select
                 value={durationDays}
                 onChange={(e) => setDurationDays(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value={30}>30 Days (Default)</option>
                 <option value={60}>60 Days</option>
                 <option value={90}>90 Days</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Target Growth %
               </label>
@@ -293,10 +293,10 @@ export const AdminChallengesView: React.FC = () => {
                 value={targetGrowth}
                 onChange={(e) => setTargetGrowth(e.target.value)}
                 placeholder="e.g. 5"
-                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Max Drawdown %
               </label>
@@ -306,10 +306,10 @@ export const AdminChallengesView: React.FC = () => {
                 step="0.5"
                 value={maxDd}
                 onChange={(e) => setMaxDd(e.target.value)}
-                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
-            <div className="col-span-2">
+            <div className="sm:col-span-2 min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Max Risk Per Trade %
               </label>
@@ -340,7 +340,7 @@ export const AdminChallengesView: React.FC = () => {
             return (
               <div
                 key={cyc.id}
-                className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-3 text-xs"
+                className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 space-y-3 text-xs"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -387,7 +387,7 @@ export const AdminChallengesView: React.FC = () => {
                     )}
                   </div>
                 </div>
-                <div className="border-t border-zinc-100 dark:border-zinc-800/70 pt-2.5 grid grid-cols-3 gap-3 font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                <div className="border-t border-zinc-100 dark:border-zinc-800/70 pt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                   <div>Target: +{cyc.targetGrowthPercent}%</div>
                   <div>Max DD: {cyc.maxDrawdownPercent}%</div>
                   <div>Risk/Trade: {cyc.maxRiskPerTradePercent}%</div>
@@ -424,7 +424,7 @@ export const AdminChallengesView: React.FC = () => {
                         return (
                           <div
                             key={p.id}
-                            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0B0D10] p-4 space-y-3"
+                            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0B0D10] p-3.5 sm:p-4 space-y-3"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
@@ -778,7 +778,7 @@ export const AdminLearningCmsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handlePublish}
-          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4 text-xs"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -817,8 +817,8 @@ export const AdminLearningCmsView: React.FC = () => {
               className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3.5">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Category
               </label>
@@ -828,10 +828,10 @@ export const AdminLearningCmsView: React.FC = () => {
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="e.g. Risk Control"
-                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Format
               </label>
@@ -844,7 +844,7 @@ export const AdminLearningCmsView: React.FC = () => {
                     setQuizQuestions([{ question: '', options: ['', ''], correctIndex: 0 }]);
                   }
                 }}
-                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="lesson">Lesson</option>
                 <option value="video">Video Resource</option>
@@ -852,21 +852,21 @@ export const AdminLearningCmsView: React.FC = () => {
                 <option value="quiz">Quiz</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Difficulty
               </label>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as LearningMaterial['difficulty'])}
-                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="foundation">Foundation</option>
                 <option value="intermediate">Intermediate</option>
                 <option value="advanced">Advanced</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Duration (min)
               </label>
@@ -877,7 +877,7 @@ export const AdminLearningCmsView: React.FC = () => {
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 placeholder="20"
-                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
           </div>
@@ -921,7 +921,7 @@ export const AdminLearningCmsView: React.FC = () => {
 
           {type === 'quiz' && (
             <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                     Quiz Questions ({quizQuestions.length}/20)
@@ -1041,7 +1041,7 @@ export const AdminLearningCmsView: React.FC = () => {
         </form>
 
         <div className="lg:col-span-7 space-y-5">
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-3 text-xs">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Curriculum Modules ({learningMaterials.length})
             </h2>
@@ -1104,7 +1104,7 @@ export const AdminLearningCmsView: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-3 text-xs">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Student Exercise & Quiz Submissions ({adminAllAssignments.length})
             </h2>
@@ -1146,7 +1146,7 @@ export const AdminLearningCmsView: React.FC = () => {
                       </p>
                     )}
                     {sub.status === 'submitted' && firebaseUser && (
-                      <div className="flex gap-2 pt-1">
+                      <div className="flex flex-col sm:flex-row gap-2 pt-1">
                         <input
                           type="text"
                           value={feedbackMap[sub.id] || ''}
@@ -1154,7 +1154,7 @@ export const AdminLearningCmsView: React.FC = () => {
                             setFeedbackMap((prev) => ({ ...prev, [sub.id]: e.target.value }))
                           }
                           placeholder="Write mentor feedback..."
-                          className="flex-1 h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                          className="w-full sm:flex-1 min-w-0 h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                         />
                         <button
                           type="button"
@@ -1531,7 +1531,7 @@ export const AdminAnnouncementsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handlePublish}
-          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4 text-xs"
         >
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Publish Announcement
@@ -1559,15 +1559,15 @@ export const AdminAnnouncementsView: React.FC = () => {
               className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3.5">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as AnnouncementItem['category'])}
-                className="w-full h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="community">Community</option>
                 <option value="challenge">Challenge Milestone</option>
@@ -1575,7 +1575,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                 <option value="session">Mentorship Session</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Session Date (Optional)
               </label>
@@ -1583,7 +1583,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                 type="date"
                 value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full min-w-0 h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
           </div>
@@ -1618,7 +1618,7 @@ export const AdminAnnouncementsView: React.FC = () => {
           </button>
         </form>
 
-        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-3 text-xs">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Published Announcements ({announcements.length})
           </h2>
@@ -1738,7 +1738,7 @@ export const AdminAuditAndSettingsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handleSave}
-          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4 text-xs"
         >
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Leaderboard & Scoring Weights (%)
@@ -1754,7 +1754,7 @@ export const AdminAuditAndSettingsView: React.FC = () => {
               {settingsError}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Risk Mgmt (%)
@@ -1849,24 +1849,24 @@ export const AdminAuditAndSettingsView: React.FC = () => {
           </button>
         </form>
 
-        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3 text-xs">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Immutable Security & Action Audit Logs ({filteredLogs.length})
             </h2>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
               <input
                 type="search"
                 value={logSearch}
                 onChange={(e) => setLogSearch(e.target.value)}
                 placeholder="Filter action, actor, or details..."
-                className="h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full sm:w-56 h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
               <select
                 aria-label="Filter audit target type"
                 value={targetFilter}
                 onChange={(e) => setTargetFilter(e.target.value)}
-                className="h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full sm:w-auto h-9 px-3 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="all">All Targets</option>
                 <option value="user">User & Roles</option>

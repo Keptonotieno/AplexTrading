@@ -117,14 +117,16 @@ export const LearningCentreView: React.FC = () => {
           </p>
         </div>
 
-        <div className="h-9 flex items-center gap-3 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3.5 shrink-0">
+        <div className="h-9 w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-lg px-3.5 shrink-0">
           <span className="text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Curriculum Progress</span>
-          <div className="w-24 sm:w-28 h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-            <div className="h-full bg-blue-600" style={{ width: `${progressPercent}%` }} />
+          <div className="flex items-center gap-2.5">
+            <div className="w-24 sm:w-28 h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div className="h-full bg-blue-600" style={{ width: `${progressPercent}%` }} />
+            </div>
+            <span className="text-xs font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
+              {progressPercent}%
+            </span>
           </div>
-          <span className="text-xs font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
-            {progressPercent}%
-          </span>
         </div>
       </div>
 

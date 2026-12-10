@@ -459,22 +459,22 @@ export const TradingJournal: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span>Date range:</span>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <span className="w-full sm:w-auto">Date range:</span>
             <input
               type="date"
               aria-label="Date from"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+              className="flex-1 sm:flex-none min-w-[130px] h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
             />
-            <span>to</span>
+            <span className="shrink-0">to</span>
             <input
               type="date"
               aria-label="Date to"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+              className="flex-1 sm:flex-none min-w-[130px] h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
             />
           </div>
           <div className="flex items-center gap-3 ml-auto">
@@ -599,7 +599,7 @@ export const TradingJournal: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/70 text-[11px]">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/70 text-[11px]">
                       <div>
                         <div className="text-zinc-400">Entry</div>
                         <div className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 mt-0.5">
@@ -876,14 +876,14 @@ export const TradingJournal: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 text-xs border-y border-zinc-200 dark:border-zinc-800 divide-y sm:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800">
-            <div className="py-3 lg:pr-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 lg:gap-0 text-xs py-3.5 border-y border-zinc-200 dark:border-zinc-800 lg:divide-x divide-zinc-200 dark:divide-zinc-800">
+            <div className="lg:pr-4">
               <div className="text-zinc-500 dark:text-zinc-400">Planned R:R</div>
               <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 mt-1">
                 {selectedTrade.riskRewardRatio ? `1 : ${selectedTrade.riskRewardRatio}` : '—'}
               </div>
             </div>
-            <div className="py-3 lg:px-4">
+            <div className="lg:px-4">
               <div className="text-zinc-500 dark:text-zinc-400">Gross / Net P/L</div>
               <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 mt-1">
                 {selectedTrade.grossPnl !== undefined
@@ -901,7 +901,7 @@ export const TradingJournal: React.FC = () => {
                   : '—'}
               </div>
             </div>
-            <div className="py-3 lg:px-4">
+            <div className="lg:px-4">
               <div className="text-zinc-500 dark:text-zinc-400">Fees (Comm / Swap)</div>
               <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 mt-1">
                 {formatCurrency(
@@ -915,7 +915,7 @@ export const TradingJournal: React.FC = () => {
                 )}
               </div>
             </div>
-            <div className="py-3 lg:pl-4">
+            <div className="lg:pl-4">
               <div className="text-zinc-500 dark:text-zinc-400">Plan Adherence</div>
               <div className={`font-semibold mt-1 ${selectedTrade.planFollowed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                 {selectedTrade.planFollowed ? 'Plan Followed' : 'Plan Deviated'}

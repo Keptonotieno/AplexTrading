@@ -95,36 +95,36 @@ export const CommunityView: React.FC = () => {
       )}
 
       {/* Scoring Methodology Banner */}
-      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
         <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
           Multi-Factor Scoring Methodology (Minimum {minTrades} closed trades required)
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800 pt-4 text-xs">
-          <div className="py-2 lg:py-0 lg:pr-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-3.5 lg:gap-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800 pt-4 text-xs">
+          <div className="lg:pr-4 min-w-0">
             <div className="text-zinc-500 dark:text-zinc-400">Risk Management</div>
             <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100 mt-1">
               {systemSettings.weightRiskManagement}%
             </div>
           </div>
-          <div className="py-2 lg:py-0 lg:px-4">
+          <div className="lg:px-4 min-w-0">
             <div className="text-zinc-500 dark:text-zinc-400">Trading Discipline</div>
             <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100 mt-1">
               {systemSettings.weightDiscipline}%
             </div>
           </div>
-          <div className="py-2 lg:py-0 lg:px-4">
+          <div className="lg:px-4 min-w-0">
             <div className="text-zinc-500 dark:text-zinc-400">Consistency</div>
             <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100 mt-1">
               {systemSettings.weightConsistency}%
             </div>
           </div>
-          <div className="py-2 lg:py-0 lg:px-4">
+          <div className="lg:px-4 min-w-0">
             <div className="text-zinc-500 dark:text-zinc-400">Risk-Adj. Profit</div>
             <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100 mt-1">
               {systemSettings.weightProfitability}%
             </div>
           </div>
-          <div className="py-2 lg:py-0 lg:pl-4">
+          <div className="lg:pl-4 min-w-0">
             <div className="text-zinc-500 dark:text-zinc-400">Journal Completion</div>
             <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100 mt-1">
               {systemSettings.weightJournalCompletion}%
@@ -135,12 +135,12 @@ export const CommunityView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* Leaderboard Table */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+        <div className="lg:col-span-8 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Verified Community Leaderboard
             </h2>
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto">
               {([
                 ['overallScore', 'Overall'],
                 ['growthPercent', '% Growth'],
@@ -172,60 +172,103 @@ export const CommunityView: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
-                    <th className="pb-2">#</th>
-                    <th className="pb-2">Trader</th>
-                    <th className="pb-2 text-right">Overall</th>
-                    <th className="pb-2 text-right">Growth %</th>
-                    <th className="pb-2 text-right">Risk</th>
-                    <th className="pb-2 text-right">Discipline</th>
-                    <th className="pb-2 text-right">Win Rate</th>
-                    <th className="pb-2 text-right">Trades</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
-                  {ranked.map((entry, idx) => (
-                    <tr key={entry.userId}>
-                      <td className="py-3 font-mono font-bold text-zinc-500">{idx + 1}</td>
-                      <td className="py-3 font-semibold text-zinc-900 dark:text-zinc-100">
-                        {entry.displayAlias}
-                      </td>
-                      <td className="py-3 text-right font-mono font-bold text-blue-600 dark:text-blue-400 tabular-nums">
-                        {entry.overallScore.toFixed(1)}
-                      </td>
-                      <td
-                        className={`py-3 text-right font-mono tabular-nums ${
-                          entry.growthPercent >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
-                        }`}
-                      >
-                        {entry.growthPercent >= 0 ? '+' : ''}
-                        {entry.growthPercent.toFixed(1)}%
-                      </td>
-                      <td className="py-3 text-right font-mono tabular-nums">
-                        {entry.riskScore.toFixed(0)}
-                      </td>
-                      <td className="py-3 text-right font-mono tabular-nums">
-                        {entry.disciplineScore.toFixed(0)}
-                      </td>
-                      <td className="py-3 text-right font-mono tabular-nums">
-                        {entry.winRate.toFixed(1)}%
-                      </td>
-                      <td className="py-3 text-right font-mono tabular-nums text-zinc-500">
-                        {entry.eligibleTradesCount}
-                      </td>
+            <>
+              {/* Mobile Leaderboard Cards */}
+              <div className="md:hidden divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                {ranked.map((entry, idx) => (
+                  <div key={entry.userId} className="py-3 first:pt-0 last:pb-0 space-y-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono font-bold text-zinc-400 shrink-0">#{idx + 1}</span>
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          {entry.displayAlias}
+                        </span>
+                      </div>
+                      <span className="font-mono font-bold text-blue-600 dark:text-blue-400 tabular-nums shrink-0">
+                        {entry.overallScore.toFixed(1)} pts
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-mono tabular-nums">
+                      <div>
+                        <div className="text-zinc-400">Growth</div>
+                        <div className={entry.growthPercent >= 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-red-600 dark:text-red-400 font-semibold'}>
+                          {entry.growthPercent >= 0 ? '+' : ''}
+                          {entry.growthPercent.toFixed(1)}%
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-zinc-400">Risk</div>
+                        <div className="text-zinc-800 dark:text-zinc-200">{entry.riskScore.toFixed(0)}</div>
+                      </div>
+                      <div>
+                        <div className="text-zinc-400">Win %</div>
+                        <div className="text-zinc-800 dark:text-zinc-200">{entry.winRate.toFixed(1)}%</div>
+                      </div>
+                      <div>
+                        <div className="text-zinc-400">Trades</div>
+                        <div className="text-zinc-500">{entry.eligibleTradesCount}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Leaderboard Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full min-w-[540px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+                      <th className="pb-2">#</th>
+                      <th className="pb-2">Trader</th>
+                      <th className="pb-2 text-right">Overall</th>
+                      <th className="pb-2 text-right">Growth %</th>
+                      <th className="pb-2 text-right">Risk</th>
+                      <th className="pb-2 text-right">Discipline</th>
+                      <th className="pb-2 text-right">Win Rate</th>
+                      <th className="pb-2 text-right">Trades</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                    {ranked.map((entry, idx) => (
+                      <tr key={entry.userId}>
+                        <td className="py-3 font-mono font-bold text-zinc-500">{idx + 1}</td>
+                        <td className="py-3 font-semibold text-zinc-900 dark:text-zinc-100">
+                          {entry.displayAlias}
+                        </td>
+                        <td className="py-3 text-right font-mono font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                          {entry.overallScore.toFixed(1)}
+                        </td>
+                        <td
+                          className={`py-3 text-right font-mono tabular-nums ${
+                            entry.growthPercent >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                          }`}
+                        >
+                          {entry.growthPercent >= 0 ? '+' : ''}
+                          {entry.growthPercent.toFixed(1)}%
+                        </td>
+                        <td className="py-3 text-right font-mono tabular-nums">
+                          {entry.riskScore.toFixed(0)}
+                        </td>
+                        <td className="py-3 text-right font-mono tabular-nums">
+                          {entry.disciplineScore.toFixed(0)}
+                        </td>
+                        <td className="py-3 text-right font-mono tabular-nums">
+                          {entry.winRate.toFixed(1)}%
+                        </td>
+                        <td className="py-3 text-right font-mono tabular-nums text-zinc-500">
+                          {entry.eligibleTradesCount}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
         {/* Community Announcements & Mentorship Sessions */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+        <div className="lg:col-span-4 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Community Updates
           </h2>

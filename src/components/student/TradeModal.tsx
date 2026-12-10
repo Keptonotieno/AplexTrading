@@ -86,6 +86,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fxRates, setFxRates] = useState<Record<string, number> | null>(null);
+  const [fxLoading, setFxLoading] = useState(false);
+  const [customConversionRate, setCustomConversionRate] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -153,7 +156,36 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setLessonsLearned('');
       setPlanFollowed(true);
     }
+    setCustomConversionRate('');
   }, [open, existingTrade, activeAccount, tradingAccounts, challengeCycles, riskPolicy]);
+
+  useEffect(() => {
+    if (!open || !firebaseUser) return;
+    let active = true;
+    setFxLoading(true);
+    void firebaseUser
+      .getIdToken()
+      .then((token) =>
+        fetch('/api/fx/rates', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      )
+      .then(async (resp) => {
+        if (!resp.ok) return null;
+        return (await resp.json()) as { rates?: Record<string, number> };
+      })
+      .then((payload) => {
+        if (!active || !payload?.rates) return;
+        setFxRates(payload.rates);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setFxLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, firebaseUser]);
 
   const selectedAccount = useMemo(
     () => tradingAccounts.find((a) => a.id === accountId) || tradingAccounts[0],
@@ -163,6 +195,12 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
   const accountBalance = existingTrade
     ? existingTrade.accountBalanceAtEntry
     : selectedAccount?.currentBalance || 0;
+
+  const parsedCustomRate = useMemo(() => {
+    if (!customConversionRate.trim()) return undefined;
+    const val = Number(customConversionRate);
+    return Number.isFinite(val) && val > 0 ? val : undefined;
+  }, [customConversionRate]);
 
   const sizing = useMemo(
     () =>
@@ -175,8 +213,11 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
         stopLoss: Number(stopLoss) || 0,
         takeProfit: takeProfit ? Number(takeProfit) : undefined,
         lotSizeOverride: Number(lotSize) || undefined,
+        accountCurrency: selectedAccount?.currency || 'USD',
         accountType: selectedAccount?.accountType,
         customContractScale: selectedAccount?.customContractScale,
+        fxRates,
+        quoteToAccountRateOverride: parsedCustomRate,
       }),
     [
       instrument,
@@ -187,8 +228,11 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       stopLoss,
       takeProfit,
       lotSize,
+      selectedAccount?.currency,
       selectedAccount?.accountType,
       selectedAccount?.customContractScale,
+      fxRates,
+      parsedCustomRate,
     ]
   );
 
@@ -208,6 +252,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
         grossPnlOverride: grossPnlOverride !== '' ? Number(grossPnlOverride) : undefined,
         accountType: selectedAccount?.accountType,
         customContractScale: selectedAccount?.customContractScale,
+        accountCurrency: selectedAccount?.currency || 'USD',
+        fxRates,
+        quoteToAccountRateOverride: parsedCustomRate,
       }),
     [
       instrument,
@@ -221,8 +268,11 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       commission,
       swap,
       grossPnlOverride,
+      selectedAccount?.currency,
       selectedAccount?.accountType,
       selectedAccount?.customContractScale,
+      fxRates,
+      parsedCustomRate,
     ]
   );
 
@@ -270,6 +320,12 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setError('For closed trades, enter an Exit Price or Gross P/L.');
       return;
     }
+    if (status === 'closed' && grossPnlOverride === '' && realizedPreview.conversionUnavailable) {
+      setError(
+        `Live FX rate for ${instrument} into ${accountCurrency} is unavailable. Enter a custom conversion rate or Gross P/L Override.`
+      );
+      return;
+    }
 
     if (!(accountBalance > 0)) {
       setError('Selected trading account must have a positive balance.');
@@ -300,6 +356,8 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
         account: selectedAccount,
         riskPolicy,
         allUserTrades: trades,
+        fxRates,
+        quoteToAccountRateOverride: parsedCustomRate,
         riskRewardRatio: sizing.riskRewardRatio ?? undefined,
         form: {
           challengeCycleId: challengeCycleId || undefined,
@@ -342,11 +400,11 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl w-full max-w-4xl max-h-[92vh] flex flex-col">
-        <div className="px-5 sm:px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               {existingTrade ? `Edit Trade · ${existingTrade.instrument}` : 'Log Manual Trade Record'}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -365,7 +423,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-5">
           {error && (
             <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
               {error}
@@ -392,7 +450,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
                 disabled={Boolean(existingTrade)}
-                className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+                className="w-full min-w-0 h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
               >
                 {tradingAccounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -409,7 +467,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
               <select
                 value={instrument}
                 onChange={(e) => setInstrument(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+                className="w-full min-w-0 h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
               >
                 {Object.keys(INSTRUMENT_SPECS).map((sym) => (
                   <option key={sym} value={sym}>
@@ -450,7 +508,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as TradeStatus)}
-                className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+                className="w-full min-w-0 h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
               >
                 <option value="planned">Planned</option>
                 <option value="open">Open</option>
@@ -466,7 +524,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
               <select
                 value={challengeCycleId}
                 onChange={(e) => setChallengeCycleId(e.target.value)}
-                className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+                className="w-full min-w-0 h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
               >
                 <option value="">None / General</option>
                 {challengeCycles.map((cyc) => (
@@ -645,6 +703,37 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
             </div>
           </div>
 
+          {sizing.conversionRateSource !== 'same_currency' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-xs">
+              <div className="font-mono text-zinc-600 dark:text-zinc-300">
+                FX Conversion:{' '}
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  {fxLoading && sizing.conversionRateSource === 'unavailable'
+                    ? 'Loading live FX rates...'
+                    : sizing.conversionPairLabel}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="trade-modal-custom-fx"
+                  className="text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
+                >
+                  Custom Rate:
+                </label>
+                <input
+                  id="trade-modal-custom-fx"
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={customConversionRate}
+                  onChange={(e) => setCustomConversionRate(e.target.value)}
+                  placeholder={sizing.quoteToAccountRate ? sizing.quoteToAccountRate.toFixed(5) : 'Rate'}
+                  className="w-24 h-7 px-2 text-xs font-mono tabular-nums rounded bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                />
+              </div>
+            </div>
+          )}
+
           {/* Session, Timeframe, Strategy, Setup Grade, Emotion, Timestamps, Commission/Swap */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
@@ -736,7 +825,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
                 required
                 value={openedAt}
                 onChange={(e) => setOpenedAt(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+                className="w-full min-w-0 h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
               />
             </div>
 
@@ -748,7 +837,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
                     type="datetime-local"
                     value={closedAt}
                     onChange={(e) => setClosedAt(e.target.value)}
-                    className="w-full h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
+                    className="w-full min-w-0 h-9 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -930,7 +1019,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
               <span>I followed my written trading plan and risk rules for this trade</span>
             </label>
 
-            <div className="flex items-center gap-2.5 ml-auto">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 w-full sm:w-auto sm:ml-auto">
               <button
                 type="button"
                 onClick={onClose}

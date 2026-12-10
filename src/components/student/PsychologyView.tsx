@@ -442,7 +442,7 @@ export const PsychologyView: React.FC = () => {
 
         {/* Behavioural Patterns & History */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Self-Reported Behavioural Patterns
             </h2>
@@ -486,7 +486,7 @@ export const PsychologyView: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-3.5">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-3.5">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Recent Assessments ({psychologyAssessments.length})
             </h2>
@@ -516,7 +516,7 @@ export const PsychologyView: React.FC = () => {
       </div>
 
       {/* Trade-Linked Behavioural & Mistake Impact Analysis */}
-      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
         <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
           Trade-Linked Behavioural Impact Analysis
         </h2>
@@ -592,7 +592,7 @@ export const PsychologyView: React.FC = () => {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[440px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
                         <th className="pb-2">Emotional State</th>

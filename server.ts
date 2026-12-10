@@ -379,8 +379,8 @@ async function startServer() {
     throw lastError instanceof Error ? lastError : new Error('All live FX providers failed.');
   }
 
-  // Live currency conversion rates endpoint (no hardcoded fallback rates)
-  app.get('/api/fx/rates', rateLimit(60, 60_000), verifyFirebaseToken, async (req: AuthedRequest, res) => {
+  // Live currency conversion rates endpoints (no hardcoded fallback rates)
+  async function handleGetFxRates(req: Request, res: Response) {
     const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
     const now = Date.now();
     if (!forceRefresh && fxRatesCache && fxRatesCache.expiresAt > now) {
@@ -411,6 +411,14 @@ async function startServer() {
         error: 'Live currency conversion feed is currently unavailable. Enter a custom conversion rate or retry.',
       });
     }
+  }
+
+  app.get('/api/public/fx-rates', rateLimit(60, 60_000), (req, res) => {
+    void handleGetFxRates(req, res);
+  });
+
+  app.get('/api/fx/rates', rateLimit(60, 60_000), verifyFirebaseToken, (req: AuthedRequest, res) => {
+    void handleGetFxRates(req, res);
   });
 
   // Server-side position sizing & risk calculation endpoint

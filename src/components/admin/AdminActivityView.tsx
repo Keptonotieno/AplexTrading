@@ -189,8 +189,8 @@ export const AdminActivityView: React.FC = () => {
       </div>
 
       {/* KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Total Recorded Activities</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {allActivities.length}
@@ -200,7 +200,7 @@ export const AdminActivityView: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Tracked Users & Mentors</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {distinctUsers.length}
@@ -210,7 +210,7 @@ export const AdminActivityView: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Trade & Chart Activity</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {tradeAndChartCount}
@@ -220,7 +220,7 @@ export const AdminActivityView: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Capital & Risk Events</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
             {capitalAndRiskCount}
@@ -232,7 +232,7 @@ export const AdminActivityView: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
         <div className="md:col-span-5 relative">
           <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -288,7 +288,7 @@ export const AdminActivityView: React.FC = () => {
 
       {/* Activity Table */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Chronological User Activity Feed ({filteredActivities.length})
           </div>
@@ -324,61 +324,103 @@ export const AdminActivityView: React.FC = () => {
             No user activities match the active filters.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-500 dark:text-zinc-400">
-                  <th className="py-3 px-4 whitespace-nowrap">Timestamp</th>
-                  <th className="py-3 px-3 whitespace-nowrap">User</th>
-                  <th className="py-3 px-3 whitespace-nowrap">Category</th>
-                  <th className="py-3 px-3 whitespace-nowrap">Action</th>
-                  <th className="py-3 px-4">Activity Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
-                {visibleItems.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] align-top"
-                  >
-                    <td className="py-3 px-4 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                      {formatFirestoreDate(item.timestamp)}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => setUserFilter(item.userId)}
-                        className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 text-left"
-                      >
-                        {item.userName}
-                      </button>
-                      {item.userEmail && item.userEmail !== item.userName && (
-                        <div className="text-[11px] text-zinc-400 font-mono">
-                          {item.userEmail}
-                        </div>
-                      )}
-                    </td>
-                    <td
-                      className={`py-3 px-3 font-medium whitespace-nowrap ${CATEGORY_TEXT_CLASS[item.category]}`}
-                    >
+          <>
+            <div className="md:hidden divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              {visibleItems.map((item) => (
+                <div key={item.id} className="p-4 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className={`font-medium ${CATEGORY_TEXT_CLASS[item.category]}`}>
                       {ACTIVITY_CATEGORY_LABELS[item.category]}
-                    </td>
-                    <td className="py-3 px-3 font-semibold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
+                    </span>
+                    <span className="font-mono tabular-nums text-[11px] text-zinc-400 whitespace-nowrap">
+                      {formatFirestoreDate(item.timestamp)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setUserFilter(item.userId)}
+                      className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 text-left"
+                    >
+                      {item.userName}
+                    </button>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-200">
                       {item.actionLabel}
-                    </td>
-                    <td className="py-3 px-4 text-zinc-600 dark:text-zinc-300 leading-relaxed min-w-[260px]">
-                      <span>{item.summary}</span>
-                      {item.targetId && (
-                        <span className="ml-2 text-[11px] font-mono text-zinc-400">
-                          #{item.targetId.slice(0, 12)}
-                        </span>
-                      )}
-                    </td>
+                    </span>
+                  </div>
+                  {item.userEmail && item.userEmail !== item.userName && (
+                    <div className="text-[11px] text-zinc-400 font-mono truncate">
+                      {item.userEmail}
+                    </div>
+                  )}
+                  <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed break-words">
+                    {item.summary}
+                    {item.targetId && (
+                      <span className="ml-2 text-[11px] font-mono text-zinc-400">
+                        #{item.targetId.slice(0, 12)}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[700px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-500 dark:text-zinc-400">
+                    <th className="py-3 px-4 whitespace-nowrap">Timestamp</th>
+                    <th className="py-3 px-3 whitespace-nowrap">User</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Category</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Action</th>
+                    <th className="py-3 px-4">Activity Details</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                  {visibleItems.map((item) => (
+                    <tr
+                      key={item.id}
+                      className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] align-top"
+                    >
+                      <td className="py-3 px-4 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                        {formatFirestoreDate(item.timestamp)}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setUserFilter(item.userId)}
+                          className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 text-left"
+                        >
+                          {item.userName}
+                        </button>
+                        {item.userEmail && item.userEmail !== item.userName && (
+                          <div className="text-[11px] text-zinc-400 font-mono">
+                            {item.userEmail}
+                          </div>
+                        )}
+                      </td>
+                      <td
+                        className={`py-3 px-3 font-medium whitespace-nowrap ${CATEGORY_TEXT_CLASS[item.category]}`}
+                      >
+                        {ACTIVITY_CATEGORY_LABELS[item.category]}
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">
+                        {item.actionLabel}
+                      </td>
+                      <td className="py-3 px-4 text-zinc-600 dark:text-zinc-300 leading-relaxed min-w-[260px]">
+                        <span>{item.summary}</span>
+                        {item.targetId && (
+                          <span className="ml-2 text-[11px] font-mono text-zinc-400">
+                            #{item.targetId.slice(0, 12)}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {filteredActivities.length > visibleLimit && (

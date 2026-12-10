@@ -159,7 +159,7 @@ export const ChallengesView: React.FC = () => {
 
       {tradingAccounts.length > 0 && (
         <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto min-w-0">
             <select
               aria-label="Account for challenge enrollment"
               value={selectedAccountId || tradingAccounts[0]?.id}
@@ -179,7 +179,7 @@ export const ChallengesView: React.FC = () => {
                 }
                 setEnrollError(null);
               }}
-              className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 w-full sm:w-auto max-w-full min-w-0 truncate px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             >
               {tradingAccounts.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -255,7 +255,7 @@ export const ChallengesView: React.FC = () => {
         <>
           {/* Interactive Prop Challenge Monitor for Selected Cycle */}
           {inspectedItem && (
-            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
+            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -275,8 +275,8 @@ export const ChallengesView: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 text-xs">
-                <div className="py-4 sm:pr-5 space-y-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 lg:gap-0 py-4 lg:py-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 text-xs">
+                <div className="lg:py-4 lg:pr-5 space-y-1.5 min-w-0">
                   <div className="flex justify-between gap-2 text-zinc-500 dark:text-zinc-400">
                     <span>Profit Target Progress</span>
                     <span className="font-mono">+{inspectedItem.cycle.targetGrowthPercent}%</span>
@@ -298,7 +298,7 @@ export const ChallengesView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="py-4 sm:px-5 space-y-1.5">
+                <div className="lg:py-4 lg:px-5 space-y-1.5 min-w-0">
                   <div className="flex justify-between gap-2 text-zinc-500 dark:text-zinc-400">
                     <span>Max Drawdown Buffer</span>
                     <span className="font-mono">{inspectedItem.cycle.maxDrawdownPercent}% max</span>
@@ -330,7 +330,7 @@ export const ChallengesView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="py-4 sm:pr-5 lg:px-5 space-y-1.5">
+                <div className="lg:py-4 lg:px-5 space-y-1.5 min-w-0">
                   <div className="flex justify-between gap-2 text-zinc-500 dark:text-zinc-400">
                     <span>Daily Loss Limit</span>
                     <span className="font-mono">{riskPolicy.maxDailyLossPercent}% max</span>
@@ -361,7 +361,7 @@ export const ChallengesView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="py-4 sm:pl-5 space-y-1.5">
+                <div className="lg:py-4 lg:pl-5 space-y-1.5 min-w-0">
                   <div className="flex justify-between gap-2 text-zinc-500 dark:text-zinc-400">
                     <span>Balance vs Target</span>
                     <span className="font-mono">{inspectedItem.report.tradesCount} trades</span>
@@ -462,7 +462,7 @@ export const ChallengesView: React.FC = () => {
                 <div
                   key={cycle.id}
                   onClick={() => setSelectedCycleId(cycle.id)}
-                  className={`bg-white dark:bg-[#13161B] border rounded-xl p-5 md:p-6 flex flex-col justify-between gap-4 cursor-pointer transition-colors ${
+                  className={`bg-white dark:bg-[#13161B] border rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between gap-4 cursor-pointer transition-colors ${
                     isSelected
                       ? 'border-blue-600 dark:border-blue-500'
                       : 'border-zinc-200 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -515,20 +515,20 @@ export const ChallengesView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 py-3 text-xs">
-                      <div className="pr-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 py-3 text-xs">
+                      <div className="pb-2.5 sm:pb-0 sm:pr-3">
                         <div className="text-zinc-500 dark:text-zinc-400">Target Growth</div>
                         <div className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                           +{cycle.targetGrowthPercent}%
                         </div>
                       </div>
-                      <div className="px-3">
+                      <div className="py-2.5 sm:py-0 sm:px-3">
                         <div className="text-zinc-500 dark:text-zinc-400">Max Drawdown</div>
                         <div className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                           {cycle.maxDrawdownPercent}%
                         </div>
                       </div>
-                      <div className="pl-3">
+                      <div className="pt-2.5 sm:pt-0 sm:pl-3">
                         <div className="text-zinc-500 dark:text-zinc-400">Max Risk/Trade</div>
                         <div className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                           {cycle.maxRiskPerTradePercent}%
@@ -576,7 +576,7 @@ export const ChallengesView: React.FC = () => {
                           e.stopPropagation();
                           handleJoin(cycle.id);
                         }}
-                        className="w-full h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors whitespace-nowrap"
+                        className="w-full min-h-[40px] py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors text-center leading-snug"
                       >
                         {enrollingId === cycle.id
                           ? 'Joining Cycle...'

@@ -967,7 +967,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
                                   alt={shot.caption || shot.stage}
                                   className="w-full h-52 md:h-full object-cover"
                                 />
-                                <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-zinc-950/80 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+                                <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-zinc-950/80 text-white text-[11px] font-medium opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
                                   <Eye className="w-3 h-3" />
                                   Zoom
                                 </span>
@@ -1240,7 +1240,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
       {/* Enlarged Lightbox Modal */}
       {lightboxShot && (
         <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
           onClick={() => setLightboxShot(null)}
         >
           <div

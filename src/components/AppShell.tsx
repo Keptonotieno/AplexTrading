@@ -464,8 +464,8 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 px-5 md:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 flex-1 max-w-md min-w-0 relative">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md min-w-0 relative">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -491,7 +491,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   setSearchQuery(e.target.value);
                   setSearchOpen(true);
                 }}
-                placeholder="Search trades, lessons, announcements..."
+                placeholder="Search trades, lessons..."
                 className="w-full h-9 pl-9 pr-8 text-sm rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
               />
               {searchQuery && (
@@ -513,7 +513,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     className="fixed inset-0 z-40"
                     onClick={() => setSearchOpen(false)}
                   />
-                  <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50 divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                  <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:left-0 sm:right-0 sm:mt-1.5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50 divide-y divide-zinc-100 dark:divide-zinc-800/80">
                     {searchResults.map((res, idx) => (
                       <button
                         key={idx}
@@ -538,7 +538,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Active Account Selector (Student mode) */}
             {workspaceMode === 'student' && tradingAccounts.length > 0 && (
               <div className="hidden md:flex items-center">
@@ -546,7 +546,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   aria-label="Active trading account"
                   value={activeAccountId}
                   onChange={(e) => setActiveAccountId(e.target.value)}
-                  className="h-9 max-w-[230px] truncate px-3 text-xs font-medium rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500"
+                  className="h-9 max-w-[165px] lg:max-w-[230px] truncate px-3 text-xs font-medium rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500"
                 >
                   <option value="all">All Accounts ({tradingAccounts.length})</option>
                   {tradingAccounts.map((acc) => (
@@ -579,13 +579,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                     ? 'Switch to Student View'
                     : 'Open Mentor & Admin Console'
                 }
-                className={`h-9 inline-flex items-center px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
+                className={`h-9 inline-flex items-center px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
                   workspaceMode === 'admin'
                     ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                     : 'bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-[#1B1F27]'
                 }`}
               >
-                <span>{workspaceMode === 'admin' ? 'Admin Console' : 'Admin Dashboard'}</span>
+                <span className="sm:hidden">Admin</span>
+                <span className="hidden sm:inline">
+                  {workspaceMode === 'admin' ? 'Admin Console' : 'Admin Dashboard'}
+                </span>
               </button>
             )}
 
@@ -690,7 +693,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 px-5 py-6 md:px-8 md:py-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3.5 py-5 sm:px-6 md:px-8 md:py-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>

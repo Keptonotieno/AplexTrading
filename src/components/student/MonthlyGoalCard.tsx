@@ -305,7 +305,7 @@ export const MonthlyGoalCard: React.FC = () => {
   return (
     <section
       aria-labelledby="monthly-goal-heading"
-      className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5"
+      className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-5"
     >
       {/* Header Row */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
@@ -323,13 +323,13 @@ export const MonthlyGoalCard: React.FC = () => {
         </div>
 
         {/* Month Navigation + Primary Actions */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center h-9 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="inline-flex items-center h-9 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 max-w-full">
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonthKey(m, -1))}
               aria-label="Previous month"
-              className="h-full px-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+              className="h-full px-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -342,13 +342,13 @@ export const MonthlyGoalCard: React.FC = () => {
                   setSelectedMonth(e.target.value);
                 }
               }}
-              className="h-full bg-transparent px-1.5 text-xs font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="h-full min-w-0 max-w-[138px] sm:max-w-none bg-transparent px-1.5 text-xs font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonthKey(m, 1))}
               aria-label="Next month"
-              className="h-full px-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+              className="h-full px-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors shrink-0"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -359,7 +359,7 @@ export const MonthlyGoalCard: React.FC = () => {
               aria-label="Goal account scope"
               value={scopeAccountId}
               onChange={(e) => setScopeAccountId(e.target.value)}
-              className="h-9 px-3 text-xs font-medium rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 w-full sm:w-auto max-w-full min-w-0 truncate px-3 text-xs font-medium rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             >
               <option value="all">All Accounts</option>
               {tradingAccounts.map((acc) => (
@@ -699,8 +699,8 @@ export const MonthlyGoalCard: React.FC = () => {
           </div>
 
           {/* Hairline-Divided 4-Metric Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800 pt-4">
-            <div className="pb-3 lg:pb-0 lg:pr-4 space-y-0.5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3.5 lg:gap-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800 pt-4">
+            <div className="lg:pr-4 space-y-0.5 min-w-0">
               <div className="text-xs text-zinc-500 dark:text-zinc-400">
                 {progress.exceededAmount > 0 ? 'Target Surplus' : 'Remaining Gap'}
               </div>
@@ -711,7 +711,7 @@ export const MonthlyGoalCard: React.FC = () => {
               </div>
             </div>
 
-            <div className="pb-3 lg:pb-0 lg:px-4 space-y-0.5">
+            <div className="lg:px-4 space-y-0.5 min-w-0">
               <div className="text-xs text-zinc-500 dark:text-zinc-400">
                 {progress.statusLabel === 'Achieved'
                   ? 'Avg Daily Pace'
@@ -724,7 +724,7 @@ export const MonthlyGoalCard: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 lg:pt-0 lg:px-4 space-y-0.5">
+            <div className="lg:px-4 space-y-0.5 min-w-0">
               <div className="text-xs text-zinc-500 dark:text-zinc-400">
                 Monthly Closed Trades
               </div>
@@ -737,7 +737,7 @@ export const MonthlyGoalCard: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 lg:pt-0 lg:pl-4 space-y-0.5">
+            <div className="lg:pl-4 space-y-0.5 min-w-0">
               <div className="text-xs text-zinc-500 dark:text-zinc-400">
                 Month Window
               </div>

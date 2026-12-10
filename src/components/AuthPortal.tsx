@@ -788,7 +788,7 @@ export const AuthPortal: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] text-zinc-900 dark:text-zinc-100 flex flex-col justify-between px-4 py-5 sm:px-6 lg:px-8">
       {/* Top Bar */}
-      <header className="max-w-7xl w-full mx-auto flex items-center justify-between gap-6 py-1.5">
+      <header className="max-w-7xl w-full mx-auto flex items-center justify-between gap-3 sm:gap-6 py-1.5">
         <a
           href="/"
           onClick={(e) => {
@@ -927,7 +927,7 @@ export const AuthPortal: React.FC = () => {
           <div className="lg:col-span-5 lg:pt-2">
             <div
               id="auth-portal-card"
-              className="max-w-[464px] w-full lg:ml-auto bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] dark:shadow-none p-6 sm:p-7 space-y-5"
+              className="max-w-[464px] w-full lg:ml-auto bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(0,0,0,0.08)] dark:shadow-none p-4 sm:p-7 space-y-5"
             >
             {mode !== 'admin' ? (
               <div

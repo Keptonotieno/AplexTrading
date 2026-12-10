@@ -153,7 +153,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
             Track manual executions, monitor daily drawdown compliance, and review cycle performance.
           </p>
         </div>
-        <div className="flex items-center gap-2.5 pb-4 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 pb-4 shrink-0">
           <button
             type="button"
             onClick={() => onNavigate('journal')}
@@ -173,7 +173,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
 
       {/* 4-Column KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1">
           <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Account Growth</div>
           <div
             className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${
@@ -188,7 +188,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1">
           <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Win Rate</div>
           <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
             {metrics.winRate.toFixed(1)}%
@@ -198,7 +198,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1">
           <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Risk Compliance</div>
           <div className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${complianceTone}`}>
             {metrics.riskComplianceRate.toFixed(0)}%
@@ -208,7 +208,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-1.5">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1.5">
           <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Challenge Progress</div>
           <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
             {activeCycle ? `${cycleStats.percent}%` : '—'}
@@ -250,7 +250,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
       {/* Middle Split: Performance Overview (8 cols) + Quick Actions (4 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Performance Overview Chart */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Performance Overview
@@ -358,7 +358,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
         </div>
 
         {/* Quick Actions */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 flex flex-col">
+        <div className="lg:col-span-4 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Quick Actions
@@ -412,7 +412,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
       {/* Spacious Row 1: Recent Trades (7 cols) + Your Stats (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Recent Trades */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-4 mb-4">
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Recent Trades</h2>
@@ -492,7 +492,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
         </div>
 
         {/* Your Stats: Spacious 2x2 Hairline-Divided Metric Grid */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-4 mb-4">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Your Stats</h2>
             <button
@@ -515,10 +515,10 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
               </div>
             </div>
 
-            <div className="py-4 sm:pl-5 border-b border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div className="py-4 sm:pl-5 border-b border-zinc-200 dark:border-zinc-800 space-y-1.5 min-w-0">
               <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Net Profit</div>
               <div
-                className={`text-2xl font-bold font-mono tabular-nums tracking-tight whitespace-nowrap ${
+                className={`text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight break-words ${
                   metrics.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                 }`}
               >
@@ -554,7 +554,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
 
       {/* Spacious Row 2: Record Intelligence & Setup Prediction (7 cols) + Mentor Feedback (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-6 flex flex-col justify-between space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -630,7 +630,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
         </div>
 
         {/* Mentor Feedback */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <div className="space-y-4">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Mentor Feedback

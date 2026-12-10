@@ -126,11 +126,11 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
         <button
           type="button"
           onClick={() => onNavigate('students')}
-          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
         >
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Enrolled Students</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
@@ -142,7 +142,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
         <button
           type="button"
           onClick={() => onNavigate('reviews')}
-          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
         >
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Trades Pending Review</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1.5">
@@ -156,7 +156,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
         <button
           type="button"
           onClick={() => onNavigate('risk_psych')}
-          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
         >
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Unacknowledged Risk Alerts</div>
           <div
@@ -176,7 +176,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
         <button
           type="button"
           onClick={() => onNavigate('challenges')}
-          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between h-full"
         >
           <div className="text-xs text-zinc-500 dark:text-zinc-400">Active Challenge Cycle</div>
           <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-2 truncate w-full">
@@ -189,7 +189,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Recent Student Trades
@@ -209,8 +209,8 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
               {adminAllTrades.slice(0, 6).map((t) => {
                 const student = adminProfiles.find((p) => p.uid === t.userId);
                 return (
-                  <div key={t.id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div>
+                  <div key={t.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                         {student?.fullName || t.userId.slice(0, 8)}
                       </span>
@@ -218,9 +218,9 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
                         {t.instrument} {t.direction}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 shrink-0">
                       <span
-                        className={`font-mono font-semibold ${
+                        className={`font-mono font-semibold tabular-nums whitespace-nowrap ${
                           t.netPnl === undefined
                             ? 'text-zinc-400'
                             : t.netPnl >= 0
@@ -230,7 +230,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
                       >
                         {t.netPnl !== undefined ? formatCurrency(t.netPnl) : t.status}
                       </span>
-                      <span className="text-zinc-400 font-mono">
+                      <span className="text-zinc-400 font-mono tabular-nums whitespace-nowrap">
                         {formatFirestoreDate(t.openedAt)}
                       </span>
                     </div>
@@ -241,7 +241,7 @@ export const AdminOverview: React.FC<{ onNavigate: (tab: AdminTab) => void }> = 
           )}
         </div>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Recent Risk Rule Violations
@@ -534,22 +534,22 @@ export const AdminStudentsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
+          <div className="relative w-full sm:w-56">
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student name..."
-              className="h-9 pl-8 pr-3 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="w-full h-9 pl-8 pr-3 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
           <select
             aria-label="Filter students by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="h-9 px-3.5 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="w-full sm:w-auto h-9 px-3.5 text-xs rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -566,75 +566,126 @@ export const AdminStudentsView: React.FC = () => {
               No students found matching filter.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-500 dark:text-zinc-400">
-                    <th className="py-3 px-4 whitespace-nowrap">Student</th>
-                    <th className="py-3 px-3 whitespace-nowrap">Experience</th>
-                    <th className="py-3 px-3 text-right whitespace-nowrap">Trades</th>
-                    <th className="py-3 px-3 text-right whitespace-nowrap">Net P/L</th>
-                    <th className="py-3 px-3 whitespace-nowrap">Status</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Inspect</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
-                  {filtered.map((stu) => {
-                    const stTrades = adminAllTrades.filter((t) => t.userId === stu.uid);
-                    const netPnl = stTrades
-                      .filter((t) => t.status === 'closed')
-                      .reduce((s, t) => s + (t.netPnl ?? 0), 0);
-                    return (
-                      <tr
-                        key={stu.uid}
-                        onClick={() => inspectStudent(stu.uid)}
-                        className={`hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer ${
-                          selectedUid === stu.uid ? 'bg-zinc-100 dark:bg-[#1B1F27]' : ''
-                        }`}
-                      >
-                        <td className="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+            <>
+              <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800/70">
+                {filtered.map((stu) => {
+                  const stTrades = adminAllTrades.filter((t) => t.userId === stu.uid);
+                  const netPnl = stTrades
+                    .filter((t) => t.status === 'closed')
+                    .reduce((s, t) => s + (t.netPnl ?? 0), 0);
+                  return (
+                    <button
+                      key={stu.uid}
+                      type="button"
+                      onClick={() => inspectStudent(stu.uid)}
+                      className={`w-full text-left p-4 space-y-2 transition-colors ${
+                        selectedUid === stu.uid
+                          ? 'bg-zinc-100 dark:bg-[#1B1F27]'
+                          : 'hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 truncate">
                           {stu.fullName}
-                        </td>
-                        <td className="py-3 px-3 capitalize text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                          {stu.experienceLevel}
-                        </td>
-                        <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
-                          {stTrades.length}
-                        </td>
-                        <td
-                          className={`py-3 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
+                        </span>
+                        <span
+                          className={`text-xs capitalize font-medium shrink-0 ${
+                            stu.status === 'active'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : stu.status === 'suspended'
+                              ? 'text-red-600 dark:text-red-400'
+                              : 'text-amber-600 dark:text-amber-400'
+                          }`}
+                        >
+                          {stu.status}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span className="capitalize text-zinc-500 dark:text-zinc-400">
+                          {stu.experienceLevel} · <span className="font-mono tabular-nums">{stTrades.length}</span> trades
+                        </span>
+                        <span
+                          className={`font-mono tabular-nums font-semibold shrink-0 ${
                             netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                           }`}
                         >
                           {formatCurrency(netPnl)}
-                        </td>
-                        <td className="py-3 px-3 capitalize whitespace-nowrap">
-                          <span
-                            className={
-                              stu.status === 'active'
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : stu.status === 'suspended'
-                                ? 'text-red-600 dark:text-red-400'
-                                : 'text-amber-600 dark:text-amber-400'
-                            }
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0D10] text-zinc-500 dark:text-zinc-400">
+                      <th className="py-3 px-4 whitespace-nowrap">Student</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Experience</th>
+                      <th className="py-3 px-3 text-right whitespace-nowrap">Trades</th>
+                      <th className="py-3 px-3 text-right whitespace-nowrap">Net P/L</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Status</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                    {filtered.map((stu) => {
+                      const stTrades = adminAllTrades.filter((t) => t.userId === stu.uid);
+                      const netPnl = stTrades
+                        .filter((t) => t.status === 'closed')
+                        .reduce((s, t) => s + (t.netPnl ?? 0), 0);
+                      return (
+                        <tr
+                          key={stu.uid}
+                          onClick={() => inspectStudent(stu.uid)}
+                          className={`hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer ${
+                            selectedUid === stu.uid ? 'bg-zinc-100 dark:bg-[#1B1F27]' : ''
+                          }`}
+                        >
+                          <td className="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                            {stu.fullName}
+                          </td>
+                          <td className="py-3 px-3 capitalize text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                            {stu.experienceLevel}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                            {stTrades.length}
+                          </td>
+                          <td
+                            className={`py-3 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
+                              netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                            }`}
                           >
-                            {stu.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          <Eye className="w-4 h-4 inline text-zinc-500 dark:text-zinc-400" />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            {formatCurrency(netPnl)}
+                          </td>
+                          <td className="py-3 px-3 capitalize whitespace-nowrap">
+                            <span
+                              className={
+                                stu.status === 'active'
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : stu.status === 'suspended'
+                                  ? 'text-red-600 dark:text-red-400'
+                                  : 'text-amber-600 dark:text-amber-400'
+                              }
+                            >
+                              {stu.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <Eye className="w-4 h-4 inline text-zinc-500 dark:text-zinc-400" />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
         {/* Individual Student Profile Inspector */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
+        <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-5">
           {!selectedProfile || !selectedMetrics ? (
             <p className="text-xs text-zinc-500 py-10 text-center">
               Select any student row to view full profile, accounts, metrics, and status controls.
@@ -728,7 +779,7 @@ export const AdminStudentsView: React.FC = () => {
                 </div>
                 {selectedUserRecord && (
                   <div className="space-y-1.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-medium text-zinc-700 dark:text-zinc-200">
                         Platform Role (Audited)
                       </span>
@@ -737,7 +788,7 @@ export const AdminStudentsView: React.FC = () => {
                         disabled={busy || selectedUserRecord.uid === firebaseUser?.uid}
                         value={selectedUserRecord.role}
                         onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-                        className="h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        className="w-full sm:w-auto h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                       >
                         <option value="student">Student</option>
                         <option value="mentor">Mentor / Admin</option>
@@ -754,18 +805,18 @@ export const AdminStudentsView: React.FC = () => {
                 <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-200">
                   Send Direct Notification to Student
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={notifMsg}
                     onChange={(e) => setNotifMsg(e.target.value)}
                     placeholder="Feedback or reminder message..."
-                    className="flex-1 h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    className="w-full sm:flex-1 min-w-0 h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   />
                   <button
                     type="submit"
                     disabled={busy || !notifMsg.trim()}
-                    className="h-9 px-3.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    className="h-9 px-3.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send
@@ -890,7 +941,7 @@ export const AdminReviewsView: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <select
           aria-label="Filter trades by student"
           value={studentFilter}
@@ -995,7 +1046,7 @@ export const AdminReviewsView: React.FC = () => {
         </div>
 
         {/* Selected Trade Inspection & Mentor Review Form */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 space-y-4">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
           {!activeTrade ? (
             <p className="text-xs text-zinc-500 py-10 text-center">
               Select a trade on the left to inspect charts and submit mentor feedback.
@@ -1049,7 +1100,7 @@ export const AdminReviewsView: React.FC = () => {
                           alt={shot.caption || shot.stage}
                           className="w-full h-40 object-cover"
                         />
-                        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-zinc-950/85 text-white text-[11px] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+                        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-zinc-950/85 text-white text-[11px] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
                           <Eye className="w-3 h-3" />
                           Inspect
                         </span>
@@ -1195,7 +1246,7 @@ export const AdminReviewsView: React.FC = () => {
 
       {lightboxShot && (
         <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
           onClick={() => setLightboxShot(null)}
         >
           <div
@@ -1335,7 +1386,7 @@ export const AdminRiskAndPsychView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <form
           onSubmit={handleSavePolicy}
-          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4 text-xs"
+          className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4 text-xs"
         >
           <div className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Configure Programme Risk Rules
@@ -1352,7 +1403,7 @@ export const AdminRiskAndPsychView: React.FC = () => {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Max Risk / Trade (%)

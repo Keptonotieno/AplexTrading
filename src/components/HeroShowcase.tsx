@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   ACCOUNT_TYPE_SPECS,
@@ -30,6 +30,60 @@ const SUPPORTED_CURRENCIES: TradingAccount['currency'][] = [
 
 const HERO_INSTRUMENT_KEYS = ['EURUSD', 'XAUUSD', 'NAS100', 'GBPJPY'] as const;
 
+interface PublicFxResponse {
+  rates: Record<string, number>;
+  provider: string;
+  asOfDate: string;
+}
+
+let cachedPublicFx: PublicFxResponse | null = null;
+let inflightPublicFx: Promise<PublicFxResponse | null> | null = null;
+
+function fetchSharedPublicFx(): Promise<PublicFxResponse | null> {
+  if (cachedPublicFx) return Promise.resolve(cachedPublicFx);
+  if (!inflightPublicFx) {
+    inflightPublicFx = fetch('/api/public/fx-rates')
+      .then(async (resp) => {
+        if (!resp.ok) return null;
+        const data = (await resp.json()) as PublicFxResponse;
+        if (data && data.rates) {
+          cachedPublicFx = data;
+          return data;
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        inflightPublicFx = null;
+      });
+  }
+  return inflightPublicFx;
+}
+
+function usePublicFxRates() {
+  const [fxInfo, setFxInfo] = useState<PublicFxResponse | null>(() => cachedPublicFx);
+  const [fxLoading, setFxLoading] = useState<boolean>(() => !cachedPublicFx);
+
+  useEffect(() => {
+    let active = true;
+    if (cachedPublicFx) {
+      setFxInfo(cachedPublicFx);
+      setFxLoading(false);
+      return;
+    }
+    void fetchSharedPublicFx().then((res) => {
+      if (!active) return;
+      if (res) setFxInfo(res);
+      setFxLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { fxInfo, fxLoading };
+}
+
 export const HeroTelemetryDisplay: React.FC = () => {
   const [selectedSymbol, setSelectedSymbol] = useState<string>('EURUSD');
   const [accountTier, setAccountTier] = useState<'standard' | 'cent'>('standard');
@@ -39,6 +93,7 @@ export const HeroTelemetryDisplay: React.FC = () => {
   );
   const [stopPipsInput, setStopPipsInput] = useState<string>('25');
   const [targetRInput, setTargetRInput] = useState<string>('2');
+  const { fxInfo, fxLoading } = usePublicFxRates();
 
   const spec: InstrumentSpec =
     INSTRUMENT_SPECS[selectedSymbol] ?? INSTRUMENT_SPECS.EURUSD;
@@ -50,17 +105,25 @@ export const HeroTelemetryDisplay: React.FC = () => {
 
   const calculation = useMemo(() => {
     const scale = getAccountContractScale(accountTier);
-    const pipValuePerLot =
-      getPipValuePerLot(spec.symbol, undefined, accountTier) ??
-      spec.defaultPipValuePerLotUSD * scale;
+    const pipValuePerLot = getPipValuePerLot(
+      spec.symbol,
+      undefined,
+      accountTier,
+      undefined,
+      'USD',
+      fxInfo?.rates ?? null
+    );
     const riskAmount = round2(parsedBalance * (parsedRisk / 100));
     const rawLots =
-      parsedStopPips > 0 && pipValuePerLot > 0
+      pipValuePerLot !== null && parsedStopPips > 0 && pipValuePerLot > 0
         ? riskAmount / (parsedStopPips * pipValuePerLot)
-        : 0;
-    const lots = Math.max(0, Math.floor(rawLots * 100) / 100);
-    const actualRisk = round2(lots * parsedStopPips * pipValuePerLot);
-    const targetReward = round2(actualRisk * parsedTargetR);
+        : null;
+    const lots = rawLots !== null ? Math.max(0, Math.floor(rawLots * 100) / 100) : null;
+    const actualRisk =
+      lots !== null && pipValuePerLot !== null
+        ? round2(lots * parsedStopPips * pipValuePerLot)
+        : null;
+    const targetReward = actualRisk !== null ? round2(actualRisk * parsedTargetR) : null;
     const contractUnits = Math.round(spec.contractSize * scale);
     const dailyLossBudget = round2(
       parsedBalance * (DEFAULT_RISK_POLICY.maxDailyLossPercent / 100)
@@ -79,7 +142,7 @@ export const HeroTelemetryDisplay: React.FC = () => {
       dailyLossBudget,
       withinPolicy,
     };
-  }, [spec, accountTier, parsedBalance, parsedRisk, parsedStopPips, parsedTargetR]);
+  }, [spec, accountTier, parsedBalance, parsedRisk, parsedStopPips, parsedTargetR, fxInfo?.rates]);
 
   const riskShareWidth = Math.min(
     100,
@@ -233,7 +296,11 @@ export const HeroTelemetryDisplay: React.FC = () => {
             </div>
             <div className="mt-0.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-xl sm:text-[22px] font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
-                {calculation.lots.toFixed(2)} {accountTier === 'cent' ? 'micro lots' : 'lots'}
+                {calculation.lots !== null
+                  ? `${calculation.lots.toFixed(2)} ${accountTier === 'cent' ? 'micro lots' : 'lots'}`
+                  : fxLoading
+                  ? 'Fetching FX...'
+                  : 'Live FX Needed'}
               </span>
               <span
                 className={`text-xs font-mono tabular-nums font-semibold ${
@@ -255,7 +322,7 @@ export const HeroTelemetryDisplay: React.FC = () => {
                 Risk (-1R)
               </div>
               <div className="text-xs font-semibold text-red-600 dark:text-red-400">
-                -${calculation.actualRisk.toFixed(2)}
+                {calculation.actualRisk !== null ? `-$${calculation.actualRisk.toFixed(2)}` : '—'}
               </div>
             </div>
             <div className="h-6 w-px bg-zinc-200 dark:bg-zinc-800" />
@@ -264,7 +331,7 @@ export const HeroTelemetryDisplay: React.FC = () => {
                 Target (+{parsedTargetR}R)
               </div>
               <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                +${calculation.targetReward.toFixed(2)}
+                {calculation.targetReward !== null ? `+$${calculation.targetReward.toFixed(2)}` : '—'}
               </div>
             </div>
           </div>
@@ -272,10 +339,16 @@ export const HeroTelemetryDisplay: React.FC = () => {
 
         {/* Geometric Risk-to-Reward Allocation Bar */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
-            <span>Stop Loss (-1.0R · -${calculation.actualRisk.toFixed(2)})</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+            <span>
+              Stop Loss (-1.0R
+              {calculation.actualRisk !== null ? ` · -$${calculation.actualRisk.toFixed(2)}` : ''})
+            </span>
             <span>Entry (0.0R)</span>
-            <span>Take Profit (+{parsedTargetR.toFixed(1)}R · +${calculation.targetReward.toFixed(2)})</span>
+            <span>
+              Take Profit (+{parsedTargetR.toFixed(1)}R
+              {calculation.targetReward !== null ? ` · +$${calculation.targetReward.toFixed(2)}` : ''})
+            </span>
           </div>
           <div className="h-2.5 w-full rounded-sm overflow-hidden flex border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 dark:bg-[#0B0D10]">
             <div
@@ -292,14 +365,18 @@ export const HeroTelemetryDisplay: React.FC = () => {
       </div>
 
       {/* Hairline Separated Contract Specs */}
-      <div className="grid grid-cols-3 border-t border-zinc-200/80 dark:border-zinc-800 divide-x divide-zinc-200/80 dark:divide-zinc-800 bg-[#F8F9FB]/70 dark:bg-[#0B0D10]/70">
+      <div className="grid grid-cols-1 sm:grid-cols-3 border-t border-zinc-200/80 dark:border-zinc-800 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/80 dark:divide-zinc-800 bg-[#F8F9FB]/70 dark:bg-[#0B0D10]/70">
         <div className="px-3.5 sm:px-4 py-2.5">
           <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             Pip Size / Value
           </div>
           <div className="mt-0.5 text-xs font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-            {spec.pipSize} <span className="text-zinc-400">·</span> $
-            {calculation.pipValuePerLot.toFixed(2)}/pip
+            {spec.pipSize} <span className="text-zinc-400">·</span>{' '}
+            {calculation.pipValuePerLot !== null
+              ? `$${calculation.pipValuePerLot.toFixed(2)}/pip`
+              : fxLoading
+              ? 'Loading FX...'
+              : 'Live FX N/A'}
           </div>
         </div>
         <div className="px-3.5 sm:px-4 py-2.5">
@@ -340,6 +417,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
   const [workbenchCapital, setWorkbenchCapital] = useState<number>(1000);
   const [workbenchStopPips, setWorkbenchStopPips] = useState<number>(25);
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const { fxInfo, fxLoading } = usePublicFxRates();
 
   // Interactive Guardrail Evaluator inputs
   const [checkRiskPct, setCheckRiskPct] = useState<number>(
@@ -462,14 +540,14 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           <div
             role="tablist"
             aria-label="Platform tools preview"
-            className="inline-grid grid-cols-3 gap-1 p-1 rounded-xl bg-zinc-200/70 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 self-start lg:self-auto"
+            className="grid grid-cols-1 sm:inline-grid sm:grid-cols-3 w-full sm:w-auto gap-1 p-1 rounded-xl bg-zinc-200/70 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 self-start lg:self-auto"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'ledger'}
               onClick={() => setActiveTab('ledger')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                 activeTab === 'ledger'
                   ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.07)]'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -482,7 +560,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               role="tab"
               aria-selected={activeTab === 'guardrails'}
               onClick={() => setActiveTab('guardrails')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                 activeTab === 'guardrails'
                   ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.07)]'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -495,7 +573,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               role="tab"
               aria-selected={activeTab === 'evaluation'}
               onClick={() => setActiveTab('evaluation')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                 activeTab === 'evaluation'
                   ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-[0_1px_2px_rgba(0,0,0,0.07)]'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -511,7 +589,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           {activeTab === 'ledger' && (
             <div>
               {/* Interactive Matrix Toolbar */}
-              <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-4">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="inline-flex items-center gap-1 rounded-lg bg-zinc-200/70 dark:bg-[#13161B] p-0.5 border border-zinc-200 dark:border-zinc-800">
                     <button
@@ -615,13 +693,18 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-xs">
                     {instrumentList.map((item) => {
-                      const pipValue =
-                        getPipValuePerLot(item.symbol, undefined, accountTier) ??
-                        item.defaultPipValuePerLotUSD * scale;
+                      const pipValue = getPipValuePerLot(
+                        item.symbol,
+                        undefined,
+                        accountTier,
+                        undefined,
+                        'USD',
+                        fxInfo?.rates ?? null
+                      );
                       const calcLots =
-                        workbenchStopPips > 0 && pipValue > 0
+                        pipValue !== null && workbenchStopPips > 0 && pipValue > 0
                           ? riskBudgetUsd / (workbenchStopPips * pipValue)
-                          : 0;
+                          : null;
                       const unitsPerLot = Math.round(item.contractSize * scale);
                       return (
                         <tr
@@ -646,10 +729,14 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                             {unitsPerLot.toLocaleString()}
                           </td>
                           <td className="py-3 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
-                            ${pipValue.toFixed(2)}/pip
+                            {pipValue !== null ? `$${pipValue.toFixed(2)}/pip` : fxLoading ? '...' : '—'}
                           </td>
                           <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
-                            {calcLots.toFixed(2)} {accountTier === 'cent' ? 'micro' : 'lots'}
+                            {calcLots !== null
+                              ? `${calcLots.toFixed(2)} ${accountTier === 'cent' ? 'micro' : 'lots'}`
+                              : fxLoading
+                              ? '...'
+                              : '—'}
                           </td>
                           <td className="py-3 px-5 text-right font-mono tabular-nums font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">
                             ${riskBudgetUsd.toFixed(2)}
@@ -664,7 +751,11 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               {/* Bottom Summary Strip */}
               <div className="px-5 py-3 border-t border-zinc-200/80 dark:border-zinc-800 bg-[#F8F9FB] dark:bg-[#0B0D10] flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                 <span>
-                  Contract scaling, pip values, and R-multiples calculate live from real instrument specifications inside your journal.
+                  {fxInfo
+                    ? `Live FX conversion via ${fxInfo.provider} (${fxInfo.asOfDate}).`
+                    : fxLoading
+                    ? 'Fetching live FX conversion rates for non-USD pairs...'
+                    : 'Contract scaling and live USD-quoted pip math active; non-USD crosses require live FX connectivity.'}
                 </span>
                 <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
                   {instrumentList.length} Instruments · {DEFAULT_RISK_POLICY.maxRiskPerTradePercent.toFixed(1)}% Risk = ${riskBudgetUsd.toFixed(2)} @ {workbenchStopPips} pips
@@ -780,7 +871,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 gap-4 text-xs">
+                  <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
                       <label
                         htmlFor="check-loss-streak"
@@ -914,7 +1005,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Asymmetric Row 1: Wide (7) + Narrow (5) */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
               <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                 01
@@ -927,7 +1018,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 gap-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 gap-3.5 sm:gap-4 text-xs">
               <div>
                 <div className="font-mono tabular-nums font-bold text-zinc-900 dark:text-zinc-100">
                   {(100000 * ACCOUNT_TYPE_SPECS.standard.contractScale).toLocaleString()} / lot
@@ -955,7 +1046,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
               <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                 02
@@ -974,7 +1065,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
           </div>
 
           {/* Asymmetric Row 2: Narrow (5) + Wide (7) */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-5 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
               <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                 03
@@ -992,7 +1083,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2.5">
               <div className="font-mono tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                 04
@@ -1005,7 +1096,7 @@ export const LandingWorkbenchAndProof: React.FC<WorkbenchProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 gap-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 gap-3.5 sm:gap-4 text-xs">
               <div>
                 <div className="font-semibold text-zinc-900 dark:text-zinc-100">Quick P&amp;L Log</div>
                 <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">Direct dashboard entry</div>

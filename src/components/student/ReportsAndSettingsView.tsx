@@ -259,7 +259,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
           </p>
         </div>
 
-        <div className="inline-flex h-10 items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
+        <div className="grid grid-cols-2 sm:inline-flex h-10 items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setTab('reports')}
@@ -315,7 +315,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
           )}
 
           {/* Offline Journal Backup Card */}
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -398,7 +398,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
           </div>
 
           {/* Personal Performance Report Card */}
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -424,8 +424,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 pt-4 border-t border-zinc-200 dark:border-zinc-800 text-xs">
-              <div className="py-3 sm:pr-5 space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3.5 lg:gap-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 pt-4 border-t border-zinc-200 dark:border-zinc-800 text-xs">
+              <div className="lg:py-1 lg:pr-5 space-y-1 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Last 30 Days Net P/L</div>
                 <div
                   className={`text-base font-mono font-bold tabular-nums ${
@@ -438,7 +438,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                   Prior 30d: {formatCurrency(metrics.periodComparison.prior30d.netPnl, currency)}
                 </div>
               </div>
-              <div className="py-3 sm:px-5 space-y-1">
+              <div className="lg:py-1 lg:px-5 space-y-1 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">This Month Win Rate</div>
                 <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                   {metrics.periodComparison.thisMonth.winRate}%
@@ -447,7 +447,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                   Last Month: {metrics.periodComparison.lastMonth.winRate}%
                 </div>
               </div>
-              <div className="py-3 sm:pr-5 lg:px-5 space-y-1">
+              <div className="lg:py-1 lg:px-5 space-y-1 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Max / Current Drawdown</div>
                 <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                   {metrics.maxDrawdownPercent}% / {metrics.currentDrawdownPercent}%
@@ -456,7 +456,7 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
                   Compliance: {metrics.riskComplianceRate}%
                 </div>
               </div>
-              <div className="py-3 sm:pl-5 space-y-1">
+              <div className="lg:py-1 lg:pl-5 space-y-1 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Overall 5-Pillar Score</div>
                 <div className="text-base font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                   {metrics.scores.overall.toFixed(0)} / 100

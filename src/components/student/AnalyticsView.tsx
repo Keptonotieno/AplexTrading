@@ -429,7 +429,7 @@ export const AnalyticsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
+        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto shrink-0">
           {([
             ['performance', 'Analytics'],
             ['accounts', 'Accounts & Capital'],
@@ -440,7 +440,7 @@ export const AnalyticsView: React.FC = () => {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`h-7 px-3.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-8 sm:h-7 px-2.5 sm:px-3.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-center ${
                 tab === id
                   ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -481,12 +481,12 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           {/* Historical Performance Comparisons */}
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Historical Performance Comparison
               </h2>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 shrink-0">
+              <div className="grid grid-cols-1 sm:inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto shrink-0">
                 <button
                   type="button"
                   onClick={() => setComparisonMode('30d')}
@@ -512,7 +512,7 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-zinc-200 dark:border-zinc-800 divide-y sm:divide-y-0 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 border-t border-zinc-200 dark:border-zinc-800 text-xs">
               {(() => {
                 const [cur, prev] = activePeriodPair;
                 const wrDelta = Number((cur.winRate - prev.winRate).toFixed(1));
@@ -583,7 +583,7 @@ export const AnalyticsView: React.FC = () => {
                 return items.map((item) => (
                   <div
                     key={item.label}
-                    className="py-3.5 sm:px-4 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5"
+                    className="py-3.5 sm:px-2 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-zinc-500 dark:text-zinc-400">{item.label}</span>
@@ -1356,8 +1356,8 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-zinc-200 dark:border-zinc-800 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 text-xs">
-              <div className="py-3 sm:pr-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 sm:gap-0 py-3 sm:py-0 border-y border-zinc-200 dark:border-zinc-800 sm:divide-x divide-zinc-200 dark:divide-zinc-800 text-xs">
+              <div className="sm:py-3 sm:pr-4 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Monthly Net P/L</div>
                 <div
                   className={`font-mono tabular-nums font-bold mt-1 ${
@@ -1367,13 +1367,13 @@ export const AnalyticsView: React.FC = () => {
                   {formatCurrency(calendarGrid.monthNetPnl, currency)}
                 </div>
               </div>
-              <div className="py-3 sm:px-4">
+              <div className="sm:py-3 sm:px-4 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Active Trading Days</div>
                 <div className="font-mono tabular-nums font-bold text-zinc-900 dark:text-zinc-100 mt-1">
                   {calendarGrid.tradingDaysCount}
                 </div>
               </div>
-              <div className="py-3 sm:px-4">
+              <div className="sm:py-3 sm:px-4 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Best Session Day</div>
                 <div className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                   {calendarGrid.bestDay
@@ -1381,7 +1381,7 @@ export const AnalyticsView: React.FC = () => {
                     : '—'}
                 </div>
               </div>
-              <div className="py-3 sm:pl-4">
+              <div className="sm:py-3 sm:pl-4 min-w-0">
                 <div className="text-zinc-500 dark:text-zinc-400">Weakest Session Day</div>
                 <div className="font-mono tabular-nums font-bold text-red-600 dark:text-red-400 mt-1">
                   {calendarGrid.worstDay
@@ -1391,18 +1391,21 @@ export const AnalyticsView: React.FC = () => {
               </div>
             </div>
 
+            <div className="sm:hidden text-[11px] text-zinc-400 dark:text-zinc-500">
+              Swipe horizontally to view full Mon–Sun week →
+            </div>
             <div className="overflow-x-auto pb-1">
-              <div className="min-w-[640px] space-y-2">
-                <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-zinc-500 pt-1">
+              <div className="min-w-[540px] sm:min-w-[640px] space-y-2">
+                <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-medium text-zinc-500 pt-1">
                   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
                     <div key={d}>{d}</div>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-7 gap-2">
+                <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
                   {calendarGrid.cells.map((cell, idx) => {
                     if (!cell.iso) {
-                      return <div key={`empty-${idx}`} className="h-20 rounded-lg bg-zinc-50/40 dark:bg-[#0B0D10]/30" />;
+                      return <div key={`empty-${idx}`} className="h-16 sm:h-20 rounded-lg bg-zinc-50/40 dark:bg-[#0B0D10]/30" />;
                     }
                     const info = dayTradeMap.get(cell.iso);
                     const isSelected = selectedCalendarDate === cell.iso;
@@ -1412,7 +1415,7 @@ export const AnalyticsView: React.FC = () => {
                         key={cell.iso}
                         type="button"
                         onClick={() => setSelectedCalendarDate(cell.iso!)}
-                        className={`h-20 p-2.5 rounded-lg border text-left flex flex-col justify-between transition-colors ${
+                        className={`h-16 sm:h-20 p-1.5 sm:p-2.5 rounded-lg border text-left flex flex-col justify-between transition-colors ${
                           isSelected
                             ? 'ring-2 ring-blue-500 border-blue-500'
                             : info && info.pnl > 0
@@ -1508,7 +1511,7 @@ export const AnalyticsView: React.FC = () => {
       {tab === 'ai' && (
         <div className="space-y-6">
           {/* Manual Record Reader & Setup Prediction Baseline */}
-          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -1522,14 +1525,14 @@ export const AnalyticsView: React.FC = () => {
                 type="button"
                 onClick={handleRunAiPatternAnalysis}
                 disabled={aiLoading}
-                className="h-10 inline-flex items-center justify-center px-4 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors text-center shrink-0"
               >
                 {aiLoading ? 'Running AI Pattern & Prediction Audit...' : 'Run Deep AI Pattern & Prediction'}
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 text-xs">
-              <div className="py-3.5 sm:pr-5 space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 lg:gap-0 py-3.5 lg:py-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800 text-xs">
+              <div className="lg:py-3.5 lg:pr-5 space-y-1 min-w-0">
                 <div className="text-zinc-500">Model Readiness</div>
                 <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                   {manualInsights.readinessLabel}
@@ -1538,7 +1541,7 @@ export const AnalyticsView: React.FC = () => {
                   {manualInsights.closedTradesAnalyzed} closed · {manualInsights.totalNonDraftTrades} logged
                 </div>
               </div>
-              <div className="py-3.5 sm:px-5 space-y-1">
+              <div className="lg:py-3.5 lg:px-5 space-y-1 min-w-0">
                 <div className="text-zinc-500">Projected Disciplined Hit Rate</div>
                 <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                   {manualInsights.predictedNextWinRate !== null
@@ -1552,7 +1555,7 @@ export const AnalyticsView: React.FC = () => {
                     : '—'}
                 </div>
               </div>
-              <div className="py-3.5 sm:px-5 space-y-1">
+              <div className="lg:py-3.5 lg:px-5 space-y-1 min-w-0">
                 <div className="text-zinc-500">Manual Record Quality</div>
                 <div className="text-lg font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                   {manualInsights.documentationRate}%
@@ -1561,7 +1564,7 @@ export const AnalyticsView: React.FC = () => {
                   Plan Adherence: {manualInsights.planAdherenceRate}%
                 </div>
               </div>
-              <div className="py-3.5 sm:pl-5 space-y-1">
+              <div className="lg:py-3.5 lg:pl-5 space-y-1 min-w-0">
                 <div className="text-zinc-500">Top Setup Profile</div>
                 <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                   {manualInsights.topSetup

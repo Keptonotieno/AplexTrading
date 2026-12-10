@@ -665,6 +665,8 @@ export async function saveTradeRecord(params: {
     lessonsLearned?: string;
     planFollowed: boolean;
   };
+  fxRates?: Partial<Record<string, number>> | null;
+  quoteToAccountRateOverride?: number;
   riskRewardRatio?: number;
 }): Promise<{ tradeId: string; violationsTriggered: string[] }> {
   const { existingTrade, userId, account, riskPolicy, allUserTrades, form, riskRewardRatio } = params;
@@ -685,7 +687,16 @@ export async function saveTradeRecord(params: {
     grossPnlOverride: form.grossPnlOverride,
     accountType: account.accountType,
     customContractScale: account.customContractScale,
+    accountCurrency: account.currency,
+    fxRates: params.fxRates,
+    quoteToAccountRateOverride: params.quoteToAccountRateOverride,
   });
+
+  if (form.status === 'closed' && realized.conversionUnavailable) {
+    throw new Error(
+      `Live FX conversion rate for ${form.instrument} into ${account.currency} is unavailable. Enter a custom conversion rate or Gross P/L Override.`
+    );
+  }
 
   interface TriggeredViolation {
     ruleMsg: string;

@@ -171,7 +171,6 @@ export const RiskManagementView: React.FC = () => {
         customContractScale: activeAccount?.customContractScale,
         fxRates: fxData?.rates || null,
         quoteToAccountRateOverride: parsedCustomRate,
-        requireLiveConversion: true,
         leverage: activeLeverage,
         maxMarginUtilizationPercent: activeMaxMarginCap,
       }),
@@ -444,7 +443,7 @@ export const RiskManagementView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* Advanced Position Size, Pip Value & Leverage Calculator */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-5">
+        <div className="lg:col-span-7 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 space-y-5">
           {/* Header & Contract Info */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -532,7 +531,7 @@ export const RiskManagementView: React.FC = () => {
               )}
 
               {!isSameQuoteAsAccount && (
-                <div className="flex items-center gap-2 ml-auto">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto sm:ml-auto">
                   <label
                     htmlFor="custom-fx-rate"
                     className="text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
@@ -590,7 +589,7 @@ export const RiskManagementView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleApplySafeLeverageRisk}
-                  className="h-7 px-2.5 rounded bg-red-600 hover:bg-red-700 text-white font-medium whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[32px] py-1 px-2.5 rounded bg-red-600 hover:bg-red-700 text-white font-medium text-center leading-snug shrink-0 transition-colors"
                 >
                   Clamp Risk to {calc.maxLotSizeByLeverage.toFixed(2)} Lots
                 </button>
@@ -719,11 +718,11 @@ export const RiskManagementView: React.FC = () => {
               <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Leverage Limit
               </label>
-              <div className="flex gap-2">
+              <div className="flex gap-2 min-w-0">
                 <select
                   value={leverageSelect}
                   onChange={(e) => setLeverageSelect(e.target.value)}
-                  className="w-full h-10 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  className="w-full min-w-0 h-10 px-3 text-xs font-mono rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 >
                   {LEVERAGE_PRESETS.map((lev) => (
                     <option key={lev} value={String(lev)}>
@@ -740,7 +739,7 @@ export const RiskManagementView: React.FC = () => {
                     value={customLeverageInput}
                     onChange={(e) => setCustomLeverageInput(e.target.value)}
                     aria-label="Custom leverage ratio"
-                    className="w-24 h-10 px-2.5 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    className="w-20 sm:w-24 min-w-0 shrink-0 h-10 px-2.5 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   />
                 )}
               </div>
@@ -892,20 +891,20 @@ export const RiskManagementView: React.FC = () => {
                 {calc.incompleteReason}
               </p>
               {calc.pipValuePerStandardLot !== null && (
-                <div className="grid grid-cols-3 divide-x divide-zinc-200 dark:divide-zinc-800 pt-2 border-t border-zinc-100 dark:border-zinc-800/70">
-                  <div className="pr-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 pt-2 border-t border-zinc-100 dark:border-zinc-800/70">
+                  <div className="pb-2 sm:pb-0 sm:pr-3">
                     <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Std (1.00) Pip</div>
                     <div className="text-xs font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {formatPipMoney(calc.pipValuePerStandardLot, accountCurrency)}
                     </div>
                   </div>
-                  <div className="px-3">
+                  <div className="py-2 sm:py-0 sm:px-3">
                     <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Mini (0.10) Pip</div>
                     <div className="text-xs font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {formatPipMoney(calc.pipValuePerMiniLot, accountCurrency)}
                     </div>
                   </div>
-                  <div className="pl-3">
+                  <div className="pt-2 sm:pt-0 sm:pl-3">
                     <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Micro (0.01) Pip</div>
                     <div className="text-xs font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5">
                       {formatPipMoney(calc.pipValuePerMicroLot, accountCurrency)}

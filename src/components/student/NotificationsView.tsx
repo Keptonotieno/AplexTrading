@@ -110,7 +110,7 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
           items.map((n) => (
             <div
               key={n.id}
-              className={`p-5 flex flex-wrap items-start justify-between gap-4 ${
+              className={`p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4 ${
                 !n.read ? 'bg-blue-50/50 dark:bg-blue-500/[0.04]' : ''
               }`}
             >

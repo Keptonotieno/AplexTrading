@@ -20,7 +20,6 @@ export interface InstrumentSpec {
   priceDecimals: number;
   quoteCurrency: string;
   baseCurrency: string;
-  defaultPipValuePerLotUSD: number;
 }
 
 export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
@@ -33,7 +32,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'EUR',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 10,
   },
   GBPUSD: {
     symbol: 'GBPUSD',
@@ -44,7 +42,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'GBP',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 10,
   },
   AUDUSD: {
     symbol: 'AUDUSD',
@@ -55,7 +52,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'AUD',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 10,
   },
   NZDUSD: {
     symbol: 'NZDUSD',
@@ -66,7 +62,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'NZD',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 10,
   },
   USDJPY: {
     symbol: 'USDJPY',
@@ -77,7 +72,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 3,
     baseCurrency: 'USD',
     quoteCurrency: 'JPY',
-    defaultPipValuePerLotUSD: 6.67,
   },
   USDCAD: {
     symbol: 'USDCAD',
@@ -88,7 +82,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'USD',
     quoteCurrency: 'CAD',
-    defaultPipValuePerLotUSD: 7.35,
   },
   USDCHF: {
     symbol: 'USDCHF',
@@ -99,7 +92,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'USD',
     quoteCurrency: 'CHF',
-    defaultPipValuePerLotUSD: 11.2,
   },
   EURGBP: {
     symbol: 'EURGBP',
@@ -110,7 +102,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 5,
     baseCurrency: 'EUR',
     quoteCurrency: 'GBP',
-    defaultPipValuePerLotUSD: 12.7,
   },
   EURJPY: {
     symbol: 'EURJPY',
@@ -121,7 +112,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 3,
     baseCurrency: 'EUR',
     quoteCurrency: 'JPY',
-    defaultPipValuePerLotUSD: 6.67,
   },
   GBPJPY: {
     symbol: 'GBPJPY',
@@ -132,7 +122,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 3,
     baseCurrency: 'GBP',
     quoteCurrency: 'JPY',
-    defaultPipValuePerLotUSD: 6.67,
   },
   AUDJPY: {
     symbol: 'AUDJPY',
@@ -143,7 +132,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 3,
     baseCurrency: 'AUD',
     quoteCurrency: 'JPY',
-    defaultPipValuePerLotUSD: 6.67,
   },
   XAUUSD: {
     symbol: 'XAUUSD',
@@ -154,7 +142,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 2,
     baseCurrency: 'XAU',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 10,
   },
   XAGUSD: {
     symbol: 'XAGUSD',
@@ -165,7 +152,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 3,
     baseCurrency: 'XAG',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 50,
   },
   US30: {
     symbol: 'US30',
@@ -176,7 +162,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 1,
     baseCurrency: 'US30',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 1,
   },
   NAS100: {
     symbol: 'NAS100',
@@ -187,7 +172,6 @@ export const INSTRUMENT_SPECS: Record<string, InstrumentSpec> = {
     priceDecimals: 1,
     baseCurrency: 'NAS100',
     quoteCurrency: 'USD',
-    defaultPipValuePerLotUSD: 1,
   },
 };
 
@@ -354,7 +338,6 @@ export type ConversionRateSource =
   | 'pair_price'
   | 'live_fx'
   | 'manual_override'
-  | 'legacy_estimate'
   | 'unavailable';
 
 export interface ConversionRateResolution {
@@ -376,7 +359,6 @@ export function computeQuoteToAccountRate(params: {
   entryPrice?: number;
   fxRates?: Partial<Record<string, number>> | null;
   manualRateOverride?: number;
-  allowLegacyUsdEstimate?: boolean;
 }): ConversionRateResolution {
   const spec = getInstrumentSpec(params.instrument);
   const accountCurrency = (params.accountCurrency || 'USD').toUpperCase();
@@ -445,19 +427,6 @@ export function computeQuoteToAccountRate(params: {
     }
   }
 
-  if (params.allowLegacyUsdEstimate && accountCurrency === 'USD') {
-    const estimatedUsdPip = spec.defaultPipValuePerLotUSD;
-    const quotePip = spec.contractSize * spec.pipSize;
-    if (quotePip > 0 && estimatedUsdPip > 0) {
-      const impliedRate = estimatedUsdPip / quotePip;
-      return {
-        rate: impliedRate,
-        source: 'legacy_estimate',
-        label: `${quoteCurrency} → USD ≈ ${impliedRate.toFixed(6)}`,
-      };
-    }
-  }
-
   return {
     rate: null,
     source: 'unavailable',
@@ -484,7 +453,6 @@ export function getPipValuePerLot(
     entryPrice,
     fxRates,
     manualRateOverride,
-    allowLegacyUsdEstimate: accountCurrency.toUpperCase() === 'USD' && !fxRates && !manualRateOverride,
   });
 
   if (!conv.rate) return null;
@@ -508,7 +476,6 @@ export interface PositionCalculationInput {
   customContractScale?: number;
   fxRates?: Partial<Record<string, number>> | null;
   quoteToAccountRateOverride?: number;
-  requireLiveConversion?: boolean;
   leverage?: number;
   maxMarginUtilizationPercent?: number;
 }
@@ -599,7 +566,6 @@ export function calculatePositionSizing(input: PositionCalculationInput): Positi
     entryPrice: input.entryPrice > 0 ? input.entryPrice : undefined,
     fxRates: input.fxRates,
     manualRateOverride: input.quoteToAccountRateOverride,
-    allowLegacyUsdEstimate: !input.requireLiveConversion && !input.accountCurrency && !input.fxRates,
   });
 
   const rawPipValuePerLot = conv.rate ? spec.contractSize * spec.pipSize * contractScale * conv.rate : null;
@@ -813,33 +779,51 @@ export function calculateRealizedTradeMetrics(params: {
   grossPnlOverride?: number;
   accountType?: TradingAccount['accountType'];
   customContractScale?: number;
+  accountCurrency?: string;
+  fxRates?: Partial<Record<string, number>> | null;
+  quoteToAccountRateOverride?: number;
 }): {
   grossPnl: number | undefined;
   netPnl: number | undefined;
   rMultiple: number | undefined;
   plannedRiskAmount: number;
+  conversionUnavailable: boolean;
 } {
   const plannedRiskAmount = round2(params.accountBalanceAtEntry * (params.plannedRiskPercent / 100));
   const pipValue = getPipValuePerLot(
     params.instrument,
     params.entryPrice,
     params.accountType,
-    params.customContractScale
+    params.customContractScale,
+    params.accountCurrency || 'USD',
+    params.fxRates,
+    params.quoteToAccountRateOverride
   );
   const spec = getInstrumentSpec(params.instrument);
 
   let grossPnl = params.grossPnlOverride;
-  if (grossPnl === undefined && params.exitPrice && params.exitPrice > 0 && spec && pipValue) {
-    const priceDiff =
-      params.direction === 'BUY'
-        ? params.exitPrice - params.entryPrice
-        : params.entryPrice - params.exitPrice;
-    const pips = priceDiff / spec.pipSize;
-    grossPnl = round2(pips * pipValue * params.lotSize);
+  let conversionUnavailable = false;
+  if (grossPnl === undefined && params.exitPrice && params.exitPrice > 0 && spec) {
+    if (pipValue) {
+      const priceDiff =
+        params.direction === 'BUY'
+          ? params.exitPrice - params.entryPrice
+          : params.entryPrice - params.exitPrice;
+      const pips = priceDiff / spec.pipSize;
+      grossPnl = round2(pips * pipValue * params.lotSize);
+    } else {
+      conversionUnavailable = true;
+    }
   }
 
   if (grossPnl === undefined) {
-    return { grossPnl: undefined, netPnl: undefined, rMultiple: undefined, plannedRiskAmount };
+    return {
+      grossPnl: undefined,
+      netPnl: undefined,
+      rMultiple: undefined,
+      plannedRiskAmount,
+      conversionUnavailable,
+    };
   }
 
   const commission = params.commission ?? 0;
@@ -860,7 +844,7 @@ export function calculateRealizedTradeMetrics(params: {
     }
   }
 
-  return { grossPnl, netPnl, rMultiple, plannedRiskAmount };
+  return { grossPnl, netPnl, rMultiple, plannedRiskAmount, conversionUnavailable };
 }
 
 export interface PeriodSummary {

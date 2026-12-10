@@ -239,7 +239,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
   return (
     <section
       aria-labelledby="daily-summary-heading"
-      className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-6 space-y-6"
+      className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6"
     >
       {/* Card Header + Unboxed Summary Telemetry */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
@@ -381,7 +381,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
           )}
 
           <div>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <label
                 htmlFor="daily-summary-pnl"
                 className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
@@ -418,9 +418,9 @@ export const DailyTradingSummaryCard: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative">
+            <div className="flex items-center w-full h-10 rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 focus-within:bg-white dark:focus-within:bg-[#13161B] focus-within:border-blue-600 dark:focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-600/20 transition-colors overflow-hidden">
               <span
-                className={`absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold ${
+                className={`shrink-0 pl-3 pr-2 text-xs font-mono font-semibold whitespace-nowrap ${
                   outcomeSign === 'loss'
                     ? 'text-red-600 dark:text-red-400'
                     : 'text-emerald-600 dark:text-emerald-400'
@@ -437,7 +437,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
                 value={pnlInput}
                 onChange={(e) => handlePnlChange(e.target.value)}
                 placeholder="0.00"
-                className={`${fieldClass} pl-16 font-mono tabular-nums`}
+                className="flex-1 min-w-0 h-full pr-3 bg-transparent text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
               />
             </div>
           </div>
@@ -484,7 +484,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
           <div className="space-y-4">
             {/* Search & Outcome Filter Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="relative flex-1 min-w-[180px]">
+              <div className="relative flex-1 min-w-[140px] w-full sm:w-auto">
                 <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
@@ -499,7 +499,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
               <div
                 role="group"
                 aria-label="Filter daily summaries by outcome"
-                className="h-9 flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 rounded-lg shrink-0"
+                className="h-9 w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 rounded-lg shrink-0"
               >
                 {(['all', 'profit', 'loss'] as const).map((tab) => (
                   <button
