@@ -11,7 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useMentorship } from '../../context/MentorshipContext';
-import { formatFirestoreDate } from '../../lib/firestore-helpers';
+import { formatFirestoreDate, toIsoString } from '../../lib/firestore-helpers';
 import {
   computeChallengeProgress,
   computeManualRecordInsights,
@@ -107,7 +107,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
   const latestFeedback = useMemo(() => {
     if (tradeReviews.length > 0) {
       const sorted = [...tradeReviews].sort((a, b) =>
-        String(b.createdAt).localeCompare(String(a.createdAt))
+        toIsoString(b.createdAt).localeCompare(toIsoString(a.createdAt))
       );
       const rev = sorted[0];
       return {

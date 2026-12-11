@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { auth } from '../../lib/firebase';
-import { formatFirestoreDate } from '../../lib/firestore-helpers';
+import { formatFirestoreDate, toIsoString } from '../../lib/firestore-helpers';
 import { formatCurrency } from '../../lib/forexCalculations';
 import {
   deleteTradeScreenshot,
@@ -139,7 +139,7 @@ export const TradeAnalysisView: React.FC<Props> = ({ onNavigate }) => {
 
   const sortedScreenshots = useMemo(() => {
     return [...screenshots].sort((a, b) =>
-      String(b.createdAt).localeCompare(String(a.createdAt))
+      toIsoString(b.createdAt).localeCompare(toIsoString(a.createdAt))
     );
   }, [screenshots]);
 

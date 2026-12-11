@@ -1464,7 +1464,7 @@ export const AdminRiskAndPsychView: React.FC = () => {
                 className="w-full h-10 px-3 font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="block font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Max Consecutive Losses
               </label>

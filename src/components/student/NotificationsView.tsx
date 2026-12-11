@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
-import { formatFirestoreDate } from '../../lib/firestore-helpers';
+import { formatFirestoreDate, toIsoString } from '../../lib/firestore-helpers';
 import { markNotificationRead } from '../../services/mentorshipService';
 import type { StudentTab } from '../AppShell';
 
@@ -16,7 +16,7 @@ export const NotificationsView: React.FC<{ onNavigate: (tab: StudentTab) => void
 
   const items = useMemo(() => {
     const sorted = [...notifications].sort((a, b) =>
-      String(b.createdAt).localeCompare(String(a.createdAt))
+      toIsoString(b.createdAt).localeCompare(toIsoString(a.createdAt))
     );
     return filter === 'unread' ? sorted.filter((n) => !n.read) : sorted;
   }, [notifications, filter]);

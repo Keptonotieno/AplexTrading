@@ -141,7 +141,13 @@ export const AdminActivityView: React.FC = () => {
 
   const exportCsv = () => {
     const header = ['Timestamp', 'User', 'Email', 'Category', 'Action', 'Details', 'ReferenceId'];
-    const escapeCell = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const escapeCell = (val: unknown) => {
+      let s = val === undefined || val === null ? '' : String(val);
+      if (s && /^[\s\u0000-\u001F]*[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s.trim())) {
+        s = `'${s}`;
+      }
+      return `"${s.replace(/"/g, '""')}"`;
+    };
     const rows = filteredActivities.map((item) =>
       [
         item.timestamp,
@@ -155,14 +161,17 @@ export const AdminActivityView: React.FC = () => {
         .map(escapeCell)
         .join(',')
     );
-    const csv = [header.join(','), ...rows].join('\n');
+    const csv = `\uFEFF${[header.join(','), ...rows].join('\n')}`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `all-user-activities-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
   };
 
   return (
