@@ -38,6 +38,7 @@ import {
   updateTradingAccount,
 } from '../../services/mentorshipService';
 import type { TradingAccount } from '../../types/domain';
+import { CumulativeEquityChart } from './CumulativeEquityChart';
 import { PlaybookReadinessTab } from './PlaybookReadinessTab';
 import { QuantLabTab } from './QuantLabTab';
 
@@ -662,82 +663,41 @@ export const AnalyticsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Equity Curve & Drawdown Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
-                Equity Curve Progression
-              </h2>
-              <div className="h-60">
-                {metrics.equitySeries.length > 1 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={metrics.equitySeries}>
-                      <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="date"
-                        tick={{ fontSize: 10, fill: tickColor }}
-                        tickFormatter={(d) => formatFirestoreDate(d).replace(/, \d{4}$/, '')}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 10, fill: tickColor }}
-                        tickFormatter={(v) =>
-                          formatPlainCurrency(Number(v), currency).replace(/\.00$/, '')
-                        }
-                        axisLine={false}
-                        tickLine={false}
-                        width={60}
-                      />
-                      <Tooltip
-                        contentStyle={tooltipStyle}
-                        formatter={(v: unknown) => [formatPlainCurrency(Number(v), currency), 'Equity']}
-                        labelFormatter={(l) => formatFirestoreDate(l)}
-                      />
-                      <Area type="monotone" dataKey="equity" stroke="#2563EB" fill="#2563EB" fillOpacity={0.14} strokeWidth={2} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-                    Record closed trades to generate equity curve data.
-                  </div>
-                )}
-              </div>
-            </div>
+          {/* Interactive Cumulative Equity Curve & Drawdown Depth */}
+          <CumulativeEquityChart currency={currency} />
 
-            <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
-                Drawdown Depth (%)
-              </h2>
-              <div className="h-60">
-                {metrics.equitySeries.length > 1 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={metrics.equitySeries}>
-                      <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="date"
-                        tick={{ fontSize: 10, fill: tickColor }}
-                        tickFormatter={(d) => formatFirestoreDate(d).replace(/, \d{4}$/, '')}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 10, fill: tickColor }}
-                        tickFormatter={(v) => `${v}%`}
-                        axisLine={false}
-                        tickLine={false}
-                        width={42}
-                      />
-                      <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [`${v}%`, 'Drawdown']} />
-                      <Area type="monotone" dataKey="drawdownPercent" stroke="#EF4444" fill="#EF4444" fillOpacity={0.14} strokeWidth={2} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-                    Drawdown chart populates once closed trades exist.
-                  </div>
-                )}
-              </div>
+          <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
+              Drawdown Depth (%)
+            </h2>
+            <div className="h-52">
+              {metrics.equitySeries.length > 1 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={metrics.equitySeries}>
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 10, fill: tickColor }}
+                      tickFormatter={(d) => formatFirestoreDate(d).replace(/, \d{4}$/, '')}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: tickColor }}
+                      tickFormatter={(v) => `${v}%`}
+                      axisLine={false}
+                      tickLine={false}
+                      width={42}
+                    />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [`${v}%`, 'Drawdown']} />
+                    <Area type="monotone" dataKey="drawdownPercent" stroke="#EF4444" fill="#EF4444" fillOpacity={0.14} strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-full flex items-center justify-center text-xs text-zinc-500">
+                  Drawdown chart populates once closed trades exist.
+                </div>
+              )}
             </div>
           </div>
 

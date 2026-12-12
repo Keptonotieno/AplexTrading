@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import {
   Area,
@@ -29,7 +29,7 @@ export const QuantLabTab: React.FC<QuantLabTabProps> = ({
   currency,
   startingBalance,
 }) => {
-  const { riskPolicy, theme } = useMentorship();
+  const { activeAccountId, riskPolicy, theme } = useMentorship();
 
   // Derive realistic seed parameters from actual closed trades in scope
   const historicalBaseline = useMemo(() => {
@@ -84,6 +84,15 @@ export const QuantLabTab: React.FC<QuantLabTabProps> = ({
   );
   const [whatIfTpR, setWhatIfTpR] = useState<string>('');
   const [excludeViolations, setExcludeViolations] = useState<boolean>(true);
+
+  useEffect(() => {
+    setWinRateInput(historicalBaseline.winRate);
+    setAvgWinRInput(historicalBaseline.avgWinR);
+    setAvgLossRInput(historicalBaseline.avgLossR);
+    setRiskPctInput(riskPolicy.maxRiskPerTradePercent || 1);
+    setMaxDdInput(riskPolicy.maxDrawdownPercent || 10);
+    setWhatIfRiskCap(riskPolicy.maxRiskPerTradePercent || 1);
+  }, [activeAccountId]);
 
   const mcResult = useMemo(
     () =>
@@ -457,7 +466,7 @@ export const QuantLabTab: React.FC<QuantLabTabProps> = ({
               step="0.25"
               value={whatIfRiskCap}
               onChange={(e) => setWhatIfRiskCap(Number(e.target.value))}
-              className="w-full accent-blue-600"
+              className="w-full fm-slider"
             />
           </label>
 

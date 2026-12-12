@@ -117,16 +117,21 @@ export const BrokerCsvImportModal: React.FC<BrokerCsvImportModalProps> = ({
     });
   }, [grid, mapping, existingFingerprints]);
 
-  // Auto-select all valid non-duplicate rows whenever parsed rows or duplicate rule updates
+  const isRowBlocked = (r: (typeof previewRows)[number]) =>
+    !r.valid ||
+    (skipDuplicates && r.isDuplicate) ||
+    (importStatus === 'closed' && r.exitPrice === undefined && r.grossPnl === undefined);
+
+  // Auto-select all valid selectable rows whenever parsed rows, duplicate rule, or target status updates
   useEffect(() => {
     const next = new Set<number>();
     previewRows.forEach((r) => {
-      if (r.valid && !(skipDuplicates && r.isDuplicate)) {
+      if (!isRowBlocked(r)) {
         next.add(r.rowIndex);
       }
     });
     setSelectedRowIndices(next);
-  }, [previewRows, skipDuplicates]);
+  }, [previewRows, skipDuplicates, importStatus]);
 
   if (!open) return null;
 
@@ -152,7 +157,7 @@ export const BrokerCsvImportModal: React.FC<BrokerCsvImportModalProps> = ({
     handleLoadText(text, file.name);
   };
 
-  const selectableRows = previewRows.filter((r) => r.valid && !(skipDuplicates && r.isDuplicate));
+  const selectableRows = previewRows.filter((r) => !isRowBlocked(r));
   const selectedRows = selectableRows.filter((r) => selectedRowIndices.has(r.rowIndex));
 
   const toggleRow = (rowIndex: number) => {
@@ -624,7 +629,11 @@ export const BrokerCsvImportModal: React.FC<BrokerCsvImportModalProps> = ({
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
                     {previewRows.slice(0, 150).map((row) => {
-                      const blocked = !row.valid || (skipDuplicates && row.isDuplicate);
+                      const missingClosedData =
+                        importStatus === 'closed' &&
+                        row.exitPrice === undefined &&
+                        row.grossPnl === undefined;
+                      const blocked = isRowBlocked(row);
                       const checked = !blocked && selectedRowIndices.has(row.rowIndex);
                       return (
                         <tr
@@ -683,6 +692,10 @@ export const BrokerCsvImportModal: React.FC<BrokerCsvImportModalProps> = ({
                           <td className="py-2 px-2.5 text-[11px]">
                             {!row.valid ? (
                               <span className="text-red-600 dark:text-red-400">{row.reason}</span>
+                            ) : missingClosedData ? (
+                              <span className="text-amber-600 dark:text-amber-400">
+                                Needs Exit Price or Profit for Closed status
+                              </span>
                             ) : row.isDuplicate ? (
                               <span className="text-amber-600 dark:text-amber-400">
                                 Duplicate match

@@ -5,7 +5,7 @@ import { getSessionClockSnapshot } from '../../lib/advancedTradingTools';
 import { formatCurrency } from '../../lib/forexCalculations';
 
 export const SessionKillzoneStrip: React.FC = () => {
-  const { trades, activeAccount } = useMentorship();
+  const { trades, activeAccount, activeAccountId } = useMentorship();
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -13,7 +13,18 @@ export const SessionKillzoneStrip: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
-  const snapshot = useMemo(() => getSessionClockSnapshot(trades, now), [trades, now]);
+  const scopedTrades = useMemo(
+    () =>
+      activeAccountId === 'all'
+        ? trades
+        : trades.filter((t) => t.accountId === activeAccountId),
+    [trades, activeAccountId]
+  );
+
+  const snapshot = useMemo(
+    () => getSessionClockSnapshot(scopedTrades, now),
+    [scopedTrades, now]
+  );
   const currency = activeAccount?.currency || 'USD';
   const progressPct = Math.min(100, Math.max(0, (snapshot.utcHourDecimal / 24) * 100));
 
