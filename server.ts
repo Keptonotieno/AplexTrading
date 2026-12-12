@@ -434,7 +434,14 @@ async function startServer() {
     const stopLossPips = body.stopLossPips !== undefined ? Number(body.stopLossPips) : undefined;
     const takeProfit = body.takeProfit !== undefined ? Number(body.takeProfit) : undefined;
     const takeProfitPips = body.takeProfitPips !== undefined ? Number(body.takeProfitPips) : undefined;
-    const lotSizeOverride = body.lotSizeOverride !== undefined ? Number(body.lotSizeOverride) : undefined;
+    const rawLotOverride =
+      body.lotSizeOverride !== undefined && body.lotSizeOverride !== null && body.lotSizeOverride !== ''
+        ? Number(body.lotSizeOverride)
+        : undefined;
+    const lotSizeOverride =
+      rawLotOverride !== undefined && Number.isFinite(rawLotOverride) && rawLotOverride > 0
+        ? rawLotOverride
+        : undefined;
 
     const accountCurrency =
       typeof body.accountCurrency === 'string' && body.accountCurrency.trim()

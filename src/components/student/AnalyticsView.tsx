@@ -65,6 +65,7 @@ export const AnalyticsView: React.FC = () => {
     firebaseUser,
     studentProfile,
     tradingAccounts,
+    activeAccountId,
     activeAccount,
     transactions,
     trades,
@@ -128,21 +129,42 @@ export const AnalyticsView: React.FC = () => {
   const [aiReport, setAiReport] = useState<AiPatternReport | null>(null);
   const [aiMeta, setAiMeta] = useState<{ generatedAt: string; tradesAnalyzed: number } | null>(null);
 
+  const accountMap = useMemo(
+    () => new Map(tradingAccounts.map((a) => [a.id, a])),
+    [tradingAccounts]
+  );
+
+  const scopedTrades = useMemo(
+    () =>
+      activeAccountId === 'all'
+        ? trades
+        : trades.filter((t) => t.accountId === activeAccountId),
+    [trades, activeAccountId]
+  );
+
+  const scopedTransactions = useMemo(
+    () =>
+      activeAccountId === 'all'
+        ? transactions
+        : transactions.filter((tx) => tx.accountId === activeAccountId),
+    [transactions, activeAccountId]
+  );
+
   const manualInsights = useMemo(
     () =>
       computeManualRecordInsights({
-        trades,
+        trades: scopedTrades,
         assessments: psychologyAssessments,
         riskPolicy,
       }),
-    [trades, psychologyAssessments, riskPolicy]
+    [scopedTrades, psychologyAssessments, riskPolicy]
   );
 
   const currency = activeAccount?.currency || 'USD';
 
   const dayTradeMap = useMemo(() => {
     const map = new Map<string, { pnl: number; count: number; wins: number; items: typeof trades }>();
-    trades
+    scopedTrades
       .filter((t) => t.status !== 'draft')
       .forEach((t) => {
         const day = (t.closedAt || t.openedAt).slice(0, 10);
@@ -156,7 +178,7 @@ export const AnalyticsView: React.FC = () => {
         map.set(day, cur);
       });
     return map;
-  }, [trades]);
+  }, [scopedTrades]);
 
   const calendarGrid = useMemo(() => {
     const { year, month } = calendarMonth;
@@ -206,8 +228,8 @@ export const AnalyticsView: React.FC = () => {
   );
 
   const nonDraftCount = useMemo(
-    () => trades.filter((t) => t.status !== 'draft').length,
-    [trades]
+    () => scopedTrades.filter((t) => t.status !== 'draft').length,
+    [scopedTrades]
   );
 
   const handleRunAiPatternAnalysis = async () => {
@@ -232,7 +254,7 @@ export const AnalyticsView: React.FC = () => {
         },
         body: JSON.stringify({
           studentName: studentProfile?.fullName || firebaseUser?.displayName || 'Trader',
-          trades,
+          trades: scopedTrades,
           assessments: psychologyAssessments,
           violations: riskViolations,
           metrics,
@@ -1269,35 +1291,46 @@ export const AnalyticsView: React.FC = () => {
               </form>
 
               <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3 divide-y divide-zinc-100 dark:divide-zinc-800/60 max-h-56 overflow-y-auto">
-                {transactions.length === 0 ? (
+                {scopedTransactions.length === 0 ? (
                   <p className="text-xs text-zinc-500 py-2">No deposits or withdrawals recorded.</p>
                 ) : (
-                  transactions.map((tx) => (
-                    <div
-                      key={tx.id}
-                      className="flex items-center justify-between gap-3 text-xs py-2"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        {tx.type === 'deposit' ? (
-                          <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        ) : (
-                          <ArrowUpRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                        )}
-                        <span className="capitalize font-medium text-zinc-800 dark:text-zinc-200">{tx.type}</span>
-                        <span className="text-zinc-500 font-mono tabular-nums truncate">
-                          {formatFirestoreDate(tx.occurredAt)}
+                  scopedTransactions.map((tx) => {
+                    const txAcc = accountMap.get(tx.accountId);
+                    const txCurrency = txAcc?.currency || currency;
+                    return (
+                      <div
+                        key={tx.id}
+                        className="flex items-center justify-between gap-3 text-xs py-2"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          {tx.type === 'deposit' ? (
+                            <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          ) : (
+                            <ArrowUpRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                          )}
+                          <span className="capitalize font-medium text-zinc-800 dark:text-zinc-200 shrink-0">
+                            {tx.type}
+                          </span>
+                          {txAcc && (
+                            <span className="text-zinc-600 dark:text-zinc-300 truncate">
+                              {txAcc.name}
+                            </span>
+                          )}
+                          <span className="text-zinc-500 font-mono tabular-nums truncate">
+                            {formatFirestoreDate(tx.occurredAt)}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-mono font-semibold tabular-nums whitespace-nowrap shrink-0 ${
+                            tx.type === 'deposit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                          }`}
+                        >
+                          {tx.type === 'deposit' ? '+' : '-'}
+                          {formatPlainCurrency(tx.amount, txCurrency)}
                         </span>
                       </div>
-                      <span
-                        className={`font-mono font-semibold tabular-nums whitespace-nowrap shrink-0 ${
-                          tx.type === 'deposit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
-                        }`}
-                      >
-                        {tx.type === 'deposit' ? '+' : '-'}
-                        {formatPlainCurrency(tx.amount, currency)}
-                      </span>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>
@@ -1467,41 +1500,48 @@ export const AnalyticsView: React.FC = () => {
               </p>
             ) : (
               <div className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-xs">
-                {selectedDayTrades.map((t) => (
-                  <div key={t.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                        {t.instrument} {t.direction}
-                      </span>
-                      <span className="text-zinc-500 ml-2">
-                        {t.strategy} · {t.session}
-                        {t.timeframe ? ` · ${t.timeframe}` : ''}
-                        {t.setupGrade ? ` · Grade ${t.setupGrade}` : ''}
-                      </span>
-                      {t.mistakeTags && t.mistakeTags.length > 0 && (
-                        <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">
-                          Mistakes: {t.mistakeTags.join(', ')}
-                        </div>
-                      )}
+                {selectedDayTrades.map((t) => {
+                  const tradeAcc = accountMap.get(t.accountId);
+                  const tradeCurrency = tradeAcc?.currency || currency;
+                  return (
+                    <div key={t.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                          {t.instrument} {t.direction}
+                        </span>
+                        <span className="text-zinc-500 ml-2">
+                          {activeAccountId === 'all' && tradingAccounts.length > 1 && tradeAcc
+                            ? `${tradeAcc.name} · `
+                            : ''}
+                          {t.strategy} · {t.session}
+                          {t.timeframe ? ` · ${t.timeframe}` : ''}
+                          {t.setupGrade ? ` · Grade ${t.setupGrade}` : ''}
+                        </span>
+                        {t.mistakeTags && t.mistakeTags.length > 0 && (
+                          <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">
+                            Mistakes: {t.mistakeTags.join(', ')}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-4 font-mono">
+                        <span className="text-zinc-500">
+                          {t.rMultiple !== undefined ? `${t.rMultiple}R` : t.status}
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            t.netPnl === undefined
+                              ? 'text-zinc-400'
+                              : t.netPnl >= 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-red-600 dark:text-red-400'
+                          }`}
+                        >
+                          {t.netPnl !== undefined ? formatCurrency(t.netPnl, tradeCurrency) : 'Open'}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-4 font-mono">
-                      <span className="text-zinc-500">
-                        {t.rMultiple !== undefined ? `${t.rMultiple}R` : t.status}
-                      </span>
-                      <span
-                        className={`font-semibold ${
-                          t.netPnl === undefined
-                            ? 'text-zinc-400'
-                            : t.netPnl >= 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-red-600 dark:text-red-400'
-                        }`}
-                      >
-                        {t.netPnl !== undefined ? formatCurrency(t.netPnl, currency) : 'Open'}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

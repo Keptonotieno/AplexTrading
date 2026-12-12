@@ -107,6 +107,10 @@ export const AdminChallengesView: React.FC = () => {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
+    if (!title.trim()) {
+      setError('Enter a cycle title.');
+      return;
+    }
     const startParsed = new Date(`${startDate}T00:00:00Z`);
     if (!Number.isFinite(startParsed.getTime())) {
       setError('Enter a valid challenge start date.');
@@ -150,7 +154,7 @@ export const AdminChallengesView: React.FC = () => {
 
   const extendTo60Days = async (cyc: ChallengeCycle) => {
     if (!firebaseUser) return;
-    const startParsed = new Date(cyc.startDate);
+    const startParsed = new Date(`${cyc.startDate.slice(0, 10)}T00:00:00Z`);
     if (!Number.isFinite(startParsed.getTime())) {
       setError('Challenge cycle has an invalid start date.');
       return;
@@ -536,7 +540,11 @@ export const AdminChallengesView: React.FC = () => {
 export const AdminLearningCmsView: React.FC = () => {
   const { firebaseUser, learningMaterials, adminAllAssignments } = useMentorship();
 
-  const [editingMaterial, setEditingMaterial] = useState<LearningMaterial | null>(null);
+  const [editingMaterialId, setEditingMaterialId] = useState<string | null>(null);
+  const editingMaterial = useMemo(
+    () => (editingMaterialId ? learningMaterials.find((m) => m.id === editingMaterialId) ?? null : null),
+    [editingMaterialId, learningMaterials]
+  );
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [type, setType] = useState<LearningMaterial['type']>('lesson');
@@ -554,7 +562,7 @@ export const AdminLearningCmsView: React.FC = () => {
   const [cmsNotice, setCmsNotice] = useState<string | null>(null);
 
   const resetForm = () => {
-    setEditingMaterial(null);
+    setEditingMaterialId(null);
     setTitle('');
     setCategory('');
     setType('lesson');
@@ -568,7 +576,7 @@ export const AdminLearningCmsView: React.FC = () => {
   };
 
   const startEdit = (mat: LearningMaterial) => {
-    setEditingMaterial(mat);
+    setEditingMaterialId(mat.id);
     setTitle(mat.title);
     setCategory(mat.category);
     setType(mat.type);
@@ -676,6 +684,9 @@ export const AdminLearningCmsView: React.FC = () => {
         orderIndex: mat.orderIndex,
         actorId: firebaseUser.uid,
       });
+      if (editingMaterialId === mat.id) {
+        setPublished(!mat.published);
+      }
       setCmsNotice(
         `"${mat.title}" is now ${!mat.published ? 'published to students' : 'saved as draft'}.`
       );
@@ -688,7 +699,11 @@ export const AdminLearningCmsView: React.FC = () => {
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser || !title.trim() || !summary.trim()) return;
+    if (!firebaseUser) return;
+    if (!title.trim() || !category.trim() || !summary.trim()) {
+      setCmsError('Module title, category, and summary are required.');
+      return;
+    }
     const parsedDuration = duration === '' ? 20 : Math.round(Number(duration));
     if (!Number.isFinite(parsedDuration) || parsedDuration < 1 || parsedDuration > 600) {
       setCmsError('Duration must be between 1 and 600 minutes.');
@@ -1241,7 +1256,11 @@ export const AdminReportsView: React.FC = () => {
 
   const handleGenerateReport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser || !targetStudent || !targetMetrics || !recommendations.trim()) return;
+    if (!firebaseUser || !targetStudent || !targetMetrics) return;
+    if (!periodLabel.trim() || !recommendations.trim()) {
+      setReportError('Period label and mentor recommendations are required.');
+      return;
+    }
     setSaving(true);
     setReportError(null);
     setReportNotice(null);
@@ -1446,9 +1465,14 @@ export const AdminReportsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
+                        const stuAccounts = adminAllAccounts.filter((a) => a.userId === rep.studentId);
+                        const stuCurrency =
+                          stuAccounts.find((a) => a.isDefault)?.currency ||
+                          stuAccounts[0]?.currency ||
+                          'USD';
                         const stuMetrics = computePortfolioMetrics({
                           trades: adminAllTrades.filter((t) => t.userId === rep.studentId),
-                          accounts: adminAllAccounts.filter((a) => a.userId === rep.studentId),
+                          accounts: stuAccounts,
                           transactions: adminAllTransactions.filter((tx) => tx.userId === rep.studentId),
                           violations: adminAllViolations.filter((v) => v.userId === rep.studentId),
                           assessments: adminAllPsychology.filter((a) => a.userId === rep.studentId),
@@ -1457,6 +1481,7 @@ export const AdminReportsView: React.FC = () => {
                         exportPerformanceReportPdf({
                           studentName: rep.studentName,
                           periodLabel: rep.periodLabel,
+                          currency: stuCurrency,
                           metrics: stuMetrics,
                           review: rep,
                         });
@@ -1492,7 +1517,11 @@ export const AdminAnnouncementsView: React.FC = () => {
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser || !title.trim() || !body.trim()) return;
+    if (!firebaseUser) return;
+    if (!title.trim() || !body.trim()) {
+      setAnnounceError('Enter both an announcement headline and details.');
+      return;
+    }
     setSaving(true);
     setAnnounceError(null);
     setAnnounceNotice(null);

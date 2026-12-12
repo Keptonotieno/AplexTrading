@@ -379,7 +379,18 @@ export const AdminStudentsView: React.FC = () => {
     });
   }, [adminProfiles, statusFilter, search]);
 
+  const primaryCurrencyByUser = useMemo(() => {
+    const map = new Map<string, string>();
+    adminAllAccounts.forEach((acc) => {
+      if (acc.isDefault || !map.has(acc.userId)) {
+        map.set(acc.userId, acc.currency || 'USD');
+      }
+    });
+    return map;
+  }, [adminAllAccounts]);
+
   const selectedProfile = adminProfiles.find((p) => p.uid === selectedUid) || null;
+  const selectedPrimaryCurrency = selectedUid ? primaryCurrencyByUser.get(selectedUid) || 'USD' : 'USD';
   const selectedMetrics = useMemo(() => {
     if (!selectedUid) return null;
     return computePortfolioMetrics({
@@ -609,7 +620,7 @@ export const AdminStudentsView: React.FC = () => {
                             netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                           }`}
                         >
-                          {formatCurrency(netPnl)}
+                          {formatCurrency(netPnl, primaryCurrencyByUser.get(stu.uid) || 'USD')}
                         </span>
                       </div>
                     </button>
@@ -656,7 +667,7 @@ export const AdminStudentsView: React.FC = () => {
                               netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}
                           >
-                            {formatCurrency(netPnl)}
+                            {formatCurrency(netPnl, primaryCurrencyByUser.get(stu.uid) || 'USD')}
                           </td>
                           <td className="py-3 px-3 capitalize whitespace-nowrap">
                             <span
@@ -741,7 +752,7 @@ export const AdminStudentsView: React.FC = () => {
                   <div className="py-3 sm:pr-3">
                     <div className="text-zinc-500 dark:text-zinc-400">Account Balance</div>
                     <div className="text-sm font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100 mt-1">
-                      {formatPlainCurrency(selectedMetrics.currentAccountBalance)}
+                      {formatPlainCurrency(selectedMetrics.currentAccountBalance, selectedPrimaryCurrency)}
                     </div>
                   </div>
                   <div className="py-3 sm:pl-3">
@@ -905,7 +916,11 @@ export const AdminReviewsView: React.FC = () => {
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser || !activeTrade || !comment.trim()) return;
+    if (!firebaseUser || !activeTrade) return;
+    if (!comment.trim()) {
+      setReviewError('Please enter technical and execution feedback before publishing.');
+      return;
+    }
     setSaving(true);
     setReviewError(null);
     try {

@@ -1937,7 +1937,10 @@ export async function saveDailyTradingSummary(params: {
   if (!safePair) {
     throw new Error('Trading pair is required.');
   }
-  const safeNotes = truncateStr(notes.trim(), 2000) || '';
+  const safeNotes = truncateStr(notes.trim(), 2000);
+  if (!safeNotes) {
+    throw new Error('Trade notes are required.');
+  }
   const safeDate = summaryDate.trim().slice(0, 10);
   const safePnl = round2(pnl);
 

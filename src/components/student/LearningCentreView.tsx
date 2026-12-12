@@ -16,14 +16,20 @@ export const LearningCentreView: React.FC = () => {
     myAssignments,
   } = useMentorship();
 
-  const [selected, setSelected] = useState<LearningMaterial | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [responseText, setResponseText] = useState('');
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const activeMaterial = selected || learningMaterials[0] || null;
+  const activeMaterial = useMemo(
+    () =>
+      (selectedId ? learningMaterials.find((m) => m.id === selectedId) : undefined) ||
+      learningMaterials[0] ||
+      null,
+    [learningMaterials, selectedId]
+  );
   const completedIds = studentProfile?.completedLessonIds || [];
 
   const progressPercent = useMemo(() => {
@@ -66,6 +72,9 @@ export const LearningCentreView: React.FC = () => {
         setError('Please select an answer for every quiz question before submitting.');
         return;
       }
+    } else if (!responseText.trim()) {
+      setError('Please write your exercise analysis or response before submitting.');
+      return;
     }
 
     setSubmitting(true);
@@ -154,7 +163,7 @@ export const LearningCentreView: React.FC = () => {
                   key={mat.id}
                   type="button"
                   onClick={() => {
-                    setSelected(mat);
+                    setSelectedId(mat.id);
                     setNotice(null);
                     setError(null);
                     setQuizAnswers({});
