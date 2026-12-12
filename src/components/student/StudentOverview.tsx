@@ -171,10 +171,17 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
         </div>
       </section>
 
-      {/* 4-Column KPI Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1">
-          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Account Growth</div>
+      {/* 4-Column Interactive KPI Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-5 items-stretch">
+        <button
+          type="button"
+          onClick={() => onNavigate('analytics')}
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 hover:border-blue-500/50 dark:hover:border-blue-500/40 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
+        >
+          <div className="w-full flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span>Account Growth</span>
+            <span className="text-[11px] text-zinc-400">Analytics →</span>
+          </div>
           <div
             className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${
               metrics.accountGrowthPercent >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
@@ -186,35 +193,56 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
             {formatCurrency(metrics.netPnl, currency)}
           </div>
-        </div>
+        </button>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1">
-          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Win Rate</div>
+        <button
+          type="button"
+          onClick={() => onNavigate('journal')}
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 hover:border-blue-500/50 dark:hover:border-blue-500/40 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
+        >
+          <div className="w-full flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span>Win Rate</span>
+            <span className="text-[11px] text-zinc-400">Journal →</span>
+          </div>
           <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
             {metrics.winRate.toFixed(1)}%
           </div>
           <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
             {metrics.winningTrades} / {metrics.closedTradesCount} Trades
           </div>
-        </div>
+        </button>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1">
-          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Risk Compliance</div>
+        <button
+          type="button"
+          onClick={() => onNavigate('risk')}
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 hover:border-blue-500/50 dark:hover:border-blue-500/40 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
+        >
+          <div className="w-full flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span>Risk Compliance</span>
+            <span className="text-[11px] text-zinc-400">Risk Desk →</span>
+          </div>
           <div className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${complianceTone}`}>
             {metrics.riskComplianceRate.toFixed(0)}%
           </div>
           <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
             <span className={`font-sans font-medium ${complianceTone}`}>{complianceLabel}</span> · Daily {metrics.dailyLossPercent.toFixed(1)}%/{riskPolicy.maxDailyLossPercent}%
           </div>
-        </div>
+        </button>
 
-        <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1.5">
-          <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Challenge Progress</div>
+        <button
+          type="button"
+          onClick={() => onNavigate('challenges')}
+          className="text-left bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 hover:border-blue-500/50 dark:hover:border-blue-500/40 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col justify-between space-y-1.5 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
+        >
+          <div className="w-full flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span>Challenge Progress</span>
+            <span className="text-[11px] text-zinc-400">Cycles →</span>
+          </div>
           <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
             {activeCycle ? `${cycleStats.percent}%` : '—'}
           </div>
           {activeCycle ? (
-            <div className="space-y-1.5">
+            <div className="w-full space-y-1.5">
               <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                 <div
                   className="h-full bg-blue-600 dark:bg-blue-500 rounded-full"
@@ -227,15 +255,11 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => onNavigate('challenges')}
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap text-left"
-            >
+            <span className="text-xs font-medium text-blue-600 dark:text-blue-400 whitespace-nowrap">
               Explore Challenges →
-            </button>
+            </span>
           )}
-        </div>
+        </button>
       </section>
 
       {/* Weekly Performance Summary Card & Mini Sparkline */}
@@ -255,7 +279,7 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Performance Overview
             </h2>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="hidden sm:flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
                 <span className="flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-2.5 h-0.5 bg-blue-500 inline-block" />
@@ -266,17 +290,35 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
                   Account Balance
                 </span>
               </div>
-              <select
+              <div
+                role="tablist"
                 aria-label="Performance timeframe"
-                value={range}
-                onChange={(e) => setRange(e.target.value as typeof range)}
-                className="h-9 px-3 text-xs font-medium rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-zinc-100 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800"
               >
-                <option value="7d">Last 7 Days</option>
-                <option value="30d">Last 30 Days</option>
-                <option value="90d">Last 90 Days</option>
-                <option value="all">All Time</option>
-              </select>
+                {(
+                  [
+                    { id: '7d', label: '7D' },
+                    { id: '30d', label: '30D' },
+                    { id: '90d', label: '90D' },
+                    { id: 'all', label: 'All' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={range === item.id}
+                    onClick={() => setRange(item.id)}
+                    className={`px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      range === item.id
+                        ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-white shadow-xs'
+                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

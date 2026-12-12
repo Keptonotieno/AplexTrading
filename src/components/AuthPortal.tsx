@@ -17,9 +17,11 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Menu,
   Moon,
   RefreshCw,
   Sun,
+  X,
 } from 'lucide-react';
 import { auth, authPersistenceReady } from '../lib/firebase';
 import { formatFirebaseAuthError, verifyAdminSession } from '../lib/authHelpers';
@@ -36,7 +38,11 @@ import {
 import { completeStudentOnboarding } from '../services/mentorshipService';
 import type { StudentProfile, TradingAccount } from '../types/domain';
 import { useMentorship } from '../context/MentorshipContext';
-import { HeroTelemetryDisplay, LandingWorkbenchAndProof } from './HeroShowcase';
+import {
+  HeroTelemetryDisplay,
+  LandingWorkbenchAndProof,
+  type LandingSetupPreset,
+} from './HeroShowcase';
 
 type AuthMode = 'signin' | 'register' | 'reset' | 'admin';
 
@@ -64,6 +70,7 @@ export const AuthPortal: React.FC = () => {
   const [mode, setMode] = useState<AuthMode>(() =>
     isPrivateAdminRoute() ? 'admin' : 'signin'
   );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [providerHelpUrl, setProviderHelpUrl] = useState<string | null>(null);
@@ -116,12 +123,65 @@ export const AuthPortal: React.FC = () => {
   const [preferredInstruments, setPreferredInstruments] = useState<string[]>([]);
   const [brokerName, setBrokerName] = useState('');
   const [initialAccountName, setInitialAccountName] = useState('');
-  const [initialAccountType, setInitialAccountType] = useState<TradingAccount['accountType']>('standard');
+  const [initialAccountType, setInitialAccountType] = useState<TradingAccount['accountType']>(() => {
+    if (typeof window === 'undefined') return 'standard';
+    try {
+      const saved = sessionStorage.getItem('fm_landing_setup_preset');
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<LandingSetupPreset>;
+        if (parsed.accountType && parsed.accountType in ACCOUNT_TYPE_SPECS) {
+          return parsed.accountType;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'standard';
+  });
   const [initialCustomTypeLabel, setInitialCustomTypeLabel] = useState('');
-  const [initialScalePreset, setInitialScalePreset] = useState<'1' | '0.1' | '0.01' | 'custom'>('1');
+  const [initialScalePreset, setInitialScalePreset] = useState<'1' | '0.1' | '0.01' | 'custom'>(() => {
+    if (typeof window === 'undefined') return '1';
+    try {
+      const saved = sessionStorage.getItem('fm_landing_setup_preset');
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<LandingSetupPreset>;
+        if (parsed.customScale === 0.1) return '0.1';
+        if (parsed.customScale === 0.01) return '0.01';
+      }
+    } catch {
+      // ignore
+    }
+    return '1';
+  });
   const [initialCustomScaleValue, setInitialCustomScaleValue] = useState('1');
-  const [initialCurrency, setInitialCurrency] = useState<TradingAccount['currency']>('USD');
-  const [initialBalance, setInitialBalance] = useState('');
+  const [initialCurrency, setInitialCurrency] = useState<TradingAccount['currency']>(() => {
+    if (typeof window === 'undefined') return 'USD';
+    try {
+      const saved = sessionStorage.getItem('fm_landing_setup_preset');
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<LandingSetupPreset>;
+        if (parsed.currency) return parsed.currency;
+      }
+    } catch {
+      // ignore
+    }
+    return 'USD';
+  });
+  const [initialBalance, setInitialBalance] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      const saved = sessionStorage.getItem('fm_landing_setup_preset');
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<LandingSetupPreset>;
+        if (typeof parsed.balance === 'number' && parsed.balance > 0) {
+          return String(parsed.balance);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return '';
+  });
 
   const toggleInstrument = (sym: string) => {
     setPreferredInstruments((prev) =>
@@ -785,64 +845,155 @@ export const AuthPortal: React.FC = () => {
     }
   };
 
+  const handleApplyHeroSetup = (preset: LandingSetupPreset) => {
+    setInitialAccountType(preset.accountType);
+    setInitialCurrency(preset.currency);
+    setInitialBalance(String(preset.balance));
+    if (preset.customScale === 0.1) {
+      setInitialScalePreset('0.1');
+      setInitialCustomTypeLabel('Mini 10k Account');
+    } else if (preset.customScale === 0.01) {
+      setInitialScalePreset('0.01');
+    } else {
+      setInitialScalePreset('1');
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('fm_landing_setup_preset', JSON.stringify(preset));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    focusAuthCard('register');
+    setNotice(
+      `Setup applied: ${formatAccountTypeLabel(preset.accountType, preset.customScale === 0.1 ? 'Mini 0.1x' : undefined)} · ${preset.currency} ${preset.balance.toLocaleString()}. Create your account to initialize.`
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0A0B0D] text-zinc-900 dark:text-zinc-100 flex flex-col justify-between px-4 py-5 sm:px-6 lg:px-8">
       {/* Top Bar */}
-      <header className="max-w-7xl w-full mx-auto flex items-center justify-between gap-3 sm:gap-6 py-1.5">
-        <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            setMode(isPrivateAdminRoute() ? 'admin' : 'signin');
-            setError(null);
-            setNotice(null);
-          }}
-          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
-        >
-          <span className="text-[15px] font-bold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">
-            Forex Mentorship
-          </span>
-        </a>
+      <header className="max-w-7xl w-full mx-auto relative">
+        <div className="flex items-center justify-between gap-3 sm:gap-6 py-1.5">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setMode(isPrivateAdminRoute() ? 'admin' : 'signin');
+              setError(null);
+              setNotice(null);
+            }}
+            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
+          >
+            <span className="text-[15px] font-bold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">
+              Forex Mentorship
+            </span>
+          </a>
 
-        <nav aria-label="Platform sections" className="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-600 dark:text-zinc-400">
-          <a
-            href="#workbench"
-            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
-          >
-            Live Preview
-          </a>
-          <a
-            href="#capabilities"
-            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
-          >
-            Capabilities
-          </a>
-          <a
-            href="#workflow"
-            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
-          >
-            Workflow
-          </a>
-        </nav>
+          <nav aria-label="Platform sections" className="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <a
+              href="#workbench"
+              className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
+            >
+              Live Preview
+            </a>
+            <a
+              href="#capabilities"
+              className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
+            >
+              Capabilities
+            </a>
+            <a
+              href="#workflow"
+              className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors whitespace-nowrap"
+            >
+              Workflow
+            </a>
+          </nav>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none"
-        >
-          {theme === 'dark' ? (
-            <>
-              <Sun className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Light Theme</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-3.5 h-3.5 text-zinc-500" />
-              <span>Dark Theme</span>
-            </>
-          )}
-        </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+              className="inline-flex items-center gap-2 h-9 px-3 sm:px-3.5 text-xs font-medium rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-zinc-400" />
+                  <span className="hidden sm:inline">Light Theme</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-zinc-500" />
+                  <span className="hidden sm:inline">Dark Theme</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="md:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Quick-Jump Menu */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile sections"
+            className="md:hidden mt-2 p-3 rounded-xl bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 shadow-lg flex flex-col gap-1.5"
+          >
+            <a
+              href="#workbench"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04]"
+            >
+              Live Preview &amp; Contract Matrix
+            </a>
+            <a
+              href="#capabilities"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04]"
+            >
+              Platform Capabilities
+            </a>
+            <a
+              href="#workflow"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.04]"
+            >
+              3-Step Workflow
+            </a>
+            <div className="pt-1.5 mt-1 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  focusAuthCard('signin');
+                }}
+                className="h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  focusAuthCard('register');
+                }}
+                className="h-9 rounded-lg bg-blue-600 text-white text-xs font-semibold"
+              >
+                Register
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Main Content Container */}
@@ -883,8 +1034,8 @@ export const AuthPortal: React.FC = () => {
               </div>
             </div>
 
-            {/* Interactive Execution & Equity Curve Display */}
-            <HeroTelemetryDisplay />
+            {/* Interactive Execution & Edge Simulator Display */}
+            <HeroTelemetryDisplay onApplySetup={handleApplyHeroSetup} />
 
             {/* Crisp Quantitative Specification Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">

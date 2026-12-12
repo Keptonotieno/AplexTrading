@@ -44,13 +44,24 @@ function toLocalDateTimeInput(value?: string | Date): string {
   )}:${pad(date.getMinutes())}`;
 }
 
+export interface TradeSetupDraft {
+  instrument: string;
+  direction: TradeDirection;
+  entryPrice?: string;
+  stopLoss?: string;
+  takeProfit?: string;
+  lotSize?: string;
+  plannedRiskPercent?: string;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
   existingTrade?: TradeRecord | null;
+  initialSetup?: TradeSetupDraft | null;
 }
 
-export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) => {
+export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade, initialSetup }) => {
   const { firebaseUser, tradingAccounts, activeAccount, riskPolicy, trades, challengeCycles } =
     useMentorship();
 
@@ -128,9 +139,9 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setAccountId(defAcc?.id || '');
       const activeCyc = challengeCycles.find((c) => c.status === 'active');
       setChallengeCycleId(activeCyc?.id || '');
-      setInstrument('EURUSD');
-      setDirection('BUY');
-      setStatus('closed');
+      setInstrument(initialSetup?.instrument || 'EURUSD');
+      setDirection(initialSetup?.direction || 'BUY');
+      setStatus(initialSetup ? 'planned' : 'closed');
       setSession('London');
       setTimeframe('H1');
       setStrategy(STRATEGY_OPTIONS[0]);
@@ -139,12 +150,14 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setMistakeTags([]);
       setPartialCloseNotes('');
       setMarketCondition('');
-      setEntryPrice('');
-      setStopLoss('');
-      setTakeProfit('');
+      setEntryPrice(initialSetup?.entryPrice || '');
+      setStopLoss(initialSetup?.stopLoss || '');
+      setTakeProfit(initialSetup?.takeProfit || '');
       setExitPrice('');
-      setLotSize('');
-      setPlannedRiskPercent(String(riskPolicy.maxRiskPerTradePercent || 1.0));
+      setLotSize(initialSetup?.lotSize || '');
+      setPlannedRiskPercent(
+        initialSetup?.plannedRiskPercent || String(riskPolicy.maxRiskPerTradePercent || 1.0)
+      );
       setCommission('0');
       setSwap('0');
       setGrossPnlOverride('');
@@ -157,7 +170,7 @@ export const TradeModal: React.FC<Props> = ({ open, onClose, existingTrade }) =>
       setPlanFollowed(true);
     }
     setCustomConversionRate('');
-  }, [open, existingTrade, activeAccount, tradingAccounts, challengeCycles, riskPolicy]);
+  }, [open, existingTrade, initialSetup, activeAccount, tradingAccounts, challengeCycles, riskPolicy]);
 
   useEffect(() => {
     if (!open || !firebaseUser) return;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BarChart2,
@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Plus,
   Search,
   Settings,
   Shield,
@@ -56,6 +57,7 @@ interface AppShellProps {
   setStudentTab: (tab: StudentTab) => void;
   adminTab: AdminTab;
   setAdminTab: (tab: AdminTab) => void;
+  onOpenNewTrade?: () => void;
   children: React.ReactNode;
 }
 
@@ -64,6 +66,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   setStudentTab,
   adminTab,
   setAdminTab,
+  onOpenNewTrade,
   children,
 }) => {
   const {
@@ -92,6 +95,19 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const activeCycle = useMemo(
     () => challengeCycles.find((c) => c.status === 'active') || challengeCycles[0],
@@ -120,8 +136,56 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
     const results: Array<{ label: string; sub: string; action: () => void }> = [];
+
+    if (!q) {
+      if (workspaceMode === 'admin' && isVerifiedAdmin) {
+        return [
+          {
+            label: 'Mentor Overview',
+            sub: 'Workspace · Admin',
+            action: () => setAdminTab('overview'),
+          },
+          {
+            label: 'Students & Profiles',
+            sub: 'Roster · Admin',
+            action: () => setAdminTab('students'),
+          },
+          {
+            label: 'Journal & Chart Reviews',
+            sub: 'Feedback · Admin',
+            action: () => setAdminTab('reviews'),
+          },
+        ];
+      }
+      return [
+        {
+          label: 'Trading Journal',
+          sub: 'Jump · Executions',
+          action: () => setStudentTab('journal'),
+        },
+        {
+          label: 'Position Size & Pip Calculator',
+          sub: 'Jump · Risk Tool',
+          action: () => setStudentTab('risk'),
+        },
+        {
+          label: 'Performance Analytics',
+          sub: 'Jump · Metrics',
+          action: () => setStudentTab('analytics'),
+        },
+        {
+          label: 'Learning Centre',
+          sub: 'Jump · Lessons',
+          action: () => setStudentTab('learning'),
+        },
+        {
+          label: '30-Day Challenges',
+          sub: 'Jump · Cycles',
+          action: () => setStudentTab('challenges'),
+        },
+      ];
+    }
 
     trades
       .filter(
@@ -198,6 +262,9 @@ export const AppShell: React.FC<AppShellProps> = ({
     workspaceMode,
     isVerifiedAdmin,
     adminProfiles,
+    setAdminTab,
+    setStudentTab,
+    setWorkspaceMode,
   ]);
 
   const studentNav: Array<{
@@ -464,20 +531,21 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="sticky top-0 z-30 h-12 md:h-16 bg-white/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md min-w-0 relative">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0"
+              className="lg:hidden h-8 w-8 md:h-9 md:w-9 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400 absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onFocus={() => setSearchOpen(true)}
@@ -485,14 +553,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                   if (e.key === 'Escape') {
                     setSearchQuery('');
                     setSearchOpen(false);
+                    searchInputRef.current?.blur();
                   }
                 }}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setSearchOpen(true);
                 }}
-                placeholder="Search trades, lessons..."
-                className="w-full h-9 pl-9 pr-8 text-sm rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
+                placeholder="Search trades, lessons... (Ctrl+K)"
+                className="w-full h-8 md:h-9 pl-8 md:pl-9 pr-8 text-xs md:text-sm rounded-lg bg-zinc-100/80 dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
               />
               {searchQuery && (
                 <button
@@ -513,7 +582,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     className="fixed inset-0 z-40"
                     onClick={() => setSearchOpen(false)}
                   />
-                  <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:left-0 sm:right-0 sm:mt-1.5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50 divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                  <div className="fixed inset-x-3 top-13 sm:inset-x-auto sm:top-full sm:left-0 sm:right-0 sm:mt-1.5 bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl py-1.5 z-50 divide-y divide-zinc-100 dark:divide-zinc-800/80">
                     {searchResults.map((res, idx) => (
                       <button
                         key={idx}
@@ -539,6 +608,18 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Quick Log Trade Button (Desktop / Tablet) */}
+            {workspaceMode === 'student' && onOpenNewTrade && (
+              <button
+                type="button"
+                onClick={onOpenNewTrade}
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Log Trade</span>
+              </button>
+            )}
+
             {/* Active Account Selector (Student mode) */}
             {workspaceMode === 'student' && tradingAccounts.length > 0 && (
               <div className="hidden md:flex items-center">
@@ -693,9 +774,67 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 px-3.5 py-5 sm:px-6 md:px-8 md:py-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3.5 py-4 pb-16 sm:px-6 md:px-8 md:py-8 lg:pb-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
+
+        {/* Compact Mobile Quick-Nav Bar (<=15% sticky viewport cap with h-12 top + h-12 bottom = 96px) */}
+        {(workspaceMode === 'student' || !isVerifiedAdmin) && (
+          <nav
+            aria-label="Mobile quick navigation"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-12 bg-white/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800/90 grid grid-cols-5 items-stretch"
+          >
+            {(
+              [
+                { id: 'dashboard', label: 'Desk', icon: Home },
+                { id: 'journal', label: 'Journal', icon: ClipboardList },
+                { id: 'risk', label: 'Risk', icon: Shield },
+                { id: 'analytics', label: 'Analytics', icon: BarChart2 },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              const active = studentTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setStudentTab(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'text-blue-600 dark:text-blue-400 font-semibold'
+                      : 'text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+            {onOpenNewTrade ? (
+              <button
+                type="button"
+                onClick={onOpenNewTrade}
+                className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Log</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setStudentTab('learning')}
+                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium whitespace-nowrap ${
+                  studentTab === 'learning'
+                    ? 'text-blue-600 dark:text-blue-400 font-semibold'
+                    : 'text-zinc-500 dark:text-zinc-400'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Learn</span>
+              </button>
+            )}
+          </nav>
+        )}
       </div>
     </div>
   );

@@ -21,6 +21,8 @@ import {
 import { acknowledgeViolation } from '../../services/mentorshipService';
 import type { TradeDirection } from '../../types/domain';
 
+import type { TradeSetupDraft } from './TradeModal';
+
 interface FxRatesPayload {
   base: string;
   rates: Record<string, number>;
@@ -41,7 +43,11 @@ function formatPipMoney(val: number | null | undefined, currency: string): strin
   })}`;
 }
 
-export const RiskManagementView: React.FC = () => {
+interface RiskViewProps {
+  onUseSetupInTrade?: (setup: TradeSetupDraft) => void;
+}
+
+export const RiskManagementView: React.FC<RiskViewProps> = ({ onUseSetupInTrade }) => {
   const { firebaseUser, activeAccount, riskPolicy, riskViolations, metrics } = useMentorship();
 
   const [instrument, setInstrument] = useState('EURUSD');
@@ -712,6 +718,16 @@ export const RiskManagementView: React.FC = () => {
                 onChange={(e) => setRiskPercent(e.target.value)}
                 className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
+              <input
+                type="range"
+                aria-label="Adjust risk percentage slider"
+                min="0.1"
+                max="5"
+                step="0.1"
+                value={Math.min(5, Math.max(0.1, Number(riskPercent) || 0.1))}
+                onChange={(e) => setRiskPercent(e.target.value)}
+                className="w-full mt-2 fm-slider"
+              />
             </div>
 
             <div className="lg:col-span-4">
@@ -838,47 +854,78 @@ export const RiskManagementView: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-                    Stop-Loss Distance (Pips)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    value={stopLossPipsInput}
-                    onChange={(e) => setStopLossPipsInput(e.target.value)}
-                    placeholder="25"
-                    className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                  />
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 mr-1">
+                    Quick SL:
+                  </span>
+                  {[10, 20, 25, 35, 50, 100].map((pipPreset) => (
+                    <button
+                      key={pipPreset}
+                      type="button"
+                      onClick={() => setStopLossPipsInput(String(pipPreset))}
+                      className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded border transition-colors ${
+                        Number(stopLossPipsInput) === pipPreset
+                          ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100'
+                          : 'bg-zinc-50 dark:bg-[#0B0D10] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                      }`}
+                    >
+                      {pipPreset} pips
+                    </button>
+                  ))}
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-                    Take-Profit (Pips, Optional)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    value={takeProfitPipsInput}
-                    onChange={(e) => setTakeProfitPipsInput(e.target.value)}
-                    placeholder="50"
-                    className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-                    Ref. Entry Price (Optional)
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={entryPrice}
-                    onChange={(e) => setEntryPrice(e.target.value)}
-                    placeholder="For margin notional"
-                    className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Stop-Loss Distance (Pips)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      value={stopLossPipsInput}
+                      onChange={(e) => setStopLossPipsInput(e.target.value)}
+                      placeholder="25"
+                      className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    />
+                    <input
+                      type="range"
+                      aria-label="Adjust stop-loss pips"
+                      min="5"
+                      max="150"
+                      step="1"
+                      value={Math.min(150, Math.max(5, Number(stopLossPipsInput) || 5))}
+                      onChange={(e) => setStopLossPipsInput(e.target.value)}
+                      className="w-full mt-2 fm-slider"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Take-Profit (Pips, Optional)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={takeProfitPipsInput}
+                      onChange={(e) => setTakeProfitPipsInput(e.target.value)}
+                      placeholder="50"
+                      className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Ref. Entry Price (Optional)
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={entryPrice}
+                      onChange={(e) => setEntryPrice(e.target.value)}
+                      placeholder="For margin notional"
+                      className="w-full h-10 px-3 text-xs font-mono tabular-nums rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    />
+                  </div>
                 </div>
               </div>
             )}
@@ -915,6 +962,52 @@ export const RiskManagementView: React.FC = () => {
             </div>
           ) : (
             <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-4">
+              {onUseSetupInTrade && calc.recommendedLotSize && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    Ready to execute this setup? Transfer calculated size straight to your ledger.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const refEntry = Number(entryPrice);
+                      const derivedSl =
+                        stopLossMode === 'price'
+                          ? stopLoss
+                          : refEntry > 0 && spec && calc.stopLossPips
+                          ? (
+                              direction === 'BUY'
+                                ? refEntry - calc.stopLossPips * spec.pipSize
+                                : refEntry + calc.stopLossPips * spec.pipSize
+                            ).toFixed(spec.priceDecimals)
+                          : '';
+                      const derivedTp =
+                        stopLossMode === 'price'
+                          ? takeProfit
+                          : refEntry > 0 && spec && calc.takeProfitPips
+                          ? (
+                              direction === 'BUY'
+                                ? refEntry + calc.takeProfitPips * spec.pipSize
+                                : refEntry - calc.takeProfitPips * spec.pipSize
+                            ).toFixed(spec.priceDecimals)
+                          : '';
+                      onUseSetupInTrade({
+                        instrument,
+                        direction,
+                        entryPrice: entryPrice || '',
+                        stopLoss: derivedSl,
+                        takeProfit: derivedTp,
+                        lotSize: String(calc.recommendedLotSize),
+                        plannedRiskPercent: String(calc.actualRiskPercent ?? riskPercent),
+                      });
+                    }}
+                    className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                  >
+                    Pre-Fill Trade Log →
+                  </button>
+                </div>
+              )}
+
               {/* Primary Sizing Metrics */}
               <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800">
                 <div className="pb-3 sm:pb-0 sm:pr-4 space-y-1">

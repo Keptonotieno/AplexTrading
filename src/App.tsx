@@ -13,7 +13,7 @@ import { ReportsAndSettingsView } from './components/student/ReportsAndSettingsV
 import { RiskManagementView } from './components/student/RiskManagementView';
 import { StudentOverview } from './components/student/StudentOverview';
 import { TradeAnalysisView } from './components/student/TradeAnalysisView';
-import { TradeModal } from './components/student/TradeModal';
+import { TradeModal, type TradeSetupDraft } from './components/student/TradeModal';
 import { TradingJournal } from './components/student/TradingJournal';
 import { MentorshipProvider, useMentorship } from './context/MentorshipContext';
 
@@ -32,6 +32,12 @@ function MentorshipAppContent() {
   const [studentTab, setStudentTab] = useState<StudentTab>('dashboard');
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
   const [quickTradeOpen, setQuickTradeOpen] = useState(false);
+  const [tradeSetupDraft, setTradeSetupDraft] = useState<TradeSetupDraft | null>(null);
+
+  const openBlankTradeModal = () => {
+    setTradeSetupDraft(null);
+    setQuickTradeOpen(true);
+  };
 
   if (!authReady || (firebaseUser && firebaseUser.emailVerified && loadingData)) {
     return (
@@ -82,7 +88,7 @@ function MentorshipAppContent() {
         return (
           <StudentOverview
             onNavigate={setStudentTab}
-            onOpenNewTrade={() => setQuickTradeOpen(true)}
+            onOpenNewTrade={openBlankTradeModal}
           />
         );
       case 'journal':
@@ -90,7 +96,14 @@ function MentorshipAppContent() {
       case 'analytics':
         return <AnalyticsView />;
       case 'risk':
-        return <RiskManagementView />;
+        return (
+          <RiskManagementView
+            onUseSetupInTrade={(setup) => {
+              setTradeSetupDraft(setup);
+              setQuickTradeOpen(true);
+            }}
+          />
+        );
       case 'psychology':
         return <PsychologyView />;
       case 'analysis':
@@ -111,7 +124,7 @@ function MentorshipAppContent() {
         return (
           <StudentOverview
             onNavigate={setStudentTab}
-            onOpenNewTrade={() => setQuickTradeOpen(true)}
+            onOpenNewTrade={openBlankTradeModal}
           />
         );
     }
@@ -123,6 +136,7 @@ function MentorshipAppContent() {
       setStudentTab={setStudentTab}
       adminTab={adminTab}
       setAdminTab={setAdminTab}
+      onOpenNewTrade={openBlankTradeModal}
     >
       {workspaceMode === 'admin' ? (
         <AdminWorkspace tab={adminTab} onNavigate={setAdminTab} />
@@ -130,7 +144,14 @@ function MentorshipAppContent() {
         renderStudentView()
       )}
 
-      <TradeModal open={quickTradeOpen} onClose={() => setQuickTradeOpen(false)} />
+      <TradeModal
+        open={quickTradeOpen}
+        onClose={() => {
+          setQuickTradeOpen(false);
+          setTradeSetupDraft(null);
+        }}
+        initialSetup={tradeSetupDraft}
+      />
     </AppShell>
   );
 }
