@@ -20,7 +20,7 @@ import {
 } from '../../lib/forexCalculations';
 import { acknowledgeViolation } from '../../services/mentorshipService';
 import type { TradeDirection } from '../../types/domain';
-
+import { CurrencyExposurePanel } from './CurrencyExposurePanel';
 import type { TradeSetupDraft } from './TradeModal';
 
 interface FxRatesPayload {
@@ -1267,6 +1267,14 @@ export const RiskManagementView: React.FC<RiskViewProps> = ({ onUseSetupInTrade 
           </div>
         </div>
       </div>
+
+      <CurrencyExposurePanel
+        hypotheticalSetup={{
+          instrument,
+          direction,
+          riskPercent: Number(riskPercent) || 0,
+        }}
+      />
     </div>
   );
 };

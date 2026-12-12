@@ -38,6 +38,8 @@ import {
   updateTradingAccount,
 } from '../../services/mentorshipService';
 import type { TradingAccount } from '../../types/domain';
+import { PlaybookReadinessTab } from './PlaybookReadinessTab';
+import { QuantLabTab } from './QuantLabTab';
 
 interface AiPatternReport {
   summary: string;
@@ -76,7 +78,9 @@ export const AnalyticsView: React.FC = () => {
     theme,
   } = useMentorship();
 
-  const [tab, setTab] = useState<'performance' | 'accounts' | 'calendar' | 'ai'>('performance');
+  const [tab, setTab] = useState<
+    'performance' | 'playbooks' | 'simulator' | 'accounts' | 'calendar' | 'ai'
+  >('performance');
   const [comparisonMode, setComparisonMode] = useState<'30d' | 'month'>('30d');
   const [showNewAccount, setShowNewAccount] = useState(false);
   const [editingAccount, setEditingAccount] = useState<TradingAccount | null>(null);
@@ -161,6 +165,17 @@ export const AnalyticsView: React.FC = () => {
   );
 
   const currency = activeAccount?.currency || 'USD';
+
+  const scopedStartingBalance = useMemo(() => {
+    if (activeAccount && activeAccount.initialBalance > 0) {
+      return activeAccount.initialBalance;
+    }
+    const sum = tradingAccounts.reduce(
+      (s, a) => s + (a.initialBalance > 0 ? a.initialBalance : 0),
+      0
+    );
+    return sum > 0 ? sum : 10000;
+  }, [activeAccount, tradingAccounts]);
 
   const dayTradeMap = useMemo(() => {
     const map = new Map<string, { pnl: number; count: number; wins: number; items: typeof trades }>();
@@ -451,9 +466,11 @@ export const AnalyticsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-[#0E1013] border border-zinc-200 dark:border-zinc-800 w-full lg:w-auto shrink-0">
           {([
             ['performance', 'Analytics'],
+            ['playbooks', 'Playbooks & Readiness'],
+            ['simulator', 'Monte Carlo & What-If'],
             ['accounts', 'Accounts & Capital'],
             ['calendar', 'Trading Calendar'],
             ['ai', 'Patterns & Prediction'],
@@ -462,7 +479,7 @@ export const AnalyticsView: React.FC = () => {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`h-8 sm:h-7 px-2.5 sm:px-3.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-center ${
+              className={`h-8 lg:h-7 px-2.5 sm:px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-center ${
                 tab === id
                   ? 'bg-white dark:bg-[#1F242D] text-zinc-900 dark:text-zinc-100 shadow-xs'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -473,6 +490,18 @@ export const AnalyticsView: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {tab === 'playbooks' && (
+        <PlaybookReadinessTab scopedTrades={scopedTrades} currency={currency} />
+      )}
+
+      {tab === 'simulator' && (
+        <QuantLabTab
+          scopedTrades={scopedTrades}
+          currency={currency}
+          startingBalance={scopedStartingBalance}
+        />
+      )}
 
       {tab === 'performance' && (
         <>

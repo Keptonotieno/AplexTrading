@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   Eye,
+  Loader2,
   Search,
   Send,
   X,
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
 import { ACTIVITY_CATEGORY_LABELS, buildAllUserActivities } from '../../lib/activityFeed';
+import { exportTradesToCsv, exportTradingJournalPdf } from '../../lib/exporters';
 import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import {
   computePortfolioMetrics,
@@ -873,8 +876,11 @@ export const AdminReviewsView: React.FC = () => {
     studentProfile,
     adminProfiles,
     adminAllTrades,
+    adminAllTradeEditLogs,
+    adminAllAccounts,
     adminAllScreenshots,
     adminAllTradeReviews,
+    adminAllDailySummaries,
     challengeCycles,
   } = useMentorship();
 
@@ -892,6 +898,11 @@ export const AdminReviewsView: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [lightboxShot, setLightboxShot] = useState<TradeScreenshot | null>(null);
+  const [exportBusy, setExportBusy] = useState<'csv' | 'pdf' | null>(null);
+  const [exportStatus, setExportStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const filteredTrades = useMemo(() => {
     return adminAllTrades.filter((t) => {
@@ -944,16 +955,153 @@ export const AdminReviewsView: React.FC = () => {
     }
   };
 
+  const handleMentorExport = (format: 'csv' | 'pdf') => {
+    if (filteredTrades.length === 0) {
+      setExportStatus({ type: 'error', message: 'No filtered trade logs to export.' });
+      return;
+    }
+
+    setExportBusy(format);
+    setExportStatus(null);
+    const selectedStu =
+      studentFilter !== 'all'
+        ? adminProfiles.find((p) => p.uid === studentFilter)
+        : undefined;
+    const scopeLabel = selectedStu ? selectedStu.fullName : 'All Students';
+    const stamp = new Date().toISOString().slice(0, 10);
+    const slug = selectedStu
+      ? selectedStu.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+      : 'cohort';
+
+    window.setTimeout(() => {
+      try {
+        if (format === 'csv') {
+          const res = exportTradesToCsv(filteredTrades, {
+            fileName: `mentor-journal-${slug}-${stamp}.csv`,
+            accounts: adminAllAccounts,
+            cycles: challengeCycles,
+            reviews: adminAllTradeReviews,
+            studentProfiles: selectedStu ? undefined : adminProfiles,
+          });
+          setExportStatus({
+            type: 'success',
+            message: `Exported ${res.count} trade log${res.count === 1 ? '' : 's'} to ${res.fileName}.`,
+          });
+        } else {
+          const filterParts = [
+            selectedStu ? `Student: ${selectedStu.fullName}` : 'All Students',
+            instrumentFilter !== 'all' ? `Pair: ${instrumentFilter}` : null,
+            strategyFilter !== 'all' ? `Strategy: ${strategyFilter}` : null,
+            cycleFilter !== 'all'
+              ? `Cycle: ${challengeCycles.find((c) => c.id === cycleFilter)?.title || cycleFilter}`
+              : null,
+          ].filter(Boolean);
+
+          const stuSummaries = selectedStu
+            ? adminAllDailySummaries.filter((s) => s.userId === selectedStu.uid)
+            : [];
+
+          const stuAccounts = selectedStu
+            ? adminAllAccounts.filter((a) => a.userId === selectedStu.uid)
+            : adminAllAccounts;
+          const primaryCurrency =
+            stuAccounts.find((a) => a.isDefault)?.currency || stuAccounts[0]?.currency || 'USD';
+
+          const res = exportTradingJournalPdf({
+            trades: filteredTrades,
+            accounts: adminAllAccounts,
+            cycles: challengeCycles,
+            reviews: adminAllTradeReviews,
+            editLogs: adminAllTradeEditLogs,
+            dailySummaries: stuSummaries,
+            studentProfiles: selectedStu ? undefined : adminProfiles,
+            studentName: scopeLabel,
+            reportTitle: 'Mentor Trading Journal Audit',
+            scopeLabel,
+            filterSummary: filterParts.join(' · '),
+            currency: primaryCurrency,
+            includeNotes: true,
+            includeBreakdown: true,
+            includeAuditTrail: true,
+            fileName: `mentor-journal-${slug}-${stamp}.pdf`,
+          });
+          setExportStatus({
+            type: 'success',
+            message: `Downloaded formatted PDF report for ${res.count} trade log${res.count === 1 ? '' : 's'} (${res.fileName}).`,
+          });
+        }
+      } catch (err: unknown) {
+        setExportStatus({
+          type: 'error',
+          message: err instanceof Error ? err.message : 'Unable to export mentor journal logs.',
+        });
+      } finally {
+        setExportBusy(null);
+      }
+    }, 30);
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          Journal & Trade Screenshot Reviews
-        </h1>
-        <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
-          Filter student setups by student, cycle, instrument, or strategy and provide chart-level critiques
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Journal & Trade Screenshot Reviews
+          </h1>
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
+            Filter student setups by student, cycle, instrument, or strategy and provide chart-level critiques
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={exportBusy !== null || filteredTrades.length === 0}
+            onClick={() => handleMentorExport('csv')}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap transition-colors"
+          >
+            {exportBusy === 'csv' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            Export CSV
+          </button>
+          <button
+            type="button"
+            disabled={exportBusy !== null || filteredTrades.length === 0}
+            onClick={() => handleMentorExport('pdf')}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 whitespace-nowrap transition-colors"
+          >
+            {exportBusy === 'pdf' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            Export PDF
+          </button>
+        </div>
       </div>
+
+      {exportStatus && (
+        <div
+          role="status"
+          className={`p-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
+            exportStatus.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+              : 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
+          }`}
+        >
+          <span>{exportStatus.message}</span>
+          <button
+            type="button"
+            onClick={() => setExportStatus(null)}
+            className="text-[11px] font-medium hover:underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">

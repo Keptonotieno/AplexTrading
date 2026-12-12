@@ -10,6 +10,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
@@ -18,6 +19,7 @@ import { formatFirestoreDate } from '../../lib/firestore-helpers';
 import { formatCurrency, INSTRUMENT_SPECS, STRATEGY_OPTIONS } from '../../lib/forexCalculations';
 import { deleteDraftTrade } from '../../services/mentorshipService';
 import type { TradeRecord, TradingAccount } from '../../types/domain';
+import { BrokerCsvImportModal } from './BrokerCsvImportModal';
 import { TradeModal } from './TradeModal';
 
 export const TradingJournal: React.FC = () => {
@@ -29,11 +31,13 @@ export const TradingJournal: React.FC = () => {
     activeAccount,
     challengeCycles,
     tradeReviews,
+    dailySummaries,
     studentProfile,
     userAccount,
   } = useMentorship();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [editingTrade, setEditingTrade] = useState<TradeRecord | null>(null);
   const [selectedTrade, setSelectedTrade] = useState<TradeRecord | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -43,7 +47,9 @@ export const TradingJournal: React.FC = () => {
   const [exportPanelOpen, setExportPanelOpen] = useState(false);
   const [exportScope, setExportScope] = useState<'filtered' | 'all'>('filtered');
   const [includeNotesInPdf, setIncludeNotesInPdf] = useState(true);
-  const [exportBusy, setExportBusy] = useState<'csv' | 'pdf' | null>(null);
+  const [includeBreakdownInPdf, setIncludeBreakdownInPdf] = useState(true);
+  const [includeDailySummariesInPdf, setIncludeDailySummariesInPdf] = useState(true);
+  const [exportBusy, setExportBusy] = useState<'csv' | 'pdf' | 'single-pdf' | null>(null);
   const [exportFeedback, setExportFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -160,11 +166,16 @@ export const TradingJournal: React.FC = () => {
     return parts.length > 0 ? parts.join(' · ') : `All Visible Trades (${filtered.length} records)`;
   };
 
+  const scopedDailySummaries = useMemo(() => {
+    if (exportScope === 'all' || activeAccountId === 'all') return dailySummaries;
+    return dailySummaries.filter((s) => !s.accountId || s.accountId === activeAccountId);
+  }, [dailySummaries, exportScope, activeAccountId]);
+
   const handleExport = (format: 'csv' | 'pdf') => {
     if (exportTargetTrades.length === 0) {
       setExportFeedback({
         type: 'error',
-        message: 'No trade records match the selected backup scope.',
+        message: 'No trade records match the selected export scope.',
       });
       return;
     }
@@ -181,10 +192,12 @@ export const TradingJournal: React.FC = () => {
           const result = exportTradesToCsv(exportTargetTrades, {
             fileName: `trading-journal-${scopeSlug}-${stamp}.csv`,
             accounts: tradingAccounts,
+            cycles: challengeCycles,
+            reviews: tradeReviews,
           });
           setExportFeedback({
             type: 'success',
-            message: `Downloaded CSV backup with ${result.count} trade${result.count === 1 ? '' : 's'} (${result.fileName}).`,
+            message: `Downloaded CSV spreadsheet with ${result.count} trade${result.count === 1 ? '' : 's'} (${result.fileName}).`,
           });
         } else {
           const scopeLabel =
@@ -197,16 +210,23 @@ export const TradingJournal: React.FC = () => {
           const result = exportTradingJournalPdf({
             trades: exportTargetTrades,
             accounts: tradingAccounts,
+            cycles: challengeCycles,
+            reviews: tradeReviews,
+            editLogs: tradeEditLogs,
+            dailySummaries: includeDailySummariesInPdf ? scopedDailySummaries : [],
             studentName: studentDisplayName,
+            reportTitle: 'Trading Journal Report',
             scopeLabel,
             filterSummary: buildFilterSummary(),
             currency,
             includeNotes: includeNotesInPdf,
+            includeBreakdown: includeBreakdownInPdf,
+            includeAuditTrail: includeNotesInPdf,
             fileName: `trading-journal-${scopeSlug}-${stamp}.pdf`,
           });
           setExportFeedback({
             type: 'success',
-            message: `Downloaded PDF backup with ${result.count} trade${result.count === 1 ? '' : 's'} (${result.fileName}).`,
+            message: `Downloaded formatted PDF report with ${result.count} trade${result.count === 1 ? '' : 's'} (${result.fileName}).`,
           });
         }
       } catch (err: unknown) {
@@ -215,7 +235,45 @@ export const TradingJournal: React.FC = () => {
           message:
             err instanceof Error
               ? err.message
-              : 'Unable to generate your journal backup. Please try again.',
+              : 'Unable to generate your journal export. Please try again.',
+        });
+      } finally {
+        setExportBusy(null);
+      }
+    }, 30);
+  };
+
+  const handleSingleTradePdf = (trade: TradeRecord) => {
+    setExportBusy('single-pdf');
+    setExportFeedback(null);
+    const stamp = trade.openedAt.slice(0, 10) || new Date().toISOString().slice(0, 10);
+    const tradeAccount = accountMap.get(trade.accountId);
+    window.setTimeout(() => {
+      try {
+        const result = exportTradingJournalPdf({
+          trades: [trade],
+          accounts: tradingAccounts,
+          cycles: challengeCycles,
+          reviews: tradeReviews,
+          editLogs: tradeEditLogs,
+          studentName: studentDisplayName,
+          reportTitle: `Trade Log Report — ${trade.instrument} ${trade.direction}`,
+          scopeLabel: tradeAccount ? `${tradeAccount.name} (${tradeAccount.currency})` : 'Single Trade',
+          filterSummary: `${trade.instrument} ${trade.direction} · ${trade.strategy} · ${formatFirestoreDate(trade.openedAt)}`,
+          currency: tradeAccount?.currency || currency,
+          includeNotes: true,
+          includeBreakdown: false,
+          includeAuditTrail: true,
+          fileName: `trade-log-${trade.instrument.toLowerCase()}-${stamp}.pdf`,
+        });
+        setExportFeedback({
+          type: 'success',
+          message: `Downloaded trade PDF report (${result.fileName}).`,
+        });
+      } catch (err: unknown) {
+        setExportFeedback({
+          type: 'error',
+          message: err instanceof Error ? err.message : 'Unable to export trade PDF.',
         });
       } finally {
         setExportBusy(null);
@@ -239,6 +297,17 @@ export const TradingJournal: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              setImportModalOpen(true);
+              setExportFeedback(null);
+            }}
+            className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#13161B] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] transition-colors whitespace-nowrap shrink-0"
+          >
+            <Upload className="w-3.5 h-3.5 shrink-0" />
+            Import CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setExportPanelOpen((prev) => !prev);
               setExportFeedback(null);
             }}
@@ -251,7 +320,7 @@ export const TradingJournal: React.FC = () => {
             }`}
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
-            Export Backup
+            Export PDF / CSV
           </button>
           <button
             type="button"
@@ -267,16 +336,16 @@ export const TradingJournal: React.FC = () => {
         </div>
       </div>
 
-      {/* Offline Backup Panel */}
+      {/* Export Journal Panel */}
       {exportPanelOpen && (
         <div className="bg-white dark:bg-[#13161B] border border-zinc-200 dark:border-zinc-800/90 rounded-xl p-5 md:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Offline Journal Backup (CSV & PDF)
+                Export Trading Journal Logs (PDF Report &amp; CSV Spreadsheet)
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Save a portable spreadsheet or formatted multi-page PDF copy of your trade history and notes.
+                Download a complete CSV spreadsheet for Excel/Sheets or a formatted multi-section PDF report with metrics, notes, and mentor critiques.
               </p>
             </div>
             <button
@@ -292,7 +361,7 @@ export const TradingJournal: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-1">
             <div className="lg:col-span-7 space-y-3">
               <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                Backup Scope
+                Export Scope
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
@@ -326,15 +395,39 @@ export const TradingJournal: React.FC = () => {
                 </button>
               </div>
 
-              <label className="inline-flex items-center gap-2.5 cursor-pointer pt-1 text-xs text-zinc-700 dark:text-zinc-300">
-                <input
-                  type="checkbox"
-                  checked={includeNotesInPdf}
-                  onChange={(e) => setIncludeNotesInPdf(e.target.checked)}
-                  className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
-                />
-                <span>Include entry/exit justifications, observations &amp; lessons learned in PDF</span>
-              </label>
+              <div className="flex flex-col gap-2 pt-1 text-xs text-zinc-700 dark:text-zinc-300">
+                <label className="inline-flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={includeBreakdownInPdf}
+                    onChange={(e) => setIncludeBreakdownInPdf(e.target.checked)}
+                    className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
+                  />
+                  <span>Include instrument &amp; strategy breakdown table in PDF</span>
+                </label>
+                <label className="inline-flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={includeNotesInPdf}
+                    onChange={(e) => setIncludeNotesInPdf(e.target.checked)}
+                    className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
+                  />
+                  <span>Include trade notes, psychology, mentor critiques &amp; audit trail in PDF</span>
+                </label>
+                {scopedDailySummaries.length > 0 && (
+                  <label className="inline-flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={includeDailySummariesInPdf}
+                      onChange={(e) => setIncludeDailySummariesInPdf(e.target.checked)}
+                      className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600"
+                    />
+                    <span>
+                      Append daily trading summary logs ({scopedDailySummaries.length}) in PDF
+                    </span>
+                  </label>
+                )}
+              </div>
             </div>
 
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2.5 lg:pt-5">
@@ -347,7 +440,7 @@ export const TradingJournal: React.FC = () => {
                 {exportBusy === 'csv' && (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 )}
-                {exportBusy === 'csv' ? 'Preparing CSV...' : 'Download CSV (.csv)'}
+                {exportBusy === 'csv' ? 'Preparing CSV...' : 'Export CSV (.csv)'}
               </button>
               <button
                 type="button"
@@ -358,7 +451,7 @@ export const TradingJournal: React.FC = () => {
                 {exportBusy === 'pdf' && (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 )}
-                {exportBusy === 'pdf' ? 'Generating PDF...' : 'Download PDF (.pdf)'}
+                {exportBusy === 'pdf' ? 'Generating PDF...' : 'Export PDF Report (.pdf)'}
               </button>
             </div>
           </div>
@@ -855,7 +948,16 @@ export const TradingJournal: React.FC = () => {
                 {` · Status: ${selectedTrade.status} · Edit Count: ${selectedTrade.editCount}`}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={exportBusy !== null}
+                onClick={() => handleSingleTradePdf(selectedTrade)}
+                className="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export PDF
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1022,6 +1124,17 @@ export const TradingJournal: React.FC = () => {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         existingTrade={editingTrade}
+      />
+
+      <BrokerCsvImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImported={(count) =>
+          setExportFeedback({
+            type: 'success',
+            message: `Imported ${count} broker statement trade${count === 1 ? '' : 's'} into your journal.`,
+          })
+        }
       />
     </div>
   );

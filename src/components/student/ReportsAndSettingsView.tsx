@@ -30,6 +30,10 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
     activeAccountId,
     activeAccount,
     trades,
+    tradeEditLogs,
+    tradeReviews,
+    challengeCycles,
+    dailySummaries,
     metrics,
     myMentorReviews,
     theme,
@@ -176,6 +180,8 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
           const res = exportTradesToCsv(backupTargetTrades, {
             fileName: `trading-journal-${scopeSlug}-${stamp}.csv`,
             accounts: tradingAccounts,
+            cycles: challengeCycles,
+            reviews: tradeReviews,
           });
           setExportFeedback({
             type: 'success',
@@ -187,19 +193,41 @@ export const ReportsAndSettingsView: React.FC<{ initialTab?: 'reports' | 'settin
               ? `All Accounts (${Math.max(1, tradingAccounts.length)})`
               : `${activeAccount.name} (${activeAccount.currency})`;
 
+          const distinctCurrencies = new Set(
+            tradingAccounts.map((a) => a.currency).filter(Boolean)
+          );
+          const resolvedPdfCurrency =
+            backupScope === 'all'
+              ? distinctCurrencies.size === 1
+                ? Array.from(distinctCurrencies)[0]
+                : 'USD'
+              : currency;
+
+          const targetSummaries =
+            backupScope === 'all' || activeAccountId === 'all'
+              ? dailySummaries
+              : dailySummaries.filter((s) => !s.accountId || s.accountId === activeAccountId);
+
           const res = exportTradingJournalPdf({
             trades: backupTargetTrades,
             accounts: tradingAccounts,
+            cycles: challengeCycles,
+            reviews: tradeReviews,
+            editLogs: tradeEditLogs,
+            dailySummaries: targetSummaries,
             studentName: studentDisplayName,
+            reportTitle: 'Trading Journal Report',
             scopeLabel,
             filterSummary: `${backupTargetTrades.length} recorded trade${backupTargetTrades.length === 1 ? '' : 's'} (${scopeLabel})`,
-            currency: backupScope === 'all' ? 'USD' : currency,
+            currency: resolvedPdfCurrency,
             includeNotes: includeNotesInPdf,
+            includeBreakdown: true,
+            includeAuditTrail: includeNotesInPdf,
             fileName: `trading-journal-${scopeSlug}-${stamp}.pdf`,
           });
           setExportFeedback({
             type: 'success',
-            message: `Generated PDF backup with ${res.count} trade${res.count === 1 ? '' : 's'} (${res.fileName}).`,
+            message: `Generated PDF report with ${res.count} trade${res.count === 1 ? '' : 's'} (${res.fileName}).`,
           });
         }
       } catch (err: unknown) {

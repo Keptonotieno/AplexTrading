@@ -1,12 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
+  Loader2,
   Pencil,
   Search,
   Trash2,
   X,
 } from 'lucide-react';
 import { useMentorship } from '../../context/MentorshipContext';
+import {
+  exportDailySummariesPdf,
+  exportDailySummariesToCsv,
+} from '../../lib/exporters';
 import { formatCurrency, INSTRUMENT_SPECS } from '../../lib/forexCalculations';
 import {
   deleteDailyTradingSummary,
@@ -42,8 +48,10 @@ export const DailyTradingSummaryCard: React.FC = () => {
     firebaseUser,
     activeAccount,
     activeAccountId,
+    tradingAccounts,
     dailySummaries,
     studentProfile,
+    userAccount,
   } = useMentorship();
 
   const todayStr = useMemo(() => getTodayDateString(), []);
@@ -75,6 +83,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [exportingFormat, setExportingFormat] = useState<'csv' | 'pdf' | null>(null);
 
   const resetForm = () => {
     setEditingEntry(null);
@@ -233,6 +242,54 @@ export const DailyTradingSummaryCard: React.FC = () => {
     });
   }, [dailySummaries, searchQuery, outcomeFilter]);
 
+  const handleExportDailyLogs = (format: 'csv' | 'pdf') => {
+    const target = filteredSummaries.length > 0 ? filteredSummaries : dailySummaries;
+    if (target.length === 0) {
+      setErrorMsg('No daily trading summary logs available to export.');
+      return;
+    }
+
+    setExportingFormat(format);
+    setErrorMsg(null);
+    setSavedNotice(null);
+
+    const stamp = getTodayDateString();
+    const hasFilter = Boolean(searchQuery.trim() || outcomeFilter !== 'all');
+    const studentName = studentProfile?.fullName || userAccount?.displayName || 'Trader';
+
+    window.setTimeout(() => {
+      try {
+        if (format === 'csv') {
+          const res = exportDailySummariesToCsv(target, {
+            accounts: tradingAccounts,
+            fileName: `daily-trading-summaries-${hasFilter ? 'filtered-' : ''}${stamp}.csv`,
+          });
+          setSavedNotice(
+            `Exported ${res.count} daily summary log${res.count === 1 ? '' : 's'} to ${res.fileName}.`
+          );
+        } else {
+          const res = exportDailySummariesPdf({
+            summaries: target,
+            accounts: tradingAccounts,
+            studentName,
+            scopeLabel: activeAccount ? `${activeAccount.name} (${activeAccount.currency})` : 'All Accounts',
+            filterSummary: hasFilter
+              ? `Filtered logs (${target.length} of ${dailySummaries.length})`
+              : `All daily summary logs (${target.length})`,
+            fileName: `daily-trading-summaries-${hasFilter ? 'filtered-' : ''}${stamp}.pdf`,
+          });
+          setSavedNotice(
+            `Generated PDF report for ${res.count} daily summary log${res.count === 1 ? '' : 's'} (${res.fileName}).`
+          );
+        }
+      } catch (err: unknown) {
+        setErrorMsg(err instanceof Error ? err.message : 'Unable to export daily summary logs.');
+      } finally {
+        setExportingFormat(null);
+      }
+    }, 30);
+  };
+
   const fieldClass =
     'w-full h-10 px-3 text-sm rounded-lg bg-zinc-50 dark:bg-[#0B0D10] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#13161B] focus:outline-none focus-visible:border-blue-600 dark:focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors';
 
@@ -255,7 +312,7 @@ export const DailyTradingSummaryCard: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400">
           <span>
             Today&apos;s Net:{' '}
             <strong
@@ -276,6 +333,36 @@ export const DailyTradingSummaryCard: React.FC = () => {
           <span className="font-mono tabular-nums">
             {todayStats.countToday} today / {todayStats.totalCount} total
           </span>
+          {dailySummaries.length > 0 && (
+            <div className="inline-flex items-center gap-1.5 ml-auto sm:ml-2">
+              <button
+                type="button"
+                onClick={() => handleExportDailyLogs('csv')}
+                disabled={exportingFormat !== null || filteredSummaries.length === 0}
+                className="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 text-[11px] font-medium rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#0B0D10] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1B1F27] disabled:opacity-50 whitespace-nowrap transition-colors"
+              >
+                {exportingFormat === 'csv' ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Download className="w-3 h-3" />
+                )}
+                CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExportDailyLogs('pdf')}
+                disabled={exportingFormat !== null || filteredSummaries.length === 0}
+                className="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 text-[11px] font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 whitespace-nowrap transition-colors"
+              >
+                {exportingFormat === 'pdf' ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Download className="w-3 h-3" />
+                )}
+                PDF
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

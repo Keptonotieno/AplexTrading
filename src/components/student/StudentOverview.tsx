@@ -21,6 +21,7 @@ import {
 import type { StudentTab } from '../AppShell';
 import { DailyTradingSummaryCard } from './DailyTradingSummaryCard';
 import { MonthlyGoalCard } from './MonthlyGoalCard';
+import { SessionKillzoneStrip } from './SessionKillzoneStrip';
 import { WeeklySummaryCard } from './WeeklySummaryCard';
 
 interface Props {
@@ -261,6 +262,9 @@ export const StudentOverview: React.FC<Props> = ({ onNavigate, onOpenNewTrade })
           )}
         </button>
       </section>
+
+      {/* Live Market Session Killzones & Personal Edge */}
+      <SessionKillzoneStrip />
 
       {/* Weekly Performance Summary Card & Mini Sparkline */}
       <WeeklySummaryCard onNavigate={onNavigate} />
